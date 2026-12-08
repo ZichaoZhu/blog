@@ -1,17 +1,26 @@
 import {test,expect} from '@playwright/test';
+import {readCurrentManifest} from '../../scripts/verify-site';
+import {compareNoteDates,isPublicNote} from '../../src/utils/note-model';
+
+const archiveRecords=(await readCurrentManifest('src/content/posts')).records
+ .map(data=>({entryId:data.sourcePath,hasBody:data.hasBody,data}))
+ .filter(isPublicNote)
+ .sort(compareNoteDates)
+ .map(record=>record.data);
 
 test('archive entry, pagination, year selection and article links survive soft navigation',async({page})=>{
  await page.goto('/archive/');
  await expect(page).toHaveURL('/archive/');
  await expect(page.locator('main h1')).toHaveText('归档');
  await expect(page.locator('main .archive-post')).toHaveCount(25);
- await expect(page.locator('main .archive-post').first()).toContainText('法线估计方法调研与数据集疑问');
+ await expect(page.locator('main .archive-post').first()).toHaveAttribute('href',archiveRecords[0].canonicalPath);
  await expect(page.locator('#topic-nav-sidebar a[aria-current="page"]')).toContainText('全部文章');
  await page.getByRole('navigation',{name:'分页',exact:true}).getByRole('link',{name:'下一页'}).click();
  await expect(page).toHaveURL('/archive/page/2/');
  await expect(page.locator('main .archive-post')).toHaveCount(25);
- await expect(page.locator('main .archive-year h2')).toHaveText(['2026','2025','日期未记录']);
- await expect(page.locator('main .archive-year').last().locator('a')).toHaveCount(7);
+ const secondPage=archiveRecords.slice(25,50);
+ await expect(page.locator('main .archive-year h2')).toHaveText([...new Set(secondPage.map(r=>r.date?.slice(0,4)??'日期未记录'))]);
+ expect(await page.locator('main .archive-post').evaluateAll(rows=>rows.map(row=>row.getAttribute('href')))).toEqual(secondPage.map(r=>r.canonicalPath));
  await page.locator('#topic-nav-sidebar a[href="/archive/2025/"]').click();
  await expect(page).toHaveURL('/archive/2025/');
  await expect(page.locator('main .archive-post')).toHaveCount(12);
@@ -53,10 +62,10 @@ test('static archive exposes real links without JavaScript and excludes nonexist
   await page.goto('http://127.0.0.1:4321/archive/2026/');
   await expect(page.locator('main .archive-post')).toHaveCount(25);
   await page.getByRole('navigation',{name:'分页',exact:true}).getByRole('link',{name:'下一页'}).click();
-  await expect(page.locator('main .archive-post')).toHaveCount(6);
+  await expect(page.locator('main .archive-post')).toHaveCount(Math.min(25,archiveRecords.filter(r=>r.date?.startsWith('2026-')).length-25));
   const canonical=await page.locator('link[rel="canonical"]').getAttribute('href');expect(canonical).toMatch(/\/archive\/2026\/page\/2\/$/);
  }finally{await context.close();}
- for(const path of ['/archive/1900/','/archive/page/0/','/archive/page/1/','/archive/page/4/','/archive/2025/page/2/','/archive/undated/page/3/'])expect((await request.get(path)).status(),path).toBe(404);
+ for(const path of ['/archive/1900/','/archive/page/0/','/archive/page/1/',`/archive/page/${Math.ceil(archiveRecords.length/25)+1}/`,'/archive/2025/page/2/','/archive/undated/page/3/'])expect((await request.get(path)).status(),path).toBe(404);
 });
 
 test('desktop navigation stays visible without collisions, including while searching',async({page})=>{

@@ -136,6 +136,7 @@ try {
 				type: fixture.type,
 				contentKind: "note",
 				visibility: fixture.visibility,
+				pinned: fixture.id === "tree-fixture",
 				date: fixture.id.startsWith("scale-paper-")
 					? "2026-10-07"
 					: "2026-10-08",
