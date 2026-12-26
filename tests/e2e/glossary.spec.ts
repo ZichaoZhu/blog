@@ -41,6 +41,8 @@ test("a first occurrence supports hover, keyboard, dismissal and deep-link navig
 	page,
 }) => {
 	await page.goto(note);
+	await page.waitForFunction(() => !!window.swup);
+	await page.evaluate(() => window.scrollTo({ top: 180, behavior: "instant" }));
 	const term = page.locator(selector);
 	await expect(term).toHaveCount(1);
 	await expect(
@@ -65,6 +67,8 @@ test("a first occurrence supports hover, keyboard, dismissal and deep-link navig
 	await expect(page).toHaveURL(/\/glossary\/#transformer$/);
 	await expect(page.locator("article#transformer")).toBeInViewport();
 	await page.goBack();
+	await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(180);
+	await expect(term).toBeInViewport();
 	await term.click();
 	await expect(popup).toBeVisible();
 	await term.click();
@@ -75,6 +79,27 @@ test("a first occurrence supports hover, keyboard, dismissal and deep-link navig
 	await expect(distantTerm).toBeInViewport();
 	await expect(popup).toContainText("交叉熵");
 	await expect(popup).toBeInViewport();
+});
+
+test("a scroll queued before opening a definition doesn't dismiss it, but a new scroll does", async ({
+	page,
+}) => {
+	await page.goto(note);
+	const term = page.locator(selector);
+	await expect(term).toHaveAttribute("role", "button");
+	const popup = page.getByRole("dialog", { name: "概念解释" });
+	// Jump and click in one frame, before the browser delivers that scroll event.
+	await term.evaluate(
+		(el) =>
+			new Promise<void>((resolve) => {
+				window.addEventListener("scroll", () => resolve(), { once: true });
+				window.scrollTo({ top: 120, behavior: "instant" });
+				(el as HTMLElement).click();
+			}),
+	);
+	await expect(popup).toBeVisible();
+	await page.evaluate(() => window.scrollBy({ top: 40, behavior: "instant" }));
+	await expect(popup).toBeHidden();
 });
 
 test("annotations and in-page search still span the first term after reload", async ({

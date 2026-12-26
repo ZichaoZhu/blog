@@ -18,6 +18,7 @@ class GlossaryHints extends HTMLElement {
 		this.lifetime = new AbortController();
 		const { signal } = this.lifetime;
 		let active: HTMLElement | undefined;
+		let openedAtY = 0;
 		let pinned = false;
 		let timer = 0;
 		let returning = false;
@@ -42,6 +43,7 @@ class GlossaryHints extends HTMLElement {
 			const template = templates.get(trigger.dataset.concept);
 			if (!template) return;
 			active = trigger;
+			openedAtY = window.scrollY;
 			content.replaceChildren(template.cloneNode(true));
 			trigger.setAttribute("aria-expanded", "true");
 			popup.hidden = false;
@@ -171,7 +173,8 @@ class GlossaryHints extends HTMLElement {
 		window.addEventListener(
 			"scroll",
 			() => {
-				if (active) hide();
+				// A scroll from before the click can be dispatched after the popup opens.
+				if (active && window.scrollY !== openedAtY) hide();
 			},
 			{ passive: true, signal },
 		);
