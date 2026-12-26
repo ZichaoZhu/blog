@@ -1,3 +1,4 @@
+import {glob} from 'glob';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {join} from 'node:path';import {readCurrentManifest} from '../../scripts/verify-site';import {isPublicNote} from '../../src/utils/note-model';
 const root=process.env.FIREFLY_AUTHORING_ROOT;if(!root)throw Error('FIREFLY_AUTHORING_ROOT must name the isolated authoring fixture');
 test('real authoring build hides private introductions and renders a project body image',async()=>{
@@ -8,7 +9,17 @@ test('public project body shares the public-content index while private and empt
  const manifest=await readCurrentManifest(join(root,'src/content/posts'));const publicNotes=manifest.records.filter(r=>isPublicNote({entryId:r.sourcePath,data:r,hasBody:r.hasBody}));const count=publicNotes.length;
  const index=JSON.parse(await readFile(join(root,'dist/pagefind/pagefind-entry.json'),'utf8'));assert.equal(index.languages.zh.page_count,count+1,'unique public nonempty project must join the public-content index');
  const project=await readFile(join(root,'dist/projects/review-project/index.html'),'utf8');assert.match(project,/data-pagefind-body/);assert.match(project,/data-pagefind-filter="type:project"/);assert.match(project,/data-pagefind-filter="topic:robotics"/);assert.equal((project.match(/<h1\b/g)||[]).length,1);
- for(const path of ['projects/index.html','projects/topics/robotics/index.html','topics/robotics/index.html']){const html=await readFile(join(root,'dist',path),'utf8');assert.ok(html.includes(path==='projects/index.html'?'/projects/topics/robotics/':'/projects/review-project/'));assert.ok(!html.includes('PrivateProjectSentinel'));assert.ok(!html.includes('EmptyProjectSentinel'));}
+ for (const path of ['projects','projects/topics/robotics','topics/robotics']) {
+  const dir=join(root,'dist',path);
+  const pages=['index.html',...await glob('page/*/index.html',{cwd:dir})];
+  const html=await Promise.all(pages.map(page=>readFile(join(dir,page),'utf8')));
+  const link=path==='projects'?'/projects/topics/robotics/':'/projects/review-project/';
+  assert.ok(html.some(page=>page.includes(link)),`Missing ${link} in ${path}`);
+  for (const page of html) {
+   assert.ok(!page.includes('PrivateProjectSentinel'));
+   assert.ok(!page.includes('EmptyProjectSentinel'));
+  }
+ }
  const home=await readFile(join(root,'dist/index.html'),'utf8');assert.match(home,new RegExp('data-stat-id="articles"[^>]*>'+(count+1)+'</span>'));
  const latest=new Date(Math.max(Date.parse('2026-10-05'),...publicNotes.flatMap(r=>[r.date,r.updatedAt]).filter((date):date is string=>Boolean(date)).map(date=>Date.parse(date)))).toISOString();
  assert.ok(home.includes(`data-last-activity="${latest}"`),'last activity must include both current notes and the project fixture');
