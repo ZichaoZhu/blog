@@ -51,26 +51,26 @@ const links = resolveNavMenuLinks();
 {
     import.meta.env.PROD && (
         <script is:inline data-swup-ignore-script define:vars={{ scriptUrl: url('/pagefind/pagefind.js') }}>
+            // A failed dynamic import may stay in the document's module map.
+            // Only a subsequent user request gets a fresh URL after a failure.
+            let failures = 0;
             async function loadPagefind() {
                 try {
-                    const response = await fetch(scriptUrl, { method: 'HEAD' });
-                    if (!response.ok) {
-                        throw new Error(`Pagefind script not found: ${response.status}`);
-                    }
-                    const pagefind = await import(scriptUrl);
-                    await pagefind.options({
-                        excerptLength: 20
-                    });
+                    if (window.pagefind) await window.pagefind.destroy();
+                    const pagefind = await import(failures ? scriptUrl + '?retry=' + failures : scriptUrl);
+                    await pagefind.options({ excerptLength: 20 });
+                    await pagefind.init();
                     window.pagefind = pagefind;
+                    return pagefind;
                 } catch (error) {
-                    // A failed connection must not turn every subsequent search into zero hits.
+                    failures++;
                     window.__pagefindLoading = undefined;
                     console.error('Failed to load Pagefind:', error);
                 }
             }
 
-            window.__loadPagefind = function () {
-                if (!window.__pagefindLoading) window.__pagefindLoading = loadPagefind();
+            window.__loadPagefind = function (retry = false) {
+                if (retry || !window.__pagefindLoading) window.__pagefindLoading = loadPagefind();
                 return window.__pagefindLoading;
             };
         </script>

@@ -10,6 +10,7 @@ export let years: string[];
 export let venues: string[];
 export let directions: { id: string; label: string }[];
 
+const firstScreen = 5;
 const batch = 20;
 let keyword = "";
 let selection: Record<string, string> = {};
@@ -17,6 +18,7 @@ let loading = false;
 let error = "";
 let searched = false;
 let total = 0;
+let requested = batch;
 let results: SearchResult[] = [];
 let pending: Array<{ data: () => Promise<SearchResult> }> = [];
 let requestId = 0;
@@ -110,13 +112,24 @@ function remember(index?: number) {
 	history.replaceState(
 		{
 			...history.state,
-			searchView: { count: results.length, index, top: window.scrollY },
+			searchView: {
+				count: Math.max(batch, results.length),
+				index,
+				top: window.scrollY,
+			},
 		},
 		"",
 	);
 }
 
-async function restore() {
+async function appendResults(id: number, end: number) {
+	const next = await Promise.all(
+		pending.slice(results.length, end).map((item) => item.data()),
+	);
+	if (id === requestId) results = [...results, ...next];
+}
+
+async function restore(retry = false) {
 	const params = new URLSearchParams(location.search);
 	keyword = params.get("q") ?? "";
 	const filters: Record<string, string> = {};
@@ -136,16 +149,26 @@ async function restore() {
 	loading = searched;
 	if (!searched) return;
 	const saved = history.state?.searchView;
+	if (!retry) requested = saved?.count || batch;
 	try {
-		const response = await searchPublicNotes(keyword, filters);
+		// Pagefind caches a rejected fragment promise. Only an explicit retry
+		// should reacquire the query and its handles from a clean instance.
+		const response = await searchPublicNotes(
+			keyword,
+			filters,
+			window.__loadPagefind?.(retry),
+		);
 		if (id !== requestId) return;
 		pending = response.results;
 		total = pending.length;
-		const resolved = await Promise.all(
-			pending.slice(0, saved?.count || batch).map((r) => r.data()),
-		);
+		// Prioritize the visible rows on new searches. Restore a previous list
+		// in one pass so the focused result already has its final scroll offset.
+		if (!saved && total > firstScreen) {
+			await appendResults(id, firstScreen);
+			if (id !== requestId) return;
+		}
+		await appendResults(id, requested);
 		if (id !== requestId) return;
-		results = resolved;
 		if (saved?.index != null) {
 			await tick();
 			if (id !== requestId || !list.isConnected) return;
@@ -170,13 +193,9 @@ async function more() {
 	loading = true;
 	error = "";
 	try {
-		const next = await Promise.all(
-			pending
-				.slice(results.length, results.length + batch)
-				.map((r) => r.data()),
-		);
+		requested = results.length + batch;
+		await appendResults(id, requested);
 		if (id !== requestId) return;
-		results = [...results, ...next];
 		remember();
 	} catch {
 		if (id === requestId) error = "加载失败，请重试。";
@@ -234,7 +253,7 @@ onMount(() => {
  </form>
 	<p role="status" aria-live="polite" class="search-status">{loading ? '正在搜索…' : error || (!searched ? '输入关键词，或选择筛选条件。' : total ? '找到 ' + total + ' 篇公开记录。' : '没有匹配的公开记录。')}</p>
  {#if error}
- <button type="button" class="btn-regular knowledge-action" on:click={results.length ? more : restore}>重试</button>
+ <button type="button" class="btn-regular knowledge-action" on:click={() => restore(true)}>重试</button>
  {/if}
  <ul class="collection-list" bind:this={list}>
 		{#each results as result, i}

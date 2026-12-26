@@ -6,13 +6,19 @@ test('navbar search preserves the first query while Pagefind loads in either lay
  for(const width of [1024,1440]){
   let release!:()=>void;const gate=new Promise<void>(r=>release=r);
   let intercepted!:()=>void;const held=new Promise<void>(r=>intercepted=r);
-  await page.route('**/pagefind/pagefind.js',async route=>{if(route.request().method()==='HEAD'){intercepted();await gate;}await route.continue();});
+  const methods:string[]=[];
+  await page.route('**/pagefind/pagefind.js',async route=>{methods.push(route.request().method());intercepted();await gate;await route.continue();});
   await page.setViewportSize({width,height:900});await page.goto('/');
   await page.waitForFunction(()=>!document.querySelector('#search-switch')?.closest('astro-island')?.hasAttribute('ssr'));
+  expect(methods).toEqual([]);
   await page.locator('#search-switch[data-search-ready]').click();
+  await held;
   const input=page.locator('#search-input');
-  await input.fill('pandas');await held;release();
+  await input.fill('pandas');
+  await expect(input).toHaveValue('pandas');
+  release();
   await expect(page.locator('#search-panel a[href="/notes/machine-learning-lec2/"]')).toBeVisible();
+  expect(methods).toEqual(['GET']);
   await input.fill('');await expect(page.locator('#search-panel a[href^="/notes/"]')).toHaveCount(0);
   await page.keyboard.press('Escape');await page.unroute('**/pagefind/pagefind.js');
   if(width===1440){
@@ -63,4 +69,56 @@ test('mobile search preserves filter URLs and allows removing one condition at a
  await expect(page).toHaveURL('/search/?type=paper&topic=robotics&year=2025');
  await page.getByRole('button',{name:'移除类型 论文'}).click();
  await expect(page).toHaveURL('/search/?topic=robotics');
+});
+
+test('quick search waits for the input method to commit text', async ({page})=>{
+ await page.goto('/papers/');
+ await page.locator('#search-switch[data-search-ready]').click();
+ const input=page.locator('#search-input');
+ const links=page.locator('#search-panel a[href^="/notes/"]');
+ await page.evaluate(()=>window.__pagefindLoading);
+ await input.evaluate((el:HTMLInputElement)=>{
+  el.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+  el.value='强化学习';
+  el.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}));
+ });
+ await page.waitForTimeout(350);
+ await expect(links).toHaveCount(0);
+ await input.dispatchEvent('compositionend',{data:'强化学习'});
+ await expect(links.first()).toBeVisible();
+});
+
+test('the first five results appear while later fragments are still being fetched', async ({page})=>{
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>release=resolve);
+ let requests=0;
+ await page.route('**/pagefind/fragment/*',async route=>{
+  if(++requests>5)await gate;
+  await route.continue();
+ });
+ const links=page.locator('[data-search-result] a');
+ try{
+  await page.goto('/search/?type=paper',{waitUntil:'domcontentloaded'});
+  await expect(links).toHaveCount(5);
+  await expect.poll(()=>requests).toBeGreaterThan(5);
+  await links.first().focus();
+ }finally{release();}
+ await expect(links).toHaveCount(20);
+ await expect(links.first()).toBeFocused();
+ expect(new Set(await links.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).size).toBe(20);
+});
+
+test('retry after an unavailable second search batch recreates the first 20 results',async({page})=>{
+ let requests=0;
+ await page.route('**/pagefind/fragment/*',route=>{
+  if(++requests===6)return route.fulfill({status:503,body:'unavailable'});
+  return route.continue();
+ });
+ await page.goto('/search/?type=paper');
+ const retry=page.getByRole('button',{name:'重试'});
+ await expect(retry).toBeVisible();
+ await expect(page.locator('[data-search-result]')).toHaveCount(5);
+ await retry.click();
+ await expect(page.locator('[data-search-result]')).toHaveCount(20);
+ await expect(page.getByRole('button',{name:'加载更多'})).toBeEnabled();
 });

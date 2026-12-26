@@ -13,11 +13,12 @@ export function paperIdentifier(value: string): string | undefined {
 export async function searchPublicNotes(
 	keyword: string,
 	filters: Record<string, string> = {},
+	ready: Window["__pagefindLoading"] = window.__loadPagefind?.(),
 ): ReturnType<Window["pagefind"]["search"]> {
-	await window.__loadPagefind?.();
-	if (!window.pagefind) throw new Error("搜索索引尚不可用");
+	const pagefind = await ready;
+	if (!pagefind) throw new Error("搜索索引尚不可用");
 	const id = paperIdentifier(keyword);
-	return window.pagefind.search(id ? null : keyword.trim() || null, {
+	return pagefind.search(id ? null : keyword.trim() || null, {
 		filters: id ? { ...filters, identifier: id } : filters,
 	});
 }

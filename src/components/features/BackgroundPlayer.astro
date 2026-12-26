@@ -73,6 +73,11 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 		const button = player.querySelector<HTMLButtonElement>("[data-video-play]")!;
 		const overlay = document.getElementById("bg-player-overlay")!;
 		const toast = document.getElementById("bg-player-toast")!;
+		const banner = document.getElementById("banner-images-container")!;
+		const autoplayDelay = 4000;
+		let autoplayTimer: number | undefined;
+		let inView = false;
+		let leaving = false;
 		let choice: VideoChoice = "auto";
 		let ready = false;
 		let playing = false;
@@ -106,12 +111,27 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 			});
 		}
 
-		function sync() {
-			const state = readEffectsState();
-			const home = document.body.classList.contains("is-home");
+		function canPlay() {
+			const home = !leaving && document.body.classList.contains("is-home");
 			const enabled = document.documentElement.dataset.wallpaperMode !== "none";
-			const poster = document.querySelector<HTMLImageElement>("#banner-dim-container img");
-			const next = enabled && shouldPlayBackground(state, choice, desktop.matches, home, ready && !!poster?.complete);
+			const poster = banner.querySelector<HTMLImageElement>("#banner-dim-container img");
+			return enabled && shouldPlayBackground(
+				readEffectsState(), choice, desktop.matches && inView, home, ready && !!poster?.complete,
+			);
+		}
+
+		function sync() {
+			const next = canPlay();
+			// 只延迟首次自动下载。手动播放、恢复已加载的视频都不需要重新等待。
+			if (next && choice === "auto" && !video.hasAttribute("src")) {
+				autoplayTimer ??= window.setTimeout(() => {
+					autoplayTimer = undefined;
+					if (canPlay()) play();
+				}, autoplayDelay);
+				return;
+			}
+			clearTimeout(autoplayTimer);
+			autoplayTimer = undefined;
 			if (next === playing) return;
 			if (next) play();
 			else setPlaying(false);
@@ -162,15 +182,25 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 		}
 
 		// 由内页软导航到首页时，图片在 Swup 替换后才开始加载。
-		document.getElementById("banner-images-container")!.addEventListener("load", sync, true);
+		banner.addEventListener("load", sync, true);
+		new IntersectionObserver(([entry]) => {
+			inView = entry.isIntersecting;
+			sync();
+		}).observe(banner);
 		window.addEventListener("firefly:effects-change", sync);
 		window.addEventListener("wallpaperModeChange", sync);
-		window.addEventListener("firefly:page-view", () => {
-			resetManualPlay();
-			if (!document.body.classList.contains("is-home") && video.hasAttribute("src")) {
+		// Swup 在 visit:start 之后才请求下一页，立即让出带宽并取消倒计时。
+		document.addEventListener("swup:visit:start", () => {
+			leaving = true;
+			sync();
+			if (video.hasAttribute("src")) {
 				video.removeAttribute("src");
 				video.load();
 			}
+		});
+		window.addEventListener("firefly:page-view", () => {
+			leaving = false;
+			resetManualPlay();
 		});
 		desktop.addEventListener("change", resetManualPlay);
 

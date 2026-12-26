@@ -91,6 +91,32 @@ test('mobile reading hides floating controls on descent and brings them back on 
  await expect(controls).toBeHidden();
 });
 
+test('local typography needs no web font until Noto is selected, including after a soft visit',async({page})=>{
+ const fonts:string[]=[];
+ page.on('request',request=>{
+  if (/home-font\.|noto-sans-sc-.*\.woff2/.test(request.url())) fonts.push(request.url());
+ });
+ await page.goto('/');
+ await page.evaluate(()=>document.fonts.ready);
+ await page.locator('#navbar .nav-links a[href="/papers/"]').click();
+ await expect(page.locator('main h1')).toHaveText('论文阅读');
+ await page.evaluate(()=>document.fonts.ready);
+ await page.goto('/notes/rua-arena-reading/');
+ const rail=page.locator('.reading-rail .reading-settings');
+ await expect(rail.locator('.reading-current')).toContainText('系统黑体');
+ await page.evaluate(()=>document.fonts.ready);
+ expect(fonts).toEqual([]);
+ await rail.locator('select').selectOption('sans');
+ await page.evaluate(()=>document.fonts.ready);
+ await expect.poll(()=>fonts.length).toBeGreaterThan(0);
+ const notoLoaded=()=>page.evaluate(()=>Array.from(document.fonts).some(face=>face.family.includes('Noto Sans SC Variable')&&face.status==='loaded'));
+ await expect.poll(notoLoaded).toBe(true);
+ await rail.getByRole('link',{name:'代码'}).click();
+ await expect(page.locator('main h1')).toHaveText('MCP');
+ await expect(rail.locator('select')).toHaveValue('sans');
+ await expect.poll(notoLoaded).toBe(true);
+});
+
 test('reading presets, explicit overrides and reset survive navigation and reload',async({page})=>{
  await page.goto('/notes/rua-arena-reading/');
  const rail=page.locator('.reading-rail .reading-settings');

@@ -52,7 +52,6 @@ import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
 import { rehypePlantuml } from "./src/plugins/rehype-plantuml.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { compilerLanguages } from "./src/plugins/compiler-languages";
-import { homeFont } from "./src/plugins/home-font";
 import { readingCode, rehypeMcpSample } from "./src/plugins/reading-code";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkImageGrid } from "./src/plugins/remark-image-grid.js";
@@ -143,10 +142,8 @@ export default defineConfig({
 			],
 			smoothScrolling: false,
 			cache: true,
-			preload: {
-				hover: false,
-				visible: false,
-			},
+			// 精准预取由 setupLinkPreload 处理，避免自动扫描列表或重复预取。
+			preload: false,
 			accessibility: true,
 			updateHead: true,
 			updateBodyClass: false,
@@ -253,7 +250,6 @@ export default defineConfig({
 		}),
 		svelte(),
 		paperTreesIntegration(),
-		homeFont,
 
 		mdx(),
 	],

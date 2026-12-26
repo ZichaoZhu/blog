@@ -1,7 +1,6 @@
-@import '@fontsource-variable/noto-sans-sc/wght.css';
 :root{
 --paper:#fffefe;--ink:#282631;--sub:#514d61;--muted:#716b7f;--line:#e9e5f0;--blue:#7146b2;--focus:#7751bd;--ocean:#9270d9;--accent:#f486b4;--pink:#ad3d70;--purple:#7650b7;--gold:#ffc463;--soft:#f3edff;--pale:#faf7ff;--blush:#fff0f6;--warm:#a94f19;--honey:#fff4e7;--lilac:#f1edfd;
---sans:"Avenir Next","Noto Sans SC Variable","PingFang SC","Microsoft YaHei",sans-serif;
+--sans:"Avenir Next","Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
 --book:"Iowan Old Style","Charter","Songti SC","STSong","SimSun",serif;
 --native:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
 --mono:"SFMono-Regular",Menlo,Consolas,monospace;
@@ -12,7 +11,9 @@
 :root.dark{--paper:#201c25;--ink:#f7f3fb;--sub:#d4cedc;--muted:#c2b6d1;--line:#443a50;--blue:#d1b4ff;--focus:#c5a3ff;--ocean:#ac88ec;--accent:#fa95bb;--pink:#ffa9cb;--purple:#c5a4ff;--soft:#392d4b;--pale:#2c2436;--blush:#45293a;--warm:#ffbf90;--honey:#453224;--lilac:#3e3350;--surface:#27212e;--mark:#63472a;--heading:var(--ink);color-scheme:dark}
 :root.dark[data-md=leaf]{--paper:#25211f;--ink:#faf0dd;--surface:#2e2724;--sub:#e6d6c3;--muted:#c9b9aa;--pale:#342923;--line:#493b35;--blush:#402c25;--pink:#ffc299}
 :root.dark[data-md=lab]{--paper:#191c27;--surface:#202433;--pale:#24283b;--line:#373d58;--soft:#313656;--mark:#413e6c}
-:root[data-font=sans]{--reading:var(--sans)}:root[data-font=book]{--reading:var(--book)}:root[data-font=system]{--reading:var(--native)}
+:root[data-font=sans]{--reading:"Avenir Next","Noto Sans SC Variable",var(--native)}
+:root[data-font=book]{--reading:var(--book)}
+:root[data-font=system]{--reading:var(--native)}
 
 /* Keep the existing controls and knowledge widgets on the reader palette. */
 html:root {

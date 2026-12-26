@@ -1,3 +1,6 @@
+/* Only the explicit Noto reading preference uses these web font faces. */
+@import '@fontsource-variable/noto-sans-sc/wght.css';
+
 /* The side rail travels with the article, including on client-side navigation. */
 .note-reader {
   display:grid;

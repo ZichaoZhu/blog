@@ -1,3 +1,4 @@
+import type Swup from "@swup/astro/client/Swup";
 import { url } from "@/utils/url-utils";
 /**
  * 导航工具函数
@@ -118,23 +119,102 @@ export function waitForSwup(timeout = 5000): Promise<boolean> {
 	});
 }
 
-/**
- * 预加载页面
- * @param url 要预加载的页面URL
- */
-export function preloadPage(url: string): void {
-	if (!url || typeof url !== "string") {
-		return;
-	}
+// 只预取站内公开目录及笔记，排除搜索条件、锚点、附件和 Swup 忽略的链接。
+function eligible(link: HTMLAnchorElement, swup: Swup): boolean {
+	const { connection } = navigator as Navigator & {
+		connection?: { saveData?: boolean; effectiveType?: string };
+	};
+	return (
+		!document.hidden &&
+		!connection?.saveData &&
+		(!connection?.effectiveType || connection.effectiveType === "4g") &&
+		!link.search &&
+		!link.hash &&
+		link.pathname !== location.pathname &&
+		/^\/(courses|papers|research|projects|topics|notes|archive)\//.test(
+			link.pathname,
+		) &&
+		link.pathname.endsWith("/") &&
+		!swup.shouldIgnoreVisit(link.href, { el: link }) &&
+		!swup.cache.has(link.pathname)
+	);
+}
 
-	// 如果 Swup 可用，使用其预加载功能
-	if (isSwupReady() && window.swup.preload) {
-		try {
-			window.swup.preload(url);
-		} catch (error) {
-			console.warn("Failed to preload page:", error);
-		}
+async function preloadPage(swup: Swup, url: string, signal: AbortSignal) {
+	try {
+		const response = await fetch(url, {
+			headers: swup.options.requestHeaders,
+			priority: "low",
+			redirect: "error",
+			signal,
+		});
+		if (
+			response.ok &&
+			response.headers.get("content-type")?.startsWith("text/html")
+		)
+			return await response.text();
+	} catch {
+		// 取消或网络中断时不写缓存，点击仍由 Swup 正常加载。
 	}
+}
+
+/** 只保留一次有效意图。点击时共享未完成的请求，不把掠过的文章留在缓存。 */
+export function setupLinkPreload(swup: Swup): void {
+	let timer: number | undefined;
+	let scheduled: HTMLAnchorElement | undefined;
+	let pending:
+		| {
+				url: string;
+				request: ReturnType<typeof preloadPage>;
+				controller: AbortController;
+		  }
+		| undefined;
+	function schedule(event: Event) {
+		const link = event.target;
+		if (!(link instanceof HTMLAnchorElement) || !link.hasAttribute("href"))
+			return;
+		// 键盘聚焦会滚动页面，经过静止鼠标的其他链接不能取消这次预取。
+		if (event instanceof PointerEvent) {
+			if (event.pointerType !== "mouse" || scheduled?.matches(":focus-visible"))
+				return;
+		} else if (!link.matches(":focus-visible")) return;
+		clearTimeout(timer);
+		scheduled = link;
+		timer = window.setTimeout(() => {
+			scheduled = undefined;
+			if (!link.isConnected || !eligible(link, swup)) return;
+			const url = link.pathname;
+			if (pending?.url === url) return;
+			pending?.controller.abort();
+			const controller = new AbortController();
+			const timeout = window.setTimeout(() => controller.abort(), 4000);
+			const request = preloadPage(swup, url, controller.signal).finally(() =>
+				clearTimeout(timeout),
+			);
+			pending = { url, request, controller };
+		}, 150);
+	}
+	function cancel(event: Event) {
+		if (event.target !== scheduled) return;
+		if (event.type === "pointerleave" && scheduled?.matches(":focus-visible"))
+			return;
+		clearTimeout(timer);
+		scheduled = undefined;
+	}
+	document.addEventListener("pointerenter", schedule, true);
+	document.addEventListener("pointerleave", cancel, true);
+	document.addEventListener("focusin", schedule);
+	document.addEventListener("focusout", cancel);
+	swup.hooks.before("page:load", async ({ to, cache }) => {
+		clearTimeout(timer);
+		scheduled = undefined;
+		const target = pending;
+		pending = undefined;
+		if (!target) return;
+		if (!cache.read || to.url !== target.url) return target.controller.abort();
+		const html = await target.request;
+		if (html) swup.cache.set(to.url, { url: to.url, html });
+	});
 }
 
 /**

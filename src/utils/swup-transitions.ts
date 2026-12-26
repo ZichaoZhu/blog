@@ -1,6 +1,7 @@
 import { scheduleContentOverflowEnhancements } from "@/utils/content-overflow-utils";
 import { initializeFloatingPanels } from "@/utils/floating-panel-utils";
 import { initIconLoader } from "@/utils/icon-loader";
+import { setupLinkPreload } from "@/utils/navigation-utils";
 import { scrollFunction } from "@/utils/scroll-utils";
 import { pathsEqual, url } from "@/utils/url-utils";
 
@@ -77,6 +78,7 @@ function updateSearchReturn(visit?: {
 /** The header, background player and audio survive a visit. Read the new
  * section from the replaced main element, including on back/forward. */
 function registerSwupHooks(): void {
+	setupLinkPreload(window.swup);
 	updateSearchReturn();
 	window.swup.hooks.on("visit:start", () => {
 		startProgressBar();

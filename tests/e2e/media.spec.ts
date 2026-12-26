@@ -66,6 +66,7 @@ test("music stays one paused-by-default instance across ten navigations", async 
 });
 for (const mode of ["reduced", "save-data", "saved-off"])
 	test(`${mode} prevents automatic video request`, async ({ page }) => {
+		await page.clock.install();
 		if (mode === "reduced")
 			await page.emulateMedia({ reducedMotion: "reduce" });
 		if (mode === "save-data")
@@ -85,6 +86,7 @@ for (const mode of ["reduced", "save-data", "saved-off"])
 		});
 		await page.goto("/");
 		await page.waitForTimeout(350);
+		await page.clock.fastForward(5000);
 		expect(videos).toEqual([]);
 		await expect(page.locator("h1")).toBeVisible();
 	});
@@ -122,6 +124,74 @@ test("failed video preserves poster and content, mobile controls work by keyboar
 	).toHaveCount(1);
 	await expect(page.locator("#music-nav-panel")).toHaveAttribute("inert", "");
 });
+test("desktop waits for a continuous visible homepage visit before downloading video", async ({
+	page,
+}) => {
+	await page.clock.install();
+	let requests = 0;
+	await page.route("**/*.mp4", (route) => {
+		requests++;
+		return route.fulfill({
+			path: "tests/fixtures/media/background.mp4",
+			contentType: "video/mp4",
+		});
+	});
+	const video = page.locator("#bg-player-video");
+	await page.goto("/");
+	await expect(page.locator("#bg-player-toggle")).toBeVisible();
+	await page.clock.fastForward(2500);
+	await expect(video).not.toHaveAttribute("src");
+
+	const hide = async (hidden: boolean) =>
+		page.evaluate((hidden) => {
+			Object.defineProperty(document, "hidden", {
+				configurable: true,
+				value: hidden,
+			});
+			document.dispatchEvent(new Event("visibilitychange"));
+		}, hidden);
+	await hide(true);
+	await page.clock.fastForward(5000);
+	await hide(false);
+	await page.clock.fastForward(2500);
+	await expect(video).not.toHaveAttribute("src");
+
+	await page.locator('#navbar .nav-links a[href="/courses/"]').click();
+	await expect(page.locator("h1")).toHaveText("课程");
+	await page.clock.fastForward(5000);
+	await page.locator("#navbar .navbar-brand").click();
+	await expect(page.locator("#home-recent")).toBeVisible();
+	await page.clock.fastForward(2500);
+	await expect(video).not.toHaveAttribute("src");
+	expect(requests).toBe(0);
+	await page.clock.fastForward(4000);
+	await expect(page.locator("#bg-player-overlay")).toHaveCSS("opacity", "1", {
+		timeout: 7500,
+	});
+	expect(requests).toBe(1);
+});
+
+test("desktop play skips the delay and a manual pause cancels autoplay", async ({
+	page,
+}) => {
+	await page.clock.install();
+	await page.route("**/*.mp4", (route) =>
+		route.fulfill({
+			path: "tests/fixtures/media/background.mp4",
+			contentType: "video/mp4",
+		}),
+	);
+	await page.goto("/");
+	const toggle = page.locator("#bg-player-toggle");
+	const overlay = page.locator("#bg-player-overlay");
+	await toggle.click();
+	await expect(overlay).toHaveCSS("opacity", "1", { timeout: 2500 });
+	await toggle.click();
+	await page.clock.fastForward(5000);
+	await expect(overlay).toHaveCSS("opacity", "0");
+	await expect(toggle).toHaveAttribute("aria-label", "播放背景视频");
+});
+
 test("video is muted and pauses in the background, then resumes", async ({
 	page,
 }) => {
@@ -133,10 +203,12 @@ test("video is muted and pauses in the background, then resumes", async ({
 	);
 	await page.goto("/");
 	await expect
-		.poll(() =>
-			page
-				.locator("#bg-player-video")
-				.evaluate((v: HTMLVideoElement) => v.paused),
+		.poll(
+			() =>
+				page
+					.locator("#bg-player-video")
+					.evaluate((v: HTMLVideoElement) => v.paused),
+			{ timeout: 7500 },
 		)
 		.toBe(false);
 	expect(
@@ -250,7 +322,7 @@ test("mobile starts with one still image and recent notes in view, then plays on
 	await toggle.click();
 	await expect(page.locator("#bg-player-video")).toHaveAttribute(
 		"src",
-		/1080p\.mp4$/,
+		/720p\.mp4$/,
 	);
 	await expect(page.locator("#bg-player-overlay")).toHaveCSS("opacity", "1");
 	expect(await sceneRatio()).toBeCloseTo(16 / 9);
@@ -308,7 +380,8 @@ test("desktop video waits for the homepage image to load", async ({ page }) => {
 	}
 	await expect(page.locator("#bg-player-video")).toHaveAttribute(
 		"src",
-		/1080p\.mp4$/,
+		/720p\.mp4$/,
+		{ timeout: 7500 },
 	);
 	await expect(page.locator("#bg-player-overlay")).toHaveCSS("opacity", "1");
 	await page.locator("#bg-player-toggle").click();
@@ -337,7 +410,9 @@ test("desktop never loads hidden media and respects a manual pause across soft n
 	const video = page.locator("#bg-player-video");
 	const toggle = page.locator("#bg-player-toggle");
 	await home.click();
-	await expect(page.locator("#bg-player-overlay")).toHaveCSS("opacity", "1");
+	await expect(page.locator("#bg-player-overlay")).toHaveCSS("opacity", "1", {
+		timeout: 7500,
+	});
 	await toggle.click();
 	await expect(page.locator("#bg-player-overlay")).toHaveCSS("opacity", "0");
 	await courses.click();

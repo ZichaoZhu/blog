@@ -16,6 +16,7 @@ let isSearching = false;
 let failed = false;
 let debounceTimer: ReturnType<typeof setTimeout>;
 let requestId = 0;
+let warmup: Window["__pagefindLoading"];
 $: keyword = input.trim();
 $: resultsUrl = keyword ? getSearchUrl(keyword) : "/search/";
 
@@ -35,7 +36,10 @@ function search(value: string) {
 	isSearching = true;
 	debounceTimer = setTimeout(async () => {
 		try {
-			const response = await searchPublicNotes(query);
+			// Share the panel's first request, including its failure. A later input can retry.
+			const ready = warmup;
+			warmup = undefined;
+			const response = await searchPublicNotes(query, {}, ready);
 			if (id !== requestId) return;
 			const items = await Promise.all(
 				response.results.slice(0, 5).map((item) => item.data()),
@@ -46,7 +50,7 @@ function search(value: string) {
 		} finally {
 			if (id === requestId) isSearching = false;
 		}
-	}, 300);
+	}, 150);
 }
 
 function togglePanel(event: MouseEvent) {
@@ -54,6 +58,7 @@ function togglePanel(event: MouseEvent) {
 	event.preventDefault();
 	const panel = document.getElementById("search-panel")!;
 	if (!panel.classList.toggle("float-panel-closed")) {
+		warmup = window.__loadPagefind?.();
 		search(input);
 		queueMicrotask(() => panel.querySelector("input")?.focus());
 	}
@@ -92,7 +97,8 @@ onMount(() => {
 <div id="search-panel" class="float-panel float-panel-closed search-panel p-3"
      data-floating-panel data-floating-panel-trigger="search-switch" inert aria-hidden="true">
     <input id="search-input" aria-label="快速搜索" placeholder={i18n(I18nKey.search)} bind:value={input}
-           on:input={e => search(e.currentTarget.value)} on:keydown={handleKey} enterkeyhint="search"
+           on:input={e => e instanceof InputEvent && e.isComposing ? cancelPendingSearch() : search(e.currentTarget.value)}
+           on:compositionend={e => search(e.currentTarget.value)} on:keydown={handleKey} enterkeyhint="search"
            class="w-full text-base rounded-lg px-3 py-2 bg-(--pale) border border-(--line)">
     <!-- search results -->
     {#if !keyword}

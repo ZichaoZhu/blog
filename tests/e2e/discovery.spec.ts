@@ -133,9 +133,12 @@ test("quick search distinguishes empty input, an unavailable index and actual se
 	await expect(page.locator("[data-search-result]").first()).toBeVisible();
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto("/");
-	await page.route("**/pagefind/pagefind.js", (route) =>
-		route.fulfill({ status: 503 }),
-	);
+	const moduleRequests: string[] = [];
+	const modulePath = "**/pagefind/pagefind.js*";
+	await page.route(modulePath, (route) => {
+		moduleRequests.push(route.request().method());
+		return route.fulfill({ status: 503 });
+	});
 	await page.locator("#search-switch[data-search-ready]").click();
 	const input = page.locator("#search-input");
 	await input.fill("Bellman");
@@ -143,7 +146,8 @@ test("quick search distinguishes empty input, an unavailable index and actual se
 	await expect(page.locator('#search-panel a[href="/search/?q=Bellman"]')).toBeVisible();
 	await input.fill("");
 	await expect(page.locator('#search-panel a[href="/search/"]')).toBeVisible();
-	await page.unroute("**/pagefind/pagefind.js");
+	expect(moduleRequests).toEqual(["GET"]);
+	await page.unroute(modulePath);
 	await input.fill("2612.12448");
 	await expect(
 		page.locator('#search-panel a[href="/notes/kinex-reading/"]'),
