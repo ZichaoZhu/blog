@@ -20,7 +20,7 @@ test('archive entry, pagination, year selection and article links survive soft n
  await expect(page.locator('main .archive-post')).toHaveCount(25);
  const secondPage=archiveRecords.slice(25,50);
  await expect(page.locator('main .archive-year h2')).toHaveText([...new Set(secondPage.map(r=>r.date?.slice(0,4)??'日期未记录'))]);
- expect(await page.locator('main .archive-post').evaluateAll(rows=>rows.map(row=>row.getAttribute('href')))).toEqual(secondPage.map(r=>r.canonicalPath));
+ await expect.poll(()=>page.locator('main .archive-post').evaluateAll(rows=>rows.map(row=>row.getAttribute('href')))).toEqual(secondPage.map(r=>r.canonicalPath));
  await page.locator('#topic-nav-sidebar a[href="/archive/2025/"]').click();
  await expect(page).toHaveURL('/archive/2025/');
  await expect(page.locator('main .archive-post')).toHaveCount(12);
