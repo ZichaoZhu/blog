@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import { downloadText } from "../../utils/download-text";
 import type { NoteSummary } from "../../utils/note-model";
 import {
 	exportMarkdown,
@@ -125,18 +126,14 @@ function download(format: "md" | "json") {
 	const body = json
 		? JSON.stringify(data, null, 2)
 		: exportMarkdown(data, catalog, location.origin);
-	const blob = new Blob([body], {
-		type: json ? "application/json" : "text/markdown;charset=utf-8",
-	});
-	const link = document.createElement("a");
-	link.href = URL.createObjectURL(blob);
-	link.download =
+	downloadText(
+		body,
 		(json ? "Goongmly-阅读备份-" : "Goongmly-批注-") +
-		new Date().toISOString().slice(0, 10) +
-		"." +
-		format;
-	link.click();
-	setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+			new Date().toISOString().slice(0, 10) +
+			"." +
+			format,
+		json ? "application/json" : "text/markdown;charset=utf-8",
+	);
 }
 async function chooseFile() {
 	const file = picker.files?.[0];

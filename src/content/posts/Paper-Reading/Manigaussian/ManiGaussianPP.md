@@ -10,6 +10,10 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-22"
 paper:
+  evolution:
+    from: "manigaussian-reading"
+    inherited: "保留动态三维高斯表示，预测执行动作后场景会怎样变化。"
+    change: "将双臂分成主导臂与跟随臂，用分层世界模型学习两只手臂之间的依赖。"
   comparison:
     task: "为双臂协作分配角色并预测各自对场景的影响。"
     method: "分层高斯世界模型结合主导臂和跟随臂的分工来建模多体动力学。"

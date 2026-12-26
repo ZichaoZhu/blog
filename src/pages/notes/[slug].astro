@@ -6,6 +6,7 @@ import KatexManager from "../../components/features/KatexManager.astro";
 import ArticleContents from "../../components/knowledge/ArticleContents.astro";
 import ArticleMetadata from "../../components/knowledge/ArticleMetadata.astro";
 import BackLink from "../../components/knowledge/BackLink.astro";
+import GlossaryHints from "../../components/knowledge/GlossaryHints.astro";
 import KnowledgeContext from "../../components/knowledge/KnowledgeContext.astro";
 import KnowledgeLinks from "../../components/knowledge/KnowledgeLinks.astro";
 import PaperDetails from "../../components/knowledge/PaperDetails.astro";
@@ -139,8 +140,9 @@ const schema = {
   {course && <KnowledgeContext context={sidebarContext} location="inline"/>}
   {snapshot&&analysisHeading&&<PaperTreeSection snapshot={snapshot} anchor={analysisHeading.slug}/>}
   <Markdown class="note-body"><Content/></Markdown>
+  {published && <GlossaryHints ids={remarkPluginFrontmatter.glossaryIds ?? []} {index}/>}
  </article>
- {published && <KnowledgeLinks {index} slug={entry.data.slug}/>}
+ {published && <KnowledgeLinks {index} research={researchNote} slug={entry.data.slug}/>}
  {course&&(neighbors.previous||neighbors.next)&&<nav aria-label="上下讲" class="article-neighbors" data-pagefind-ignore>
   {neighbors.previous&&<a href={neighbors.previous.url} class="btn-card article-neighbor article-neighbor-previous" aria-label={`上一讲：${neighbors.previous.title}`} title={neighbors.previous.title}><Icon name="material-symbols:chevron-left-rounded" is:inline aria-hidden="true"/><span class="article-neighbor-copy"><span class="article-neighbor-label">上一讲</span><span class="article-neighbor-title">{neighbors.previous.title}</span></span></a>}
   {neighbors.next&&<a href={neighbors.next.url} class="btn-card article-neighbor article-neighbor-next" aria-label={`下一讲：${neighbors.next.title}`} title={neighbors.next.title}><span class="article-neighbor-copy"><span class="article-neighbor-label">下一讲</span><span class="article-neighbor-title">{neighbors.next.title}</span></span><Icon name="material-symbols:chevron-right-rounded" is:inline aria-hidden="true"/></a>}

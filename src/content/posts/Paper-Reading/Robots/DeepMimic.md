@@ -10,6 +10,8 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-10"
 paper:
+  evolution:
+    series: "运动模仿 · 从参考动作到风格切换"
   comparison:
     task: "让物理仿真角色模仿高难动作并完成指定任务。"
     method: "PPO 联合优化模仿和任务奖励，用参考状态初始化，摔倒时提前终止。"

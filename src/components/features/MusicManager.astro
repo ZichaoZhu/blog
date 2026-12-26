@@ -58,8 +58,8 @@ const managerConfigStr = JSON.stringify({
 
 <script is:inline data-swup-ignore-script define:vars={{ managerConfigStr }}>
 (function () {
-    // Singleton guard – only create once
-    if (window.__fireflyMusic) return;
+    // Comparison frames share the host page's player.
+    if (window.__fireflyMusic || window.frameElement?.hasAttribute('data-note-frame')) return;
 
     var config = JSON.parse(managerConfigStr);
 

@@ -50,7 +50,10 @@ export function isMark(x: unknown): x is ReaderMark {
 		(m.highlighted !== false || !!m.note)
 	);
 }
-function readList<T>(key: string, valid: (x: unknown) => x is T): T[] | null {
+export function readList<T>(
+	key: string,
+	valid: (x: unknown) => x is T,
+): T[] | null {
 	try {
 		const data: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
 		return Array.isArray(data) && data.every(valid) ? data : null;
@@ -58,7 +61,7 @@ function readList<T>(key: string, valid: (x: unknown) => x is T): T[] | null {
 		return null;
 	}
 }
-function saveList(key: string, items: ReadingRecord[] | ReaderMark[]): boolean {
+export function saveList<T>(key: string, items: T[]): boolean {
 	try {
 		if (items.length) localStorage.setItem(key, JSON.stringify(items));
 		else localStorage.removeItem(key);

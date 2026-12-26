@@ -1,0 +1,24 @@
+---
+import { readFile } from "node:fs/promises";
+import ExperimentBoard from "../../components/knowledge/ExperimentBoard.svelte";
+import StudyNav from "../../components/knowledge/StudyNav.astro";
+import cat from "../../content/posts/Reaserch_Note/knowledge-distillation-assets/candidate-cat.jpg";
+import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
+import { getKnowledgeIndex } from "../../utils/knowledge-index";
+import { distillationExperiment } from "../../utils/lab-data";
+
+const index = await getKnowledgeIndex();
+const note = index.hubs.research.items.find(
+	(item) => item.url === "/notes/knowledge-distillation/",
+);
+const data = distillationExperiment(
+	await readFile("public/kd-demo/kd_digits.csv", "utf8"),
+);
+---
+<KnowledgeLayout title="实验看板" description="逐次对比实验结果，检查训练曲线和图像细节。本机文件不上传。" showInlineContext={false}>
+ <StudyNav group="research" />
+ <div data-pagefind-ignore>
+  <ExperimentBoard client:load {data} noteUrl={note?.url} example={{src:cat.src,width:cat.width,height:cat.height}} />
+  <noscript>开启 JavaScript 后可切换基线、查看曲线或对照本地图片。</noscript>
+ </div>
+</KnowledgeLayout>

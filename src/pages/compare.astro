@@ -1,0 +1,29 @@
+---
+import DualReader from "../components/knowledge/DualReader.svelte";
+import { siteContext } from "../config/siteContext";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { getNoteSubjects, noteTypeLabels } from "../utils/article-meta";
+import { getSortedPosts } from "../utils/content-utils";
+
+const notes = (await getSortedPosts()).map(({ data }) => ({
+	slug: data.slug,
+	title: data.title,
+	label: getNoteSubjects(data).course?.title ?? noteTypeLabels[data.type],
+}));
+---
+<MainGridLayout hideHeading={true} title="对照阅读">
+ <Fragment slot="head">{!siteContext.noindex && <meta name="robots" content="noindex,follow"/>}</Fragment>
+ <div class="compare-workspace" data-pagefind-ignore>
+  <DualReader client:load {notes}/>
+  <noscript>请启用 JavaScript 后选择两篇笔记进行对照。</noscript>
+ </div>
+</MainGridLayout>
+
+<style is:global>
+  body #main-grid:has(#swup-container .compare-workspace) {
+    display:block; width:min(1760px,100% - clamp(1rem,4vw,4rem)); margin:0 auto
+  }
+  #main-grid:has(.compare-workspace) > aside,
+  #swup-container:has(.compare-workspace) .rail-controls,
+  body:has(.compare-workspace) :is(.site-footer,.floating-controls-container) { display:none }
+</style>

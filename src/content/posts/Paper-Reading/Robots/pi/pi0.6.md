@@ -9,6 +9,10 @@ tags: [VLA, π 系列, RECAP]
 visibility: published
 author: Goongmly
 paper:
+  evolution:
+    from: "pi05-reading"
+    inherited: "延续按子任务生成连续动作的方式。"
+    change: "RECAP 纳入成功、失败和人工接管记录，让模型利用真实执行经验提升效率。"
   comparison:
     task: "用真实执行经验提升折衣、做咖啡和纸盒组装的效率与稳定性。"
     method: "RECAP 用任务成败和耗时估计动作优势，再用优势标签引导动作生成。"

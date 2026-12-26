@@ -1,0 +1,101 @@
+---
+import ConceptDefinition from "../components/knowledge/ConceptDefinition.astro";
+import StudyNav from "../components/knowledge/StudyNav.astro";
+import { topics } from "../data/catalog";
+import { conceptNames, glossary } from "../data/glossary";
+import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
+import { getKnowledgeIndex } from "../utils/knowledge-index";
+
+const index = await getKnowledgeIndex();
+const sorted = glossary.toSorted((a, b) =>
+	a.english.localeCompare(b.english, "en"),
+);
+const subjects = topics.filter((topic) =>
+	sorted.some((term) => term.topic === topic.id),
+);
+const initial = (word: string) =>
+	/^\d/.test(word) ? "0–9" : word[0].toUpperCase();
+const letters = [...new Set(sorted.map((t) => initial(t.english)))];
+---
+<KnowledgeLayout title="概念词典" description="按英文首字母排列。阅读笔记时，悬停或轻触带点状下划线的术语即可查看解释。" showInlineContext={false}>
+ <StudyNav group="reading"/>
+ <concept-dictionary data-pagefind-ignore>
+  <section aria-label="筛选词条" hidden>
+   <div class="filters">
+    <input type="search" aria-label="检索概念" placeholder="输入中文、英文或缩写" />
+    <select aria-label="按领域筛选">
+     <option value="">全部领域</option>
+     {subjects.map(topic=><option value={topic.id}>{topic.name}</option>)}
+    </select>
+   </div>
+   <div class="letters" role="group" aria-label="英文首字母">
+    {["",...letters].map(letter=><button class="btn-plain" type="button" data-letter={letter} aria-pressed={!letter}>{letter||"全部"}</button>)}
+   </div>
+   <div class="summary">
+    <span role="status"></span>
+    <button class="btn-plain" type="button" data-reset>清除筛选</button>
+   </div>
+  </section>
+  {sorted.map(term=><article id={term.id} data-letter={initial(term.english)} data-topic={term.topic} data-keywords={conceptNames(term).join(" ").toLowerCase()}>
+   <ConceptDefinition {term} {index}/>
+  </article>)}
+ </concept-dictionary>
+</KnowledgeLayout>
+<script>
+ import { part } from "../utils/reader-dom";
+ class ConceptDictionary extends HTMLElement {
+  connectedCallback(){
+   const input=part(this,"input");
+   const subject=part(this,"select");
+   const reset=part<HTMLButtonElement>(this,"[data-reset]");
+   const status=part(this,"[role=status]");
+   const buttons=this.querySelectorAll<HTMLButtonElement>("button[data-letter]");
+   const entries=this.querySelectorAll("article");
+   let letter="";
+   function update(){
+    const query=input.value.trim().toLowerCase();
+    let count=0;
+    for(const button of buttons)button.setAttribute("aria-pressed", String(button.dataset.letter===letter));
+    for(const entry of entries){
+     const {topic,keywords}=entry.dataset;
+     entry.hidden=Boolean((letter&&entry.dataset.letter!==letter)||(subject.value&&topic!==subject.value)||!keywords?.includes(query));
+     if(!entry.hidden)count++;
+    }
+    reset.disabled=!letter&&!subject.value&&!query;
+    status.textContent=count?"共 "+count+" 个概念":"没有符合条件的概念";
+   }
+   input.oninput=subject.onchange=update;
+   for(const button of buttons)button.onclick=()=>{
+    letter=button.dataset.letter??"";
+    update();
+   };
+   reset.onclick=()=>{
+    input.value=subject.value=letter="";
+    update();
+    input.focus();
+   };
+   update();
+   part(this,"section").hidden=false;
+  }
+ }
+ if(!customElements.get("concept-dictionary"))customElements.define("concept-dictionary", ConceptDictionary);
+</script>
+<style>
+ concept-dictionary {display:block;min-width:0;color:var(--ink)}
+ .filters,.letters,.summary{display:flex;align-items:center;flex-wrap:wrap}
+ .filters{gap:.65rem}
+ input,select{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:9px;background-color:var(--surface);color:var(--ink);padding:.5rem .8rem;font-size:1rem}
+ input{flex:1 1 15rem}
+ select{flex:1 1 10rem}
+ .letters{gap:.1rem;margin-top:.8rem}
+ .letters button{min-width:31px;padding-inline:.45rem}
+ @media(pointer:coarse){.letters button{min-width:38px;min-height:40px}}
+ button{min-width:36px;min-height:36px;padding:.25rem .6rem;border-radius:8px;font-weight:550;font-size:.89rem;color:var(--sub);transition:background var(--ease)}
+ button:is(:focus-visible,:hover):enabled,button[aria-pressed=true]{color:var(--blue);background:var(--soft)}
+ button:active:enabled{box-shadow:inset 0 0 0 2px var(--ocean)}
+ .summary{justify-content:space-between;font-size:.875rem;color:var(--muted);margin:.5rem 0}
+ .summary button{color:var(--blue)}
+ button:disabled{visibility:hidden}
+ article{border-top:1px solid var(--line);padding:1.2rem .65rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+ article:target{background:var(--pale);box-shadow:inset 3px 0 var(--ocean);border-radius:6px}
+</style>

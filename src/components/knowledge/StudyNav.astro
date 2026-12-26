@@ -1,0 +1,47 @@
+---
+import { Icon } from "astro-icon/components";
+
+const links = {
+	reading: ["/reading/", "我的阅读", "bookmarks-outline-rounded"],
+	compare: ["/compare/", "双文对照", "view-column-outline-rounded"],
+	glossary: ["/glossary/", "概念词典", "menu-book-outline-rounded"],
+	paths: ["/paths/", "学习路线", "route-outline-rounded"],
+	papers: ["/papers/", "论文阅读", "description-outline-rounded"],
+	evolution: ["/papers/evolution/", "论文演进", "account-tree-outline-rounded"],
+	research: ["/research/", "研究记录", "science-outline-rounded"],
+	questions: ["/research/questions/", "研究问题", "lightbulb-outline-rounded"],
+	lab: ["/research/lab/", "实验看板", "monitoring-rounded"],
+	weekly: ["/research/weekly/", "科研周报", "edit-calendar-outline-rounded"],
+} as const;
+const groups = {
+	home: ["compare", "glossary", "evolution", "questions", "lab", "weekly"],
+	reading: ["reading", "compare", "glossary", "weekly"],
+	papers: ["papers", "evolution", "compare"],
+	research: ["research", "questions", "lab", "weekly"],
+	paths: ["paths", "glossary", "evolution"],
+} as const;
+interface Props {
+	group: keyof typeof groups;
+}
+const { group } = Astro.props;
+const items = groups[group].map((key) => links[key]);
+---
+<nav data-pagefind-ignore aria-label="学习与科研工具" class:list={["study-nav",{home:group==="home"}]}>
+ {items.map(([url,label,icon])=><a href={url} class="btn-plain" aria-current={Astro.url.pathname===url?"page":undefined}><Icon name={"material-symbols:"+icon} is:inline aria-hidden="true"/>{label}</a>)}
+</nav>
+<style>
+ .study-nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:16px}
+ a{display:inline-flex;align-items:center;gap:6px;color:var(--sub);min-height:40px;padding:6px 11px;font-size:.89rem;font-weight:550;border-radius:9px;white-space:nowrap;transition:background-color var(--ease)}
+ a:global([aria-current=page]),a:is(:focus-visible,:hover){background:var(--soft);color:var(--blue)}
+ a:active{box-shadow:inset 0 0 0 1px var(--ocean)}
+ a :global(svg){font-size:1.18em;color:var(--blue)}
+ .home{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:9px 0 0;margin-bottom:24px;border:none}
+ .home a{padding-inline:7px}
+ .home a:nth-child(3n+2) :global(svg){color:var(--pink)}
+ .home a:nth-child(3n) :global(svg){color:var(--warm)}
+ @media(max-width:550px){
+  .study-nav:not(.home){gap:3px;justify-content:space-between}
+  .study-nav:not(.home) a{font-size:.82rem;min-height:42px;justify-content:center;padding-inline:6px}
+  .study-nav:not(.home) :global(svg){display:none}
+ }
+</style>

@@ -1,6 +1,7 @@
 import { z } from "astro/zod";
 import { type NoteData, noteSlugPattern } from "../utils/note-model";
 import { readingStatuses } from "../utils/paper-library";
+import { stages } from "../utils/research";
 export interface ProjectData {
 	title: string;
 	published?: Date;
@@ -86,8 +87,14 @@ export const noteDataSchema: z.ZodType<PostData> = z
 		research: z
 			.object({
 				kind: z.enum(["log", "review", "guide"]).optional(),
-				stage: z.enum(["planned", "running", "completed", "paused"]).optional(),
+				stage: z
+					.enum(Object.keys(stages) as (keyof typeof stages)[])
+					.optional(),
 				question: z.string().trim().min(1).optional(),
+				hypothesis: z.string().trim().min(1).optional(),
+				experiment: z.string().trim().min(1).optional(),
+				nextStep: z.string().trim().min(1).optional(),
+				conclusion: z.string().trim().min(1).optional(),
 				dataset: z.string().trim().min(1).optional(),
 				metrics: z.string().trim().min(1).optional(),
 				commit: z.string().trim().min(1).optional(),
@@ -101,6 +108,16 @@ export const noteDataSchema: z.ZodType<PostData> = z
 			.optional(),
 		paper: z
 			.object({
+				evolution: z
+					.union([
+						z.strictObject({ series: z.string().trim().min(1) }),
+						z.strictObject({
+							from: z.string().regex(noteSlugPattern),
+							inherited: z.string().trim().min(1),
+							change: z.string().trim().min(1),
+						}),
+					])
+					.optional(),
 				readingStatus: z.enum(readingStatuses).optional(),
 				comparison: z
 					.object({

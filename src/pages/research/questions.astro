@@ -1,0 +1,11 @@
+---
+import ResearchQuestions from "../../components/knowledge/ResearchQuestions.svelte";
+import ResearchWorkspace from "../../layouts/ResearchWorkspace.astro";
+import { getKnowledgeIndex } from "../../utils/knowledge-index";
+import { researchCatalog } from "../../utils/research-workspace";
+
+const { questions, sources } = researchCatalog(await getKnowledgeIndex());
+---
+<ResearchWorkspace title="研究问题" description="从公开笔记中挑一个问题跟进，或记下自己的想法。新建和编辑的内容只保存在当前浏览器。">
+ <ResearchQuestions {sources} {questions} client:load/>
+</ResearchWorkspace>

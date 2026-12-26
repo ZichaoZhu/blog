@@ -38,13 +38,20 @@ export interface NoteData {
 	course?: { id: string; order?: number };
 	research?: {
 		kind?: "log" | "review" | "guide";
-		stage?: "planned" | "running" | "completed" | "paused";
+		stage?: keyof typeof import("./research").stages;
 		question?: string;
+		hypothesis?: string;
+		experiment?: string;
+		nextStep?: string;
+		conclusion?: string;
 		dataset?: string;
 		metrics?: string;
 		commit?: string;
 	};
 	paper?: {
+		evolution?:
+			| { series: string }
+			| { from: string; inherited: string; change: string };
 		readingStatus?: ReadingStatus;
 		comparison?: Partial<Record<ComparisonField, string>>;
 		title?: string;

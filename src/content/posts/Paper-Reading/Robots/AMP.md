@@ -10,6 +10,10 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-16"
 paper:
+  evolution:
+    from: "deepmimic-reading"
+    inherited: "将参考动作与任务目标结合，用强化学习训练控制策略。"
+    change: "把逐步跟踪参考姿态改成用判别器学习动作风格，在四足机器人上测试自然步态。"
   comparison:
     task: "让四足机器人按速度指令运动，并学到自然、节能的步态。"
     method: "用判别器学习动作风格奖励，与速度跟踪奖励结合，通过 PPO 训练策略。"

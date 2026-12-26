@@ -199,3 +199,29 @@ reading-tools header strong { margin-right:auto; font-size: 1.0625rem }
 .mark-conflict { margin:12px 0; border-left:3px solid var(--pink); background:var(--blush); padding:12px 14px; border-radius:6px }
 .mark-conflict p { max-height:18dvh; overflow:auto; margin:6px 0; white-space:pre-wrap }
 .mark-conflict button { color:var(--blue); border:1px solid var(--line); background:var(--surface) }
+
+/* The enclosing comparison supplies one navigation bar and two article titles. */
+html:root[data-note-frame] { --bar:44px; overscroll-behavior:contain; scrollbar-width:thin }
+html[data-note-frame] :is(#navbar,#wallpaper-wrapper,.floating-controls-container,.site-footer,
+  .skip-link,.rail-controls,#progress-bar,.reading-rail,.article-position,.note-title,
+  .article-metadata,.knowledge-context-inline,.article-neighbors,.related-papers,.learn-more,
+  [data-open-pdf],[data-print],[data-open-compare]) { display:none !important }
+html[data-note-frame] #main-grid:has([data-layout=article]) { width:min(724px,100% - 36px); margin:0 auto }
+html[data-note-frame] .note-reader { display:block }
+html[data-note-frame] reading-tools {
+  position:sticky; top:0; z-index:90; margin:0; background:var(--paper); border-bottom:1px solid var(--line)
+}
+html[data-note-frame] .inline-toc[open] { flex-basis:auto }
+html[data-note-frame] .inline-toc nav {
+  position:absolute; top:100%; left:0; right:0; background:var(--surface); border-radius:12px;
+  box-shadow:0 10px 24px #2e20421c
+}
+html[data-note-frame] .inline-toc article-outline { margin:0 }
+html[data-note-frame] .inline-toc a { justify-content:flex-start }
+html[data-note-frame] .inline-toc summary { padding-inline:5px; font-size:.8125rem }
+html[data-note-frame] .reader-actions { margin-inline:-6px; gap:2px }
+@media(max-width:490px) {
+  html[data-note-frame] .reader-actions [data-resume] { font-size:0; gap:0 }
+  html[data-note-frame] [data-resume] span { font-size:.8125rem }
+  html[data-note-frame] .reader-actions :is([data-resume],[data-bookmark],[data-notes]) svg { display:none }
+}

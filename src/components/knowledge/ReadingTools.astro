@@ -23,6 +23,9 @@ const source = paper?.paperUrl || paper?.arxivUrl || paper?.doiUrl;
     <button type="button" data-notes aria-haspopup="dialog" title="管理划线与批注，仅保存在本机浏览器">
       <Icon name="material-symbols:edit-note-rounded" is:inline aria-hidden="true"/>批注<span></span>
     </button>
+    <a data-open-compare href={`/compare/?left=${slug}`} title="与另一篇公开笔记并排阅读">
+      <Icon name="material-symbols:compare-arrows-rounded" is:inline aria-hidden="true"/>双文对照
+    </a>
     <button type="button" data-open-pdf title="选择本机 PDF 与正文对照，不上传文件">
       <Icon name="material-symbols:picture-as-pdf-rounded" is:inline aria-hidden="true"/>PDF 对照
     </button>

@@ -10,6 +10,10 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-17"
 paper:
+  evolution:
+    from: "amp-reading"
+    inherited: "保留对抗式动作先验，用判别器提供风格奖励。"
+    change: "让不同风格拥有独立判别器，同一策略可以按指令切换技能。"
   comparison:
     task: "让机器人按指令切换行走、站立和坐下等动作风格。"
     method: "为每种风格训练独立判别器，用倒放的起立动作作为坐下示范。"

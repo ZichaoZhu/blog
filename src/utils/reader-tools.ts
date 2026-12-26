@@ -102,6 +102,40 @@ function trackReading(
 	};
 }
 
+// Reuse the article's own index and reading tools, without a second site shell.
+// Keep fragment jumps local; following a note must not replace one half of a saved pair.
+function compactArticle(
+	root: HTMLElement,
+	article: HTMLElement,
+	signal: AbortSignal,
+) {
+	document.documentElement.dataset.noteFrame = "";
+	const toc = article.querySelector<HTMLDetailsElement>(".inline-toc");
+	if (toc) part(root, ".reader-actions").prepend(toc);
+	document.addEventListener(
+		"click",
+		(event) => {
+			if (!(event.target instanceof Element)) return;
+			if (toc && !toc.contains(event.target)) toc.open = false;
+			const link = event.target.closest<HTMLAnchorElement>("a[href]");
+			if (!link) return;
+			link.dataset.noSwup = "";
+			if (link.getAttribute("href")?.startsWith("#")) {
+				if (link.dataset.headingId) {
+					event.preventDefault();
+					document
+						.getElementById(link.dataset.headingId)
+						?.scrollIntoView({ behavior: "instant" });
+				}
+				return;
+			}
+			link.target = "_blank";
+			link.rel = "noopener noreferrer";
+		},
+		{ capture: true, signal },
+	);
+}
+
 class ReadingTools extends HTMLElement {
 	private controller?: AbortController;
 	connectedCallback() {
@@ -117,7 +151,9 @@ class ReadingTools extends HTMLElement {
 			part(this, ".reader-error").textContent = message;
 		};
 		const preserveProgress = trackReading(this, article, slug, signal, error);
-		attachPdf(this, signal, error);
+		if (window.frameElement?.hasAttribute("data-note-frame"))
+			compactArticle(this, article, signal);
+		else attachPdf(this, signal, error);
 		attachAnnotations(this, body, slug, signal, preserveProgress);
 		attachFind(this, body, signal);
 		this.querySelector("[data-print]")?.addEventListener(

@@ -4,10 +4,11 @@ import { hasCitations, learningMap } from "../../utils/learning-map";
 
 interface Props {
 	slug: string;
+	research: boolean;
 	index: KnowledgeIndex;
 }
-const { slug, index } = Astro.props;
-const { nodes, paths } = learningMap(index);
+const { slug, index, research } = Astro.props;
+const { nodes, paths, series } = learningMap(index);
 const note = nodes.get(slug);
 if (!note) throw new Error(`公开索引缺少笔记 ${slug}`);
 const linked = paths.flatMap((path) => {
@@ -18,8 +19,14 @@ const linked = paths.flatMap((path) => {
 });
 const sources = [...note.incoming];
 const showMap = hasCitations(note);
+const family = series.find((g) => g.steps.includes(note));
 ---
-{(linked.length>0||showMap)&&<section data-pagefind-ignore class="learn-more" aria-label="知识关联">
+{(linked.length>0||showMap||family||research||note.paper)&&<section data-pagefind-ignore class="learn-more" aria-label="知识关联">
+ {(research||note.paper)&&<nav class="study-links" aria-label="研究工具">
+  <a href={"/research/questions/?from="+slug}>{research?"跟进研究问题":"从本文提出问题"} <span aria-hidden="true">↗</span></a>
+  {slug==="knowledge-distillation"&&<a href="/research/lab/">查看蒸馏实验看板 <span aria-hidden="true">↗</span></a>}
+ </nav>}
+ {family&&<a class="route-name" href={"/papers/evolution/#"+slug}>论文演进 · {family.title} <span aria-hidden="true">↗</span></a>}
  {linked.map(({path,previous,next})=><div>
   <a class="route-name" href={'/paths/#'+path.id}>学习路线 · {path.title}<span aria-hidden="true"> ↗</span></a>
   {[previous,next].map((step,i)=>step&&<a class="step" href={step.note.url}><span>{i?'延伸阅读':'前置知识'}</span><div><strong>{step.note.title}</strong><small>{step.reason}</small></div></a>)}
@@ -28,6 +35,10 @@ const showMap = hasCitations(note);
  {showMap&&<a class="route-name" href={`/paths/?note=${slug}#map`}>查看本文引用图谱 →</a>}
 </section>}
 <style>
+ .study-links{display:flex;flex-wrap:wrap;gap:8px}
+ .study-links a{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-size:.93rem;font-weight:570;border-radius:9px;min-height:40px;padding:7px 10px;background:var(--pale);transition:background var(--ease)}
+ .study-links a:is(:hover,:focus-visible){background:var(--soft)}
+ .study-links a:active{box-shadow:inset 0 0 0 1px var(--ocean)}
  .learn-more{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;display:grid;gap:20px}
  h2,.route-name{font-size:1rem;font-weight:650;display:inline-block;margin:0 0 6px}
  .step{display:flex;padding:10px;gap:14px;align-items:baseline;border-radius:10px;font-size:.9375rem}

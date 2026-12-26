@@ -1,29 +1,35 @@
 <script lang="ts">
 import { onMount } from "svelte";
-export let citation: string;
+export let text: string;
+export let label: string;
+
+let last = "";
 let state: "loading" | "ready" | "done" | "manual" = "loading";
 
+$: if (text && (state === "manual" || state === "done") && text !== last)
+	state = "ready";
 onMount(() => {
 	state = "ready";
 });
 
 async function copy() {
+	last = text;
 	try {
-		await navigator.clipboard.writeText(citation);
+		await navigator.clipboard.writeText(text);
 		state = "done";
 	} catch {
-		// Clipboard permission may be denied. Keep the same citation available to select.
+		// Clipboard permission may be denied. Keep the same text available to select.
 		state = "manual";
 	}
 }
 </script>
 
 <button class="btn-plain" type="button" disabled={state==="loading"} on:click={copy} aria-live="polite">
- {state==="done"?"已复制 BibTeX":"复制 BibTeX"}
+ {state==="done"?"已复制":"复制"} {label}
 </button>
 {#if state==="manual"}
- <label>浏览器未允许复制，请手动复制 BibTeX
- <textarea readonly rows="6" value={citation} on:focus={event=>event.currentTarget.select()}></textarea></label>
+ <label>浏览器未允许复制，请手动复制 {label}
+ <textarea readonly rows="6" value={text} on:focus={event=>event.currentTarget.select()}></textarea></label>
 {/if}
 <style>
  button {color:var(--blue);border-radius:8px;padding:5px 8px;font-size:.8125rem;min-height:38px;white-space:nowrap;justify-self:start;}

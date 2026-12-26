@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import type { NoteData } from "../../utils/note-model";
 import { paperBibTeX, readingLabel } from "../../utils/paper-library";
-import CopyCitation from "./CopyCitation.svelte";
+import CopyText from "./CopyText.svelte";
 
 interface Props {
 	paper: NonNullable<NoteData["paper"]>;
@@ -36,7 +36,7 @@ const hasCitation = paper.title || authors.length || paper.venue || paper.year;
       {paper.title && <strong class="original-title" data-pagefind-weight="8">{paper.title}</strong>}
       {authors.length > 0 && <p>{authors.join(", ")}</p>}
       {(paper.venue || paper.year) && <div>{paper.venue} {paper.year}</div>}
-      {citation && <div data-pagefind-ignore><CopyCitation client:visible {citation}/></div>}
+      {citation && <div data-pagefind-ignore><CopyText client:visible text={citation} label="BibTeX"/></div>}
     </div>
   </details>}
 </section>}

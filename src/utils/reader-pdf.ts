@@ -1,4 +1,5 @@
 import { part } from "./reader-dom";
+import { attachReaderSplit } from "./reader-split";
 /** Render only the selected local file. Remote papers remain ordinary links. */
 export function attachPdf(
 	root: HTMLElement,
@@ -88,46 +89,15 @@ export function attachPdf(
 		},
 		{ signal },
 	);
-	separator.addEventListener(
-		"keydown",
-		(e) => {
-			const inc = compact.matches ? "ArrowDown" : "ArrowRight";
-			const dec = compact.matches ? "ArrowUp" : "ArrowLeft";
-			if (e.key === inc) resize(size + 2);
-			else if (e.key === dec) resize(size - 2);
-			else if (e.key === "Home") resize(30);
-			else if (e.key === "End") resize(65);
-			else return;
-			e.preventDefault();
-		},
-		{ signal },
-	);
-	separator.addEventListener(
-		"pointerdown",
-		(e) => {
-			if (e.button !== 0) return;
-			separator.setPointerCapture(e.pointerId);
-			panel.classList.add("dragging");
-		},
-		{ signal },
-	);
-	separator.addEventListener(
-		"pointermove",
-		(e) => {
-			if (!separator.hasPointerCapture(e.pointerId)) return;
+	attachReaderSplit(
+		separator,
+		panel,
+		compact,
+		resize,
+		() => {
 			const top = panel.getBoundingClientRect().top;
-			resize(
-				100 *
-					(compact.matches
-						? (e.clientY - top) / (innerHeight - top)
-						: e.clientX / innerWidth),
-			);
+			return { top, left: 0, height: innerHeight - top, width: innerWidth };
 		},
-		{ signal },
-	);
-	separator.addEventListener(
-		"lostpointercapture",
-		() => panel.classList.remove("dragging"),
-		{ signal },
+		signal,
 	);
 }

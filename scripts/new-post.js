@@ -11,7 +11,7 @@ const usage = `pnpm new-post "标题" --slug stable-name [--type note|paper|cour
 pnpm new-post --arxiv 1706.03762 [--slug attention] [--topics robotics]
 通用选项  --id id --topics a,b --visibility draft|unlisted|published --date YYYY-MM-DD --output-dir path
 课程笔记  --course id --order 0
-研究笔记  --stage planned|running|completed|paused --question 问题 --dataset 数据集 --metrics 指标 --commit 版本`;
+研究笔记  --stage planned|investigating|running|completed|paused --question 问题 --dataset 数据集 --metrics 指标 --commit 版本`;
 
 const headings = {
 	paper: ["研究问题", "核心方法", "实验与结果", "局限与思考", "相关论文"],

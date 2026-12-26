@@ -9,6 +9,10 @@ tags: [VLA, π 系列, 泛化]
 visibility: published
 author: Goongmly
 paper:
+  evolution:
+    from: "pi0-reading"
+    inherited: "用视觉、语言和动作共同训练通用的操作策略。"
+    change: "加入多种家庭场景和子任务标注，让模型既选择下一步子任务，也能在陌生房间执行动作。"
   comparison:
     task: "在陌生家庭中完成整理床铺、收餐具等已学家务。"
     method: "先联合学习离散动作和文本，再加入连续动作专家。同一模型选择子任务并预测动作。"

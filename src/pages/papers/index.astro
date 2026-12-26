@@ -1,5 +1,6 @@
 ---
 import PaperLibrary from "../../components/knowledge/PaperLibrary.svelte";
+import StudyNav from "../../components/knowledge/StudyNav.astro";
 import TopicGroups from "../../components/knowledge/TopicGroups.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
@@ -7,6 +8,7 @@ import { getKnowledgeIndex } from "../../utils/knowledge-index";
 const hub = (await getKnowledgeIndex()).hubs.papers;
 ---
 <KnowledgeLayout title={hub.title} description={hub.description} directory>
+  <StudyNav group="papers"/>
   <PaperLibrary client:load>
     <TopicGroups groups={hub.groups}/>
   </PaperLibrary>

@@ -1,0 +1,55 @@
+---
+import { renderToString } from "katex";
+import { topics } from "../../data/catalog";
+import type { Concept } from "../../data/glossary";
+import type { KnowledgeIndex } from "../../utils/knowledge-model";
+
+interface Props {
+	term: Concept;
+	index: KnowledgeIndex;
+	hint?: boolean;
+}
+const { term, index, hint = false } = Astro.props;
+const subject = topics.find((topic) => topic.id === term.topic)?.name;
+const references = term.notes.flatMap((slug) => {
+	const item = index.publicItems.find(
+		(entry) => entry.kind === "post" && entry.post.data.slug === slug,
+	);
+	return item?.kind === "post" && item.url !== Astro.url.pathname
+		? [{ url: item.url, title: item.post.data.title }]
+		: [];
+});
+const Title = hint ? "strong" : "h2";
+---
+<div class:list={["definition",{hint}]}>
+ <div class="head">
+  <Title>{term.name}{term.short && <span>{term.short}</span>}</Title>
+  {!hint&&<small>{subject}</small>}
+ </div>
+ <p class="english" lang="en">{term.english}</p>
+ <p class="meaning">{term.meaning}</p>
+ {term.formula&&<div class="expression" set:html={renderToString(term.formula,{output:"mathml"})}/>}
+ <div class="sources">
+  {hint&&<a class="btn-plain" href={"/glossary/#"+term.id}>查看词条 <span aria-hidden="true">›</span></a>}
+  {references.slice(0,hint?1:references.length).map(reference=><a class="btn-plain" href={reference.url}>{reference.title}<span aria-hidden="true">↗</span></a>)}
+ </div>
+</div>
+<style>
+ .definition {min-width:0;overflow-wrap:anywhere;line-height:1.75;color:var(--ink)}
+ .head,.sources {display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .6rem}
+ .head {justify-content:space-between}
+ .head :is(h2,strong){font-size:1.125rem;font-weight:660;line-height:1.5}
+ .head strong{font-size:1rem;padding-inline-end:2.5rem}
+ .head span {margin-left:.55rem;color:var(--blue);font-weight:600;font-size:.88em}
+ .english,small {color:var(--muted);font-size:.855rem}
+ .meaning {margin:.5rem 0 .25rem;font-size:1rem;color:var(--sub)}
+ .hint .meaning{font-size:.925rem}
+ .expression {width:fit-content;max-width:100%;overflow:auto;margin:.55rem 0;padding:.45rem .8rem;background:var(--pale);border-radius:8px;font-size:1.05rem}
+ .expression :global(math){math-style:normal}
+ @media(max-width:380px){.expression{font-size:.92rem;padding-inline:.4rem}}
+ .sources{margin:.35rem 0 0 -.5rem;gap:.15rem .45rem}
+ .sources a{display:inline-flex;align-items:center;text-align:left;gap:.35rem;color:var(--blue);font-size:.875rem;line-height:1.45;border-radius:8px;min-height:36px;padding:.35rem .5rem;font-weight:540}
+ .sources a:is(:hover,:focus-visible){background:var(--soft)}
+ .sources a:active{box-shadow:inset 0 0 0 2px var(--ocean)}
+ .sources a span{flex:none}
+</style>

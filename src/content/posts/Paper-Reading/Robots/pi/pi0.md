@@ -9,6 +9,8 @@ tags: [VLA, π 系列, 流匹配]
 visibility: published
 author: Goongmly
 paper:
+  evolution:
+    series: "π 系列 · 从模仿示范到积累经验"
   comparison:
     task: "让一个视觉语言动作模型适配叠衣、收餐桌等多种操作。"
     method: "在 PaliGemma 上加入动作专家，用流匹配生成连续动作块，先跨机器人预训练再按任务微调。"

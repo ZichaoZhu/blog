@@ -1,4 +1,5 @@
 ---
+import StudyNav from "../../components/knowledge/StudyNav.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
 import { hasCitations, learningMap } from "../../utils/learning-map";
@@ -12,6 +13,7 @@ const connected = [...nodes.values()]
 	);
 ---
 <KnowledgeLayout title="学习路线" description="从一个问题出发，串起课程、论文和研究记录。每一步都可以单独阅读。" directory showInlineContext={false}>
+ <StudyNav group="paths"/>
  <nav aria-label="选择路线">{paths.map(({title,id})=><a href={'#'+id}>{title}</a>)}{connected.length>0&&<a href="#map">引用图谱</a>}</nav>
  {paths.map(({title,id,description,steps})=><section id={id} class="route">
   <h2>{title}</h2><p>{description}</p>

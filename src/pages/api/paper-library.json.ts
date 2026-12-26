@@ -7,6 +7,7 @@ export async function GET(): Promise<Response> {
 	for (const { data, body } of await getSortedPosts()) {
 		if (data.type !== "paper" || !data.paper) continue;
 		const { slug, title, description, tags, date, paper } = data;
+		const { evolution: _evolution, ...details } = paper;
 		rows.push({
 			slug,
 			title,
@@ -14,7 +15,7 @@ export async function GET(): Promise<Response> {
 			tags,
 			date,
 			directions: paperDirections(data).map((d) => d.label),
-			paper: { ...paper, analysisUrl: paperAnalysisUrl(data, body ?? "") },
+			paper: { ...details, analysisUrl: paperAnalysisUrl(data, body ?? "") },
 		});
 	}
 	return Response.json(rows);

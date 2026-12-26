@@ -1,0 +1,19 @@
+---
+import StudyNav from "../components/knowledge/StudyNav.astro";
+import { siteContext } from "../config/siteContext";
+import KnowledgeLayout from "./KnowledgeLayout.astro";
+import "../styles/research-desk.css";
+
+interface Props {
+	title: string;
+	description: string;
+}
+---
+<KnowledgeLayout {...Astro.props} showInlineContext={false}>
+ <Fragment slot="head">{!siteContext.noindex&&<meta name="robots" content="noindex,follow"/>}</Fragment>
+ <div data-pagefind-ignore>
+  <StudyNav group="research"/>
+  <div class="research-desk"><slot/></div>
+  <noscript>请启用 JavaScript 后使用本机研究工具。</noscript>
+ </div>
+</KnowledgeLayout>

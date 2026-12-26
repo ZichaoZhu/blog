@@ -1,3 +1,4 @@
+import {rehypeGlossary} from "./src/plugins/rehype-glossary.ts";
 import {rehypeLegacyAnchors} from "./src/plugins/rehype-legacy-anchors.ts";
 import {paperTreesIntegration} from "./src/features/paper-trees/public-build";
 import { remarkTyporaCompat, rehypeMathCompat, remarkSourceLinks } from "./src/plugins/remark-typora-compat";
@@ -286,6 +287,7 @@ export default defineConfig({
 				rehypePlantuml,
 				rehypeDiagramPanZoom,
 				rehypeFigure,
+				rehypeGlossary,
 				[
 					rehypeImageReferrerPolicy,
 					{ domains: siteConfig.imageOptimization?.noReferrerDomains || [] },

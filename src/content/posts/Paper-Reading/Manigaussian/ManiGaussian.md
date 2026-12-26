@@ -10,6 +10,8 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-15"
 paper:
+  evolution:
+    series: "高斯世界模型 · 从单臂到双臂"
   comparison:
     task: "在多项单臂操作任务中预测动作将怎样改变场景。"
     method: "用动态 3D 高斯表示场景，利用下一帧 RGB 监督动作引起的变化。"

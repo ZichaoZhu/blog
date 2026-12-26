@@ -10,6 +10,8 @@ visibility: published
 author: Goongmly
 date: "2026-12-19"
 paper:
+  evolution:
+    series: "视觉奖励 · 同样的偏好，不同的反馈"
   readingStatus: tree
   comparison:
     task: 让机器人从图像偏好中学习任务奖励。

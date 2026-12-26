@@ -1,4 +1,5 @@
 ---
+import StudyNav from "../../components/knowledge/StudyNav.astro";
 import TopicGroups from "../../components/knowledge/TopicGroups.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
@@ -26,6 +27,7 @@ const questions = rows.filter(
 );
 ---
 <KnowledgeLayout title={hub.title} description={hub.description} directory>
+ <StudyNav group="research"/>
  {questions.length>0&&<section class="questions">
   <h2>待验证的问题</h2>
   {questions.map(({url,data})=><a href={url}>{data.research?.question}<span>查看记录 →</span></a>)}

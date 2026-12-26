@@ -1,0 +1,71 @@
+---
+import StudyNav from "../../components/knowledge/StudyNav.astro";
+import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
+import { getKnowledgeIndex } from "../../utils/knowledge-index";
+import { learningMap } from "../../utils/learning-map";
+
+const { nodes, series } = learningMap(await getKnowledgeIndex());
+---
+<KnowledgeLayout title="论文演进" description="沿着一个问题看方法怎样改变。连线表示笔记中整理的方法关系，年份沿用论文资料。" showInlineContext={false}>
+ <StudyNav group="papers"/>
+ <nav aria-label="选择论文系列" class="series">
+  {series.map(group=><a href={'#series-'+group.root.slug}>{group.title.split(" · ")[0]}<span>{group.steps.length}</span></a>)}
+ </nav>
+ {series.length===0&&<p>暂时没有可展示的论文系列。</p>}
+ {series.map(({title,root,steps})=><section id={'series-'+root.slug}>
+  <h2>{title}</h2>
+  <ol>
+  {steps.map(note=>{
+   const edge=note.paper?.evolution;
+   const link=edge&&'from' in edge?edge:null;
+   const previous=link&&nodes.get(link.from);
+   const detail=note.paper?.comparison;
+   return <li id={note.slug}>
+    <span class="when">{note.paper?.year??"—"}</span>
+    <div class="entry">
+     {previous&&<a class="from" href={'#'+previous.slug}>承接 {previous.title.split(/[:： ]/)[0]}</a>}
+     <h3><a href={note.url}>{note.title}<span aria-hidden="true">↗</span></a></h3>
+     {link?<>
+      <p><b>沿用</b>{link.inherited}</p>
+      <p><b>变化</b>{link.change}</p>
+     </>:<p>{detail?.method??note.paper?.title}</p>}
+     {detail?.limitations && <p class="limit"><b>局限</b>{detail.limitations}</p>}
+     {previous&&<div class="actions">
+      <a href={'/papers/?view=library&compare='+previous.slug+','+note.slug}>对比两篇论文</a>
+      <a href={'/compare/?left='+previous.slug+'&right='+note.slug}>并排读笔记</a>
+     </div>}
+    </div>
+   </li>
+  })}
+  </ol>
+ </section>)}
+</KnowledgeLayout>
+<style>
+ .series,.actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+ a{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;font-size:.89rem;border-radius:8px;color:var(--blue);font-weight:560;transition:background var(--ease)}
+ a:is(:focus-visible,:hover){background:var(--soft)}
+ a:active{box-shadow:inset 0 0 0 1px var(--ocean)}
+ .series{gap:7px}
+ .series a{border:1px solid var(--line)}
+ .series span{color:var(--muted);font-size:.82rem}
+ section,li{scroll-margin-top:calc(var(--bar) + 18px)}
+ section{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+ h2{font-size:1.24rem;font-weight:680}
+ ol{padding:0;margin:14px 0;list-style:none}
+ li{display:grid;grid-template-columns:60px minmax(0,1fr);padding:0;position:relative}
+ li:not(:last-child)::before{content:"";position:absolute;top:1.31rem;bottom:-1.31rem;left:55px;border-left:1px dashed var(--ocean)}
+ .when{font-size:.9rem;font-weight:630;color:var(--blue);padding-top:.69rem;font-variant-numeric:tabular-nums}
+ .when::after{content:"";position:absolute;left:50px;top:1rem;width:11px;height:11px;border-radius:50%;background:var(--ocean);box-shadow:0 0 0 4px var(--paper)}
+ li:first-child .when::after{background:var(--pink)}
+ .entry{padding:0 12px 18px;margin-left:8px;border-radius:12px;overflow-wrap:anywhere}
+ li:target .entry {background:var(--pale);box-shadow:inset 0 0 0 1px var(--line)}
+ h3 a,.from,.actions{margin-left:-8px}
+ .from{font-size:.84rem;min-height:0;padding-block:10px 1px;color:var(--muted)}
+ h3 a{font-size:1.04rem;color:var(--ink);font-weight:660}
+ h3 span{color:var(--blue)}
+ p{font-size:.94rem;color:var(--sub);line-height:1.72;margin-top:4px}
+ b{font-weight:600;color:var(--blue);margin-right:9px;font-size:.86rem}
+ .limit b{color:var(--warm)}
+ .actions{margin-top:6px}
+ @media(max-width:520px){.entry{margin-left:5px;padding:0 4px 13px 8px}.actions a{font-size:.82rem;padding:7px}.actions{gap:0}.series a{font-size:.82rem}}
+</style>

@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import HomeLinks from "../components/knowledge/HomeLinks.astro";
 import HomeMark from "../components/knowledge/HomeMark.astro";
 import HomeReading from "../components/knowledge/HomeReading.astro";
+import StudyNav from "../components/knowledge/StudyNav.astro";
 import SiteStats from "../components/widget/SiteStats.astro";
 import { siteConfig } from "../config";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
@@ -61,6 +62,8 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 			<HomeReading notes={ordered} />
 		</section>
 		<aside id="home-secondary" class="home-secondary" aria-label="精选阅读与站点统计">
+			<div class="home-heading"><h2><HomeMark name="save"/>学习与科研工具</h2></div>
+			<StudyNav group="home"/>
 			<section class="directions">
 				<div class="home-heading"><h2><HomeMark name="layers"/>研究方向</h2></div>
 				<a href="/paths/#rewards">强化学习与奖励设计 <span>学习路线</span></a>

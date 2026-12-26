@@ -185,7 +185,7 @@ export function importArchive(
 }
 
 // Keep exported quotes and notes literal, even if they contain Markdown or HTML.
-function plain(text: string): string {
+export function escapeMarkdown(text: string): string {
 	return text
 		.replace(/\r\n?/g, "\n")
 		.replace(/[\\`*_{}[\]()<>!#+|~&$]/g, "\\$&")
@@ -198,17 +198,20 @@ export function exportMarkdown(
 ): string {
 	const lines = ["# 我的划线与批注", ""];
 	for (const { slug, marks } of data.articles) {
-		const title = plain(titles.get(slug) ?? slug);
+		const title = escapeMarkdown(titles.get(slug) ?? slug);
 		lines.push(`## [${title}](${new URL(`/notes/${slug}/`, origin).href})`, "");
 		for (const m of marks) {
 			lines.push(
-				...plain(m.quote)
+				...escapeMarkdown(m.quote)
 					.split("\n")
 					.map((line) => `> ${line}`),
 				"",
 			);
 			if (m.note)
-				lines.push(`**批注**　${plain(m.note).replace(/\n/g, "  \n")}`, "");
+				lines.push(
+					`**批注**　${escapeMarkdown(m.note).replace(/\n/g, "  \n")}`,
+					"",
+				);
 		}
 	}
 	return lines.join("\n");

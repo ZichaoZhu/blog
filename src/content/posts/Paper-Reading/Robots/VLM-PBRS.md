@@ -10,6 +10,10 @@ visibility: published
 author: Goongmly
 date: "2026-12-19"
 paper:
+  evolution:
+    from: "rl-vlm-f-reading"
+    inherited: "通过视觉语言模型对两幅图的偏好，学会给单张图打分。"
+    change: "保留原任务奖励，再按动作前后的折扣势差提供额外反馈，避免停在半途反复拿分。"
   readingStatus: tree
   comparison:
     task: 用图像偏好提供中间反馈，同时保持最优策略不变。

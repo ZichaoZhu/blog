@@ -12,7 +12,7 @@ import {
 	selectPapers,
 } from "../../utils/paper-library";
 import { replaceViewUrl, restoreListLink } from "../../utils/view-history";
-import CopyCitation from "./CopyCitation.svelte";
+import CopyText from "./CopyText.svelte";
 
 const sortLabels: Record<LibrarySort, string> = {
 	date: "笔记日期 · 最新",
@@ -196,6 +196,9 @@ $: selected = chosen.flatMap((slug) =>
       {#each selected as row}
        <button type="button" class="btn-plain chip" aria-label={"移除 "+row.title} on:click={()=>toggle(row.slug)}>{row.title.replace(/\s*论文笔记$/,"")} ×</button>
       {/each}
+      {#if selected.length===2}
+       <a class="btn-plain" href={"/compare/?left="+selected[0].slug+"&right="+selected[1].slug}>双文对照</a>
+      {/if}
       <button type="button" class="btn-plain" on:click={()=>{chosen=[];save()}}>清空</button>
      </div>
      {#if selected.length===1}
@@ -249,7 +252,7 @@ $: selected = chosen.flatMap((slug) =>
          </th>
          <td>{row.paper.year??"—"} <small>{row.paper.venue??"—"}</small></td>
          <td>{readingLabel(row.paper.readingStatus)}</td>
-         <td>{#if row.paper.title}<CopyCitation citation={paperBibTeX(row.paper)}/>{:else}—{/if}</td>
+         <td>{#if row.paper.title}<CopyText label="BibTeX" text={paperBibTeX(row.paper)}/>{:else}—{/if}</td>
         </tr>
        {/each}
       </tbody>
