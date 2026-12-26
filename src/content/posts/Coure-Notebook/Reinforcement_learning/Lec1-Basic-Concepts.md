@@ -46,7 +46,7 @@ migrationSource: "Coure-Notebook/Reinforcement_learning/Lec1-Basic-Concepts.md"
 * The state of the agent ==with respect to the enviroment==
   * 重点在 enviroment上
 
-![image-20260118150402291](./assets/image-20260118150402291.png)
+![3×3 方格按行从左到右编号为 s1 至 s9，每个格子对应一个状态](./assets/image-20260118150402291.png)
 
 ​	在之前的 grid-world 的例子中，每个位置对应一个状态，$s_1,s_2,...s_9$实际上都是 state
 
@@ -59,7 +59,7 @@ $$
 
 ​	在每一种 state 情况下，智能体都==可以进行一系列可能的操作==，也就是 actions。
 
-![image-20260118154428443](./assets/image-20260118154428443.png)
+![a1 至 a4 依次表示向上、向右、向下、向左，a5 表示原地不动](./assets/image-20260118154428443.png)
 
 ​	在之前的 grid-world 的例子中，我们可以有 5 种可能的状态：$a_1,a_2,a_3,a_4,a_5$。
 
@@ -76,7 +76,7 @@ $$
 
 ## State transition
 
-![image-20260118150402291](./assets/image-20260118150402291.png)
+![s1 位于左上角，右邻 s2，上方是边界。中心格 s5 右邻禁区 s6](./assets/image-20260118150402291.png)
 
 ​	这个概念和我们在《计算理论》中学习到的 DFA 有点像。都是一个状态要向另外一个状态进行转移，转移过程中需要“吃掉”一个 action。
 
@@ -104,7 +104,7 @@ $$
 
 ​	可以使用表格的方法表示 state transition，但是缺点也很明显：只能表示确定的 state。
 
-![image-20260118161510288](./assets/image-20260118161510288.png)
+![状态转移表中，从 s1 向右到 s2，向下到 s4，其他动作均留在 s1](./assets/image-20260118161510288.png)
 
 ### State transition probability
 
@@ -140,7 +140,7 @@ $$
 
 ​	Policy 也可以使用表格来描述：
 
-![image-20260118163526795](./assets/image-20260118163526795.png)
+![策略表中，s1 向右和向下的概率各为 0.5，其余状态都只选一个动作](./assets/image-20260118163526795.png)
 
 ​	与上面的不同，这里表格既可以表示确定的情况也可以表示非确定的情况。
 
@@ -166,7 +166,7 @@ $$
 
 ### Example
 
-![image-20260118150402291](./assets/image-20260118150402291.png)
+![黄色的 s6 和 s7 是禁区，右下角青色的 s9 是目标，方格外框是边界](./assets/image-20260118150402291.png)
 
 ​	以之前的 Grid-world example 为例子，定义奖励如下：
 
@@ -183,7 +183,7 @@ $$
 
 ### Tabular representation
 
-![image-20260118164959805](./assets/image-20260118164959805.png)
+![奖励表按状态和动作区分撞边界、进入禁区和到达目标的奖励，其他情况奖励为 0](./assets/image-20260118164959805.png)
 
 ​	和之前一样，我们也可以使用表格的方法来表示 reward。然而，这里的表格只能表示确定的情况。
 
@@ -200,7 +200,7 @@ $$
 
 ## Trajectory & Return
 
-![image-20260118165607188](./assets/image-20260118165607188.png)
+![机器人从 s1 经 s2、s5、s8 到达 s9，前三步奖励为 0，最后一步奖励为 1](./assets/image-20260118165607188.png)
 
 ​	Trajectory 就是一个 state-action-reward chain。例如，对于以上例子，trajectory 如下：
 $$
@@ -212,7 +212,7 @@ return = 0+0+0+1=1
 $$
 ​	另外一个例子如下：
 
-![image-20260118170118924](./assets/image-20260118170118924.png)
+![沿左侧和底边前进，进入禁区 s7 时扣 1 分，到达目标 s9 时加 1 分，总回报为 0](./assets/image-20260118170118924.png)
 
 * 实际上，我们可以使用 Trajectory 和 Return 取评估一个 policy 是好是坏
 
@@ -220,7 +220,7 @@ $$
 
 ​	然而，上面所说的情况可能会出现一些问题：最后有可能会在 target cell 无限累加：
 
-![image-20260118193227182](./assets/image-20260118193227182.png)
+![机器人到达 s9 后原地停留，每一步仍获得奖励 1，未折扣的回报无限增长](./assets/image-20260118193227182.png)
 
 ​	也就是：
 $$
@@ -251,7 +251,7 @@ $$
 
 ​	对于 agent，若其最终可以==停止在某些 terminal states==，那我们就称 resulting trajectory 为 ==episode==。
 
-![image-20260118200216331](./assets/image-20260118200216331.png)
+![一个回合从 s1 出发，依次经过 s2、s5 和 s8，到达终止状态 s9 时结束](./assets/image-20260118200216331.png)
 
 ​	在上面的例子中，episode为：
 $$
@@ -296,7 +296,7 @@ $$
 
 ### Markov process
 
-![image-20260118204647382](./assets/image-20260118204647382.png)
+![从 s1 到 s2 和 s4 的概率各为 0.5，两条路径在 s5 汇合，再经 s8 到达 s9](./assets/image-20260118204647382.png)
 
 ​	我们可以使用上面的图来表示 Markov process。
 

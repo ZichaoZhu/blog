@@ -26,8 +26,6 @@ migrationSource: "Coure-Notebook/Reinforcement_learning/Lec5-Monte-Carlo.md"
 
 ## Model based & Model free
 
-## Model based & Model free
-
 ​	Model 通常指“环境的运行规律”，也就是我们前面经常提到的状态转移概率 $P(s' \mid s,a)$ 以及奖励函数 $R(s,a)$。
 
 ​	强化学习有两种，Model-based 和 Model-free。前者先构建出 $P$ 和 $R$，再进行学习；后者则是在真实环境中不断试错。大多数经典的深度强化学习的算法，比如 Q-Learning、DQN、DDPG、PPO 等，全都是 Model-free 的。

@@ -4,7 +4,7 @@ slug: pear-reading
 title: "PEAR 论文笔记"
 description: "梳理 PEAR 如何用仿真强化学习训练机器人使用智能体，以及多轮视觉上下文给实际执行带来的限制。"
 type: paper
-topics: [robotics]
+topics: [robotics, reinforcement-learning]
 tags: [机器人操作, 强化学习, 后训练, 上下文管理]
 visibility: published
 author: Goongmly

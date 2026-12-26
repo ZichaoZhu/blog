@@ -9,6 +9,15 @@ topics: ["reinforcement-learning","robotics","imitation-learning"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-18"
+paper:
+  title: "Learning Agile Robotic Locomotion Skills by Imitating Animals"
+  authors: ["Xue Bin Peng", "Erwin Coumans", "Tingnan Zhang", "Tsang-Wei Lee", "Jie Tan", "Sergey Levine"]
+  venue: "RSS"
+  year: 2020
+  paperUrl: "https://arxiv.org/pdf/2004.00784"
+  arxivUrl: "https://arxiv.org/abs/2004.00784"
+  doiUrl: "https://doi.org/10.15607/RSS.2020.XVI.064"
+  codeUrl: "https://github.com/erwincoumans/motion_imitation"
 image: ""
 tags: ["论文阅读","强化学习","四足机器人","模仿学习"]
 category: "论文阅读"

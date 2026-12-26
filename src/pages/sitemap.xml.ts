@@ -8,6 +8,7 @@ export async function GET(): Promise<Response> {
 		"/",
 		"/topics/",
 		"/about/",
+		"/paths/",
 		"/search/",
 		...Object.values(index.hubs).map((h) => h.url),
 		...buildCollectionRoutes(index).map((r) => r.url),

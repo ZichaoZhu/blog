@@ -1,3 +1,5 @@
+import type { ComparisonField, ReadingStatus } from "./paper-library";
+
 export type NoteType =
 	| "course"
 	| "paper"
@@ -32,7 +34,17 @@ export interface NoteData {
 	date?: string;
 	updatedAt?: string;
 	course?: { id: string; order?: number };
+	research?: {
+		kind?: "log" | "review" | "guide";
+		stage?: "planned" | "running" | "completed" | "paused";
+		question?: string;
+		dataset?: string;
+		metrics?: string;
+		commit?: string;
+	};
 	paper?: {
+		readingStatus?: ReadingStatus;
+		comparison?: Partial<Record<ComparisonField, string>>;
 		title?: string;
 		authors?: string[];
 		year?: number;
@@ -53,6 +65,7 @@ export interface NoteRecord {
 	hasBody: boolean;
 }
 export interface NoteSummary {
+	readingStatus?: NonNullable<NoteData["paper"]>["readingStatus"];
 	tags?: string[];
 	id: string;
 	slug: string;
@@ -117,6 +130,9 @@ export function toSummary(note: NoteRecord): NoteSummary {
 		course,
 	} = note.data;
 	return {
+		...(note.data.paper?.readingStatus && {
+			readingStatus: note.data.paper.readingStatus,
+		}),
 		id,
 		slug,
 		url: `/notes/${slug}/`,

@@ -1,0 +1,77 @@
+---
+import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
+import { getKnowledgeIndex } from "../../utils/knowledge-index";
+import { learningMap } from "../../utils/learning-map";
+
+const { nodes, paths } = learningMap(await getKnowledgeIndex());
+const connected = [...nodes.values()]
+	.filter((note) => note.incoming.size + note.outgoing.size > 0)
+	.sort(
+		(a, b) =>
+			b.incoming.size + b.outgoing.size - a.incoming.size - a.outgoing.size,
+	);
+---
+<KnowledgeLayout title="学习路线" description="从一个问题出发，串起课程、论文和研究记录。每一步都可以单独阅读。" directory showInlineContext={false}>
+ <nav aria-label="选择路线">{paths.map(({title,id})=><a href={'#'+id}>{title}</a>)}{connected.length>0&&<a href="#map">引用图谱</a>}</nav>
+ {paths.map(({title,id,description,steps})=><section id={id} class="route">
+  <h2>{title}</h2><p>{description}</p>
+  <ol>
+   {steps.map(({note,reason},i)=><li><a href={note.url}><b aria-hidden="true">{i+1}</b><div><strong>{note.title}</strong><span>{reason}</span></div></a></li>)}
+  </ol>
+ </section>)}
+ {connected.length>0&&<section id="map">
+  <h2>引用图谱</h2>
+  <p>选择一篇笔记，查看正文中实际引用它的文章和它指向的文章。</p>
+  <citation-map>
+   <label hidden>中心笔记<select>{connected.map(note=><option value={note.slug}>{note.title}</option>)}</select></label>
+   {connected.map((note,i)=><div class="graph" hidden={i!==0} data-node={note.slug}>
+    <div><h3>引用它</h3>{[...note.incoming].map(item=><a href={item.url}>{item.title}</a>)}{!note.incoming.size&&<span>还没有引用</span>}</div>
+    <a class="center" href={note.url}>{note.title}</a>
+    <div><h3>它引用</h3>{[...note.outgoing].map(item=><a href={item.url}>{item.title}</a>)}{!note.outgoing.size&&<span>还没有引用</span>}</div>
+   </div>)}
+  </citation-map>
+ </section>}
+<script>
+ class CitationMap extends HTMLElement {
+  connectedCallback(){
+   const select=this.querySelector('select')!;
+   this.querySelector('label')!.hidden=false;
+   const initial=new URL(location.href).searchParams.get("note");
+   if(initial && [...select.options].some(option=>option.value===initial))select.value=initial;
+   const show=()=>{for(const node of this.querySelectorAll<HTMLElement>('[data-node]'))node.hidden=node.dataset.node!==select.value};
+   show();
+   select.onchange=()=>{
+    show();
+    const url=new URL(location.href);
+    url.searchParams.set("note",select.value);
+    url.hash="map";
+    history.replaceState(history.state,"",url);
+   };
+  }
+ }
+ if (!customElements.get("citation-map")) customElements.define("citation-map",CitationMap);
+</script>
+</KnowledgeLayout>
+<style>
+ nav{display:flex;flex-wrap:wrap;gap:8px}
+ nav a{padding:9px 12px;border:1px solid var(--line);font-size:.875rem;color:var(--blue)}
+ a{border-radius:10px;overflow-wrap:anywhere;transition:background var(--ease)}
+ section{scroll-margin-top:90px;border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+ h2{font-size:1.25rem;font-weight:680}p,span{color:var(--muted);font-size:.9375rem}
+ p{margin:6px 0 12px}ol{list-style:none;margin:0;padding:0}
+ li a{display:flex;gap:14px;padding:12px 10px;align-items:flex-start;position:relative}
+ li b{display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--blue);width:28px;height:28px;flex:none;font-size:.875rem}
+ li:not(:last-child) a::after{content:"";position:absolute;left:24px;top:42px;bottom:-10px;border-left:1px dashed var(--ocean)}
+ strong,span{display:block}strong{font-weight:650}
+ a:is(:hover,:focus-visible){background:var(--soft);color:var(--blue)}
+ a:active{background:var(--lilac)}
+ label{font-size:.875rem;color:var(--muted)}
+ select{display:block;max-width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:5px}
+ .graph:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;align-items:center;margin:18px 0;text-align:center;font-size:.9rem}
+ .graph h3{font-weight:600;color:var(--muted);margin-bottom:8px}
+ .graph a{display:block;border:1px solid var(--line);padding:11px;margin:6px 0}
+ .graph .center{background:var(--soft);color:var(--blue);font-weight:650;position:relative}
+ .center::before,.center::after{content:'→';position:absolute;top:50%;transform:translateY(-50%);font-size:1.2rem}
+ .center::before{left:-27px}.center::after{right:-27px}
+ @media(max-width:720px){.graph:not([hidden]){grid-template-columns:1fr}.center::before,.center::after{content:'↓';left:50%;right:auto;transform:translateX(-50%)}.center::before{top:-36px}.center::after{top:auto;bottom:-36px}}
+</style>

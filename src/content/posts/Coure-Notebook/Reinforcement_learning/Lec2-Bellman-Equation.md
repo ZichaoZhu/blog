@@ -28,14 +28,16 @@ migrationSource: "Coure-Notebook/Reinforcement_learning/Lec2-Bellman-Equation.md
 
 ​	在上一节中我们介绍过了 return，return 之所以很重要，是因为 return 可以帮助我们直观地确定哪一种策略更好。
 
-![image-20260119121219498](./assets/image-20260119121219498.png)
+![三种策略在 s1 分别选择向下、向右或等概率二选一。向下奖励为 0，向右为 −1](./assets/image-20260119121219498.png)
 
 ​	对于上面的例子，我们可以计算出各个 return 如下：
 $$
-return_1 = 0+\gamma1+\gamma^21+\gamma^31+\dots=\frac{\gamma}{1-\gamma} \\
-return_2=1+\gamma1+\gamma^21+\gamma^31+\dots=1+\frac{\gamma}{1-\gamma} \\
-return_3 = 0.5 \times return_1 + 0.5 \times return_2=0.5+\frac{\gamma}{1-\gamma} \\
-return_2 > return_3 > return_1
+\begin{aligned}
+G_1 &= 0+\gamma+\gamma^2+\gamma^3+\dots=\frac{\gamma}{1-\gamma} \\
+G_2 &= -1+\gamma+\gamma^2+\gamma^3+\dots=-1+\frac{\gamma}{1-\gamma} \\
+G_3 &= 0.5 \times G_1 + 0.5 \times G_2=-0.5+\frac{\gamma}{1-\gamma} \\
+G_1 &> G_3 > G_2 \qquad (0 \leq \gamma < 1)
+\end{aligned}
 $$
 ​	得到第一种策略优于第三种策略优于第二种策略。
 
@@ -43,7 +45,7 @@ $$
 
 ​	下面我们来看一种情况，计算各个 return：
 
-![image-20260119121849051](./assets/image-20260119121849051.png)
+![四个状态按 s1、s2、s3、s4 顺时针循环，每轮依次获得奖励 r1、r2、r3、r4](./assets/image-20260119121849051.png)
 
 ​	让 $v_i$ 代表从 $s_i$ 开始得到的 return，计算结果如下：
 $$
@@ -84,7 +86,7 @@ $$
 
 ### Another Example
 
-![image-20260119123304806](./assets/image-20260119123304806.png)
+![回报递推练习中，s1 向下到 s3，奖励为 0。其余三格均转移到 s4，奖励为 1](./assets/image-20260119123304806.png)
 
 ## State value
 
@@ -170,19 +172,19 @@ $$
 
 ### Example 1
 
-![image-20260119155152049](./assets/image-20260119155152049.png)
+![在 s1 必选动作 a3，向下到达 s3，奖励为 0，因此 s1 的价值是 s3 价值的 γ 倍](./assets/image-20260119155152049.png)
 
-![image-20260119155225648](./assets/image-20260119155225648.png)
+![四个贝尔曼方程中，s1 的价值为 γvπ(s3)，其余三格的价值均为 1 + γvπ(s4)](./assets/image-20260119155225648.png)
 
-![image-20260119155247456](./assets/image-20260119155247456.png)
+![从 s4 逆推，s4、s3 和 s2 的价值均为 1/(1−γ)，s1 的价值为 γ/(1−γ)](./assets/image-20260119155247456.png)
 
-![image-20260119155359699](./assets/image-20260119155359699.png)
+![当折扣率 γ 为 0.9 时，s1 的价值为 9，s2、s3 和 s4 的价值均为 10](./assets/image-20260119155359699.png)
 
 ### Example 2
 
-![image-20260119155544784](./assets/image-20260119155544784.png)
+![从 s1 等概率向右或向下，奖励分别为 −1 和 0。求各状态的价值并与上一策略比较](./assets/image-20260119155544784.png)
 
-![image-20260119155606891](./assets/image-20260119155606891.png)
+![当 γ 为 0.9 时，随机策略使 s1 的价值从 9 降至 8.5，其余三个状态的价值仍为 10](./assets/image-20260119155606891.png)
 
 ## Matrix-vector form
 
@@ -214,7 +216,7 @@ P_{\pi} \in \mathbb{R}^{n \times n},[P_{\pi}]_{ij} = p_{\pi}(s_j|s_i),
 $$
 ​	其中，$P_{\pi}$ 代表的是状态转移矩阵。例子如下：
 
-![image-20260201185224003](./assets/image-20260201185224003.png)
+![四状态贝尔曼方程的矩阵展开。转移矩阵 Pπ 的行对应当前状态，列对应下一状态](./assets/image-20260201185224003.png)
 
 ## Solve state values
 
@@ -239,7 +241,7 @@ $$
 >
 > 上面相关的证明如下：
 >
-> ![image-20260201191114658](./assets/image-20260201191114658.png)
+> ![每轮将误差向量左乘 γPπ。由于 Pπ 的各次幂元素有界且 γ 小于 1，误差趋于 0](./assets/image-20260201191114658.png)
 
 ## Action value
 

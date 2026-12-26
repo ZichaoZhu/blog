@@ -9,6 +9,15 @@ topics: ["robotics","gaussian-splatting","world-models"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-15"
+paper:
+  title: "ManiGaussian: Dynamic Gaussian Splatting for Multi-task Robotic Manipulation"
+  authors: ["Guanxing Lu", "Shiyi Zhang", "Ziwei Wang", "Changliu Liu", "Jiwen Lu", "Yansong Tang"]
+  venue: "ECCV"
+  year: 2024
+  paperUrl: "https://arxiv.org/pdf/2403.08321"
+  arxivUrl: "https://arxiv.org/abs/2403.08321"
+  doiUrl: "https://doi.org/10.1007/978-3-031-72761-0_20"
+  codeUrl: "https://github.com/GuanxingLu/ManiGaussian"
 image: ""
 tags: ["论文阅读","机器人","高斯泼溅","世界模型"]
 category: "论文阅读"

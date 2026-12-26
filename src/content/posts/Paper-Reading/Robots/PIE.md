@@ -9,6 +9,14 @@ topics: ["reinforcement-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-14"
+paper:
+  title: "PIE: Parkour with Implicit-Explicit Learning Framework for Legged Robots"
+  authors: ["Shixin Luo", "Songbo Li", "Ruiqi Yu", "Zhicheng Wang", "Jun Wu", "Qiuguo Zhu"]
+  venue: "IEEE Robotics and Automation Letters"
+  year: 2024
+  paperUrl: "https://arxiv.org/pdf/2408.13740"
+  arxivUrl: "https://arxiv.org/abs/2408.13740"
+  doiUrl: "https://doi.org/10.1109/LRA.2024.3459797"
 image: ""
 tags: ["论文阅读","强化学习","四足机器人","机器人跑酷"]
 category: "论文阅读"

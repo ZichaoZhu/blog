@@ -6,12 +6,23 @@ const dialog = document.querySelector(
 	"#reading-settings-dialog",
 ) as HTMLDialogElement;
 const small = window.matchMedia("(max-width: 724px)");
+const collapsed = new Set(root.dataset.collapsed?.split(" ").filter(Boolean));
 
 function size(): number {
 	return Number(getComputedStyle(root).getPropertyValue("--size"));
 }
 
 function sync(): void {
+	for (const button of document.querySelectorAll<HTMLButtonElement>(
+		"button[data-rail]",
+	)) {
+		const expanded = !collapsed.has(button.dataset.rail as string);
+		const action = (expanded ? "收起" : "展开") + button.dataset.label;
+		button.setAttribute("aria-expanded", String(expanded));
+		button.setAttribute("aria-label", action);
+		const hint = button.querySelector("span");
+		if (hint) hint.textContent = action + " · " + button.dataset.hint;
+	}
 	const { md, font } = root.dataset as { md: string; font: string };
 	const px = size();
 	for (const panel of document.querySelectorAll<HTMLElement>(
@@ -89,14 +100,14 @@ function pageReady() {
 }
 
 function changeReading(change: () => void): void {
-	// Pin the first visible paragraph or figure while font metrics change.
+	// Keep the visible paragraph or list entry anchored during reflow.
 	const top =
 		document.querySelector("#navbar")?.getBoundingClientRect().bottom ?? 0;
 	const anchor =
 		scrollY > 180
 			? Array.from(
 					document.querySelectorAll(
-						".note-reader .custom-md :is(h2,h3,p,figure,.horizontal-scroll-container,.katex-display)",
+						".note-reader .custom-md :is(h2,h3,p,figure,.horizontal-scroll-container,.katex-display), .note-row, .knowledge-shell :is(.topic-group, .paper-view tr, research-board li, .route li)",
 					),
 				).find((el) => el.getBoundingClientRect().bottom > top + 32)
 			: undefined;
@@ -123,6 +134,7 @@ function changeReading(change: () => void): void {
 				theme: root.dataset.md,
 				font: root.dataset.font,
 				size: Number(root.style.getPropertyValue("--size")),
+				collapsed: [...collapsed],
 			}),
 		);
 	} catch {
@@ -133,7 +145,7 @@ function changeReading(change: () => void): void {
 document.addEventListener("click", (event) => {
 	if (!(event.target instanceof Element)) return;
 	const control = event.target.closest<HTMLElement>(
-		"[data-setting],[data-reading-open],.reading-settings a",
+		"[data-setting],[data-reading-open],.reading-settings a,button[data-rail]",
 	);
 	if (!control) return;
 	if (control.hasAttribute("data-reading-open")) {
@@ -146,6 +158,13 @@ document.addEventListener("click", (event) => {
 		return;
 	}
 	changeReading(() => {
+		const rail = control.dataset.rail;
+		if (rail) {
+			if (collapsed.has(rail)) collapsed.delete(rail);
+			else collapsed.add(rail);
+			root.dataset.collapsed = [...collapsed].join(" ");
+			return;
+		}
 		switch (control.dataset.setting) {
 			case "theme":
 				root.dataset.md = control.dataset.themeId;

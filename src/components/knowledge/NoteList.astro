@@ -4,6 +4,7 @@ import { getNoteSubjects, noteTypeLabels } from "../../utils/article-meta";
 import type { HubId } from "../../utils/knowledge-model";
 import type { NoteSummary } from "../../utils/note-model";
 import { paperDirections } from "../../utils/paper-discovery";
+import { readingLabels } from "../../utils/paper-library";
 
 interface Props {
 	notes: NoteSummary[];
@@ -32,6 +33,7 @@ const Heading = showUpdated ? "h3" : "h2";
        <Icon name={note.type==="course" ? "material-symbols:menu-book-rounded" : note.type==="paper" ? "material-symbols:deployed-code-outline" : "material-symbols:science-outline-rounded"} is:inline aria-hidden="true" />
        {label}
       </span>}
+      {note.readingStatus && <small class="source-status">{readingLabels[note.readingStatus]}</small>}
      </div>
      <div>
       <Heading><a class="post-card-title" href={note.url}>{note.title}</a></Heading>
@@ -43,3 +45,7 @@ const Heading = showUpdated ? "h3" : "h2";
   })}
  </ul>
 ) : <p class="empty-state">暂无公开记录。</p>}
+<style>
+ .source-status {display:block;font-size:.75rem;color:var(--muted);margin-top:5px}
+ @media(max-width:724px){.source-status{margin:0;display:inline-block}}
+</style>

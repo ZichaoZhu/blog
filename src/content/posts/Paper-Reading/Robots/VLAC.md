@@ -4,12 +4,13 @@ slug: vlac-reading
 title: "VLAC 论文笔记"
 description: "夹爪抓了个空，机械臂为什么还会去放碗？从这个例子看 VLAC 如何比较两帧画面给动作打分，用强化学习改进真机操作，以及什么时候还需要人帮忙。"
 type: paper
-topics: [robotics]
+topics: [robotics, reinforcement-learning]
 tags: [机器人操作, 视觉语言动作模型, 强化学习, 过程奖励]
 visibility: published
 author: Goongmly
 date: "2026-12-18"
 paper:
+  readingStatus: tree
   title: "A Vision-Language-Action-Critic Model for Robotic Real-World Reinforcement Learning"
   authors: ["Shaopeng Zhai", "Qi Zhang", "Tianyi Zhang", "Fuxian Huang", "Haoran Zhang", "Ming Zhou", "Shengzhe Zhang", "Litao Liu", "Sixu Lin", "Jiangmiao Pang"]
   venue: "arXiv 预印本"
@@ -19,8 +20,6 @@ paper:
   codeUrl: "https://github.com/InternRobotics/VLAC"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/G1DKw2zgV2G2lbQET3m3MXEeJB5r9YAn?utm_scene=person_space"
 ---
-
-> **阅读进度**　目前只读了论文解析树，尚未阅读论文原文。
 
 ## 介绍
 

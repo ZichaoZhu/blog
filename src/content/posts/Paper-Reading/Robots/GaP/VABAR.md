@@ -53,5 +53,3 @@ VABAR 由 Shuangyu Xie、Kaiyuan Chen 等人提出，作者来自加州大学伯
 图 5。t01 和 t29 分别投放了 7/8 和 6/8 支。两例都有一支注射器卡在盒盖，盒内其他注射器的排列不同。这个例子说明，前几次投放会改变后续插入时遇到的空间和接触条件。[论文原图](https://arxiv.org/pdf/2611.06881v1#page=7) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 论文结果来自仿真。跨实现比较时，论文把每个条件的实例数概述为 30，仓库补充说明人工 GaP／ILA 使用了独立的 40 个实例。复跑齿轮啮合时也要核对口径，论文将整任务作为评估单位，仓库的重跑成本表另列了按装入齿轮计的比例。[论文 §VII‑B–C](https://arxiv.org/pdf/2611.06881v1#page=6) · [仓库样本数说明](https://github.com/BerkeleyAutomation/VABAR/blob/cc9e2d37a9088eba93c8a75e0da857563737b930/docs/benchmark.md#results) · [仓库重跑口径](https://github.com/BerkeleyAutomation/VABAR/blob/cc9e2d37a9088eba93c8a75e0da857563737b930/docs/benchmark.md#what-a-cell-costs)
-
-## 思考和讨论

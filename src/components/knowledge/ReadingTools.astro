@@ -1,0 +1,102 @@
+---
+import { Icon } from "astro-icon/components";
+import type { NoteData } from "../../utils/note-model";
+import "../../styles/reader-tools.css";
+
+interface Props {
+	title: string;
+	slug: string;
+	paper?: NoteData["paper"];
+}
+
+const { title, slug, paper } = Astro.props;
+const source = paper?.paperUrl || paper?.arxivUrl || paper?.doiUrl;
+---
+<reading-tools data-slug={slug} hidden data-pagefind-ignore>
+  <div class="reader-actions" role="group" aria-label="阅读工具">
+    <button type="button" data-bookmark aria-pressed="false" title="仅收藏在本机浏览器">
+      <Icon name="material-symbols:bookmark-outline-rounded" is:inline aria-hidden="true"/><span>收藏</span>
+    </button>
+    <button type="button" data-resume hidden>
+      <Icon name="material-symbols:history-rounded" is:inline aria-hidden="true"/>继续阅读 <span></span>
+    </button>
+    <button type="button" data-notes aria-haspopup="dialog" title="管理划线与批注，仅保存在本机浏览器">
+      <Icon name="material-symbols:edit-note-rounded" is:inline aria-hidden="true"/>批注<span></span>
+    </button>
+    <button type="button" data-open-pdf title="选择本机 PDF 与正文对照，不上传文件">
+      <Icon name="material-symbols:picture-as-pdf-rounded" is:inline aria-hidden="true"/>PDF 对照
+    </button>
+    <input type="file" accept="application/pdf,.pdf" hidden aria-label="选择本地 PDF"/>
+    <button type="button" data-find title="查找正文或 LaTeX 公式" aria-label="文内查找" aria-expanded="false">
+      <Icon name="material-symbols:search-rounded" is:inline aria-hidden="true"/>
+    </button>
+    <button type="button" data-print title="打印或另存为 PDF" aria-label="打印或另存为 PDF">
+      <Icon name="material-symbols:print-rounded" is:inline aria-hidden="true"/>
+    </button>
+  </div>
+  <p class="reader-error" role="status"></p>
+
+  <div class="reader-find" role="search" aria-label="文内查找" hidden>
+    <div>
+      <input type="search" aria-label="查找正文或 LaTeX" placeholder="查找正文或 LaTeX" autocomplete="off" spellcheck="false"/>
+      <span aria-live="polite"></span>
+      <button type="button" data-prev aria-label="上一处"><Icon name="material-symbols:keyboard-arrow-up-rounded" is:inline aria-hidden="true"/></button>
+      <button type="button" data-next aria-label="下一处"><Icon name="material-symbols:keyboard-arrow-down-rounded" is:inline aria-hidden="true"/></button>
+      <button type="button" data-close-find aria-label="关闭文内查找"><Icon name="material-symbols:close-rounded" is:inline aria-hidden="true"/></button>
+    </div>
+    <div data-latex hidden>
+      <input readonly aria-label="LaTeX 源码" spellcheck="false"/>
+      <button type="button" data-copy aria-live="polite">复制 LaTeX</button>
+    </div>
+  </div>
+
+  <div class="reader-selection" hidden role="group" aria-label="选中文字">
+    <button type="button" data-highlight>划线</button>
+    <button type="button" data-annotate aria-haspopup="dialog">写批注</button>
+    <button type="button" data-clear-note hidden title="删除批注，保留划线">取消批注</button>
+    <button type="button" data-delete hidden>删除整条</button>
+    <button type="button" data-dismiss-selection title="取消选择 (Esc)">取消</button>
+  </div>
+  <dialog class="reader-notes" aria-label="划线与批注">
+    <header>
+      <strong>划线与批注</strong>
+      <button type="button" data-close aria-label="关闭批注"><Icon name="material-symbols:close-rounded" is:inline aria-hidden="true"/></button>
+    </header>
+    <p class="reader-hint">点击正文中的划线即可修改。取消划线后，文字批注仍保留在这里。清除浏览器站点数据会移除记录。</p>
+    <p class="reader-error" role="status"></p>
+    <form hidden>
+      <blockquote></blockquote>
+      <label>私人批注<textarea rows="4" placeholder="记录想法，留空则只保存划线"></textarea></label>
+      <footer><button type="button" data-cancel>取消</button><button type="submit">保存</button></footer>
+    </form>
+    <div data-marks></div>
+    <template>
+      <section>
+        <blockquote></blockquote>
+        <p></p>
+        <footer>
+          <button type="button" data-locate>定位原文</button>
+          <button type="button" data-edit>编辑</button>
+          <button type="button" data-highlight>取消划线</button>
+          <button type="button" data-clear-note title="删除批注，保留划线">取消批注</button>
+          <button type="button" data-delete>删除整条</button>
+        </footer>
+      </section>
+    </template>
+  </dialog>
+
+  <aside class="reader-pdf" hidden aria-label="本地 PDF 对照">
+    <header>
+      <strong>本地 PDF</strong>
+      {source && <a href={source} target="_blank" rel="noopener noreferrer">打开原文<Icon name="material-symbols:open-in-new-rounded" is:inline aria-hidden="true"/></a>}
+      <a data-pdf-link data-no-swup target="_blank" rel="noopener noreferrer" title="若预览不可用，可在新窗口查看本地 PDF">单独打开</a>
+      <button type="button" data-close-pdf aria-label="关闭 PDF 对照"><Icon name="material-symbols:close-rounded" is:inline aria-hidden="true"/></button>
+    </header>
+    <iframe title={title + " · 本地 PDF"} referrerpolicy="no-referrer"></iframe>
+    <div role="separator" aria-label="调整 PDF 大小" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="65" aria-valuenow="48" tabindex="0"></div>
+  </aside>
+</reading-tools>
+
+<script>
+  import "../../utils/reader-tools";
+</script>

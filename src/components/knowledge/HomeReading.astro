@@ -1,0 +1,130 @@
+---
+import type { NoteSummary } from "../../utils/note-model";
+import NoteList from "./NoteList.astro";
+
+interface Props {
+	notes: NoteSummary[];
+}
+const { notes } = Astro.props;
+const groups = [
+	{ key: "all", name: "全部", items: notes },
+	{
+		key: "course",
+		name: "课程",
+		items: notes.filter((n) => n.type === "course"),
+	},
+	{
+		key: "paper",
+		name: "论文",
+		items: notes.filter((n) => n.type === "paper"),
+	},
+	{
+		key: "research",
+		name: "研究",
+		items: notes.filter((n) => ["log", "idea", "experiment"].includes(n.type)),
+	},
+].filter((item) => item.items.length);
+---
+<home-reading data-pagefind-ignore>
+ <div class="switch" role="group" aria-label="切换首页笔记" hidden>
+  {groups.map(group=><button type="button" data-key={group.key} aria-pressed={group.key==="all"}>{group.name}</button>)}
+  <button type="button" data-key="recent" aria-pressed="false">最近阅读</button>
+  <button type="button" data-key="saved" aria-pressed="false">收藏</button>
+ </div>
+ <div class="feed">{groups[0] && <NoteList notes={groups[0].items.slice(0,8)} showUpdated/>}</div>
+ {groups.slice(1).map(group=><template data-key={group.key}><NoteList notes={group.items.slice(0,8)} showUpdated/></template>)}
+ <section hidden class="personal" aria-label="本机阅读记录">
+  <p class="message" role="status"></p><ol></ol>
+ </section>
+</home-reading>
+<script>
+ import {readReadingRecords, READING_CHANGE, setBookmarked} from "../../utils/reader-store";
+ class HomeReading extends HTMLElement{
+  private selected="all";
+  private titles?:Map<string,string>;
+  private refresh=()=>{if(["recent","saved"].includes(this.selected))void this.renderShelf()};
+  connectedCallback(){
+   this.querySelector<HTMLElement>('.switch')!.hidden=false;
+   const feed=this.querySelector<HTMLElement>('.feed')!;
+   if(!this.querySelector('template[data-key=all]')){
+    const base=document.createElement('template');
+    base.dataset.key='all';
+    base.content.append(...Array.from(feed.childNodes,n=>n.cloneNode(true)));
+    this.append(base);
+   }
+   const panels=this.querySelectorAll<HTMLButtonElement>('button[data-key]');
+   for(const button of panels)button.onclick=()=>{
+    this.selected=button.dataset.key!;
+    for(const panel of panels)panel.setAttribute('aria-pressed',String(panel===button));
+    const template=this.querySelector<HTMLTemplateElement>('template[data-key="'+this.selected+'"]');
+    feed.hidden=!template;
+    this.querySelector<HTMLElement>('.personal')!.hidden=!!template;
+    if(template)feed.replaceChildren(template.content.cloneNode(true));
+    else this.refresh();
+   };
+   window.addEventListener(READING_CHANGE,this.refresh);
+   window.addEventListener('storage',this.refresh);
+  }
+  disconnectedCallback(){
+   window.removeEventListener(READING_CHANGE,this.refresh);
+   window.removeEventListener('storage',this.refresh);
+  }
+  private async renderShelf(){
+   const message=this.querySelector('.message')!;
+   const list=this.querySelector('ol')!;
+   const saved=this.selected==="saved";
+   const key=saved?"bookmarkedAt":"lastRead";
+   const records=readReadingRecords().filter(item=>item[key]).sort((a,b)=>b[key]-a[key]);
+   list.replaceChildren();
+   if(records.length && !this.titles){
+    message.textContent="正在读取笔记标题…";
+    try {
+     const r=await fetch('/api/allPostMeta.json');
+     if(!r.ok)throw Error();
+     const rows: {slug:string;title:string}[]=await r.json();
+     this.titles=new Map(rows.map(item=>[item.slug,item.title]));
+    }catch{
+     message.textContent="读取标题失败，请重新点击上方按钮。";
+     return;
+    }
+    this.refresh();
+    return;
+   }
+   for(const record of records){
+    const title=this.titles?.get(record.slug);
+    if(!title)continue;
+    const li=document.createElement('li');
+    const a=document.createElement('a');
+    a.textContent=title;
+    a.href='/notes/'+encodeURIComponent(record.slug)+'/'+(record.progress>0&&record.progress<100?'#continue':'');
+    const details=document.createElement('span');
+    details.textContent=record.progress===100?'读完':record.progress+'%';
+    li.append(a,details);
+    if(saved){
+     const button=document.createElement('button');
+     button.textContent="取消收藏";
+     button.setAttribute("aria-label","取消收藏 "+title);
+     button.onclick=()=>{if(!setBookmarked(record.slug,false))message.textContent="浏览器未允许保存更改。"};
+     li.append(button);
+    }
+    list.append(li);
+   }
+   message.textContent=list.childElementCount?"仅保存在本机浏览器，点击标题继续阅读。":saved?"还没有收藏。在文章页点击「收藏」即可存到这里。":"阅读笔记后，可在这里回到上次读到的位置。";
+  }
+ }
+ if (!customElements.get('home-reading')) customElements.define('home-reading',HomeReading);
+</script>
+<style>
+ home-reading{display:block}
+ .switch:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;padding:14px 0 3px}
+ .switch button,.personal :global(button){border-radius:9px;padding:8px 12px;min-height:38px;font-size:.875rem;color:var(--sub);font-weight:550;transition:background var(--ease)}
+ button[aria-pressed=true],.switch button:is(:hover,:focus-visible),.personal :global(button:hover){background:var(--soft);color:var(--blue)}
+ button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ocean)}
+ button:active{background:var(--lilac)}
+ .message{margin:16px 0 4px;color:var(--muted);font-size:.875rem}
+ .personal :global(li){list-style:none;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}
+ .personal :global(a){flex:1;font-weight:600;overflow-wrap:anywhere;padding:7px 0}
+ .personal :global(a:hover){color:var(--blue)}
+ .personal :global(span){color:var(--muted);font-size:.8125rem}
+ @media(max-width:520px){.switch:not([hidden]){gap:0;justify-content:space-between;padding:5px 0}.switch button{font-size:.8125rem;padding:6px 3px;min-height:42px}}
+</style>

@@ -1,0 +1,189 @@
+reading-tools {
+  display: block;
+  margin: 9px 0 -8px;
+  font: 500 .875rem/1.55 var(--sans);
+  color: var(--sub);
+}
+.reader-actions,.reader-selection,reading-tools header,.reader-notes footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.reader-actions { flex-wrap: wrap; margin-inline: -9px }
+reading-tools :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding-inline: 9px;
+  border-radius: 9px;
+  color: var(--sub);
+}
+reading-tools svg { font-size: 1.1rem; color: var(--blue); flex: none }
+reading-tools :is(button[aria-pressed=true],button[type=submit],button:hover,a:hover,:focus-visible) {
+  color: var(--blue);
+  background: var(--soft);
+}
+reading-tools :is(button,a):active { box-shadow: inset 0 0 0 2px var(--ocean) }
+reading-tools [data-resume],.reader-actions [data-notes] span { color: var(--blue); font-variant-numeric: tabular-nums }
+.reader-error:not(:empty) { margin-block: 8px; color: var(--pink) }
+.reader-hint { color: var(--muted); font-size: .8125rem; margin-block: 6px 20px }
+.reader-selection {
+  position: fixed;
+  z-index: 1100;
+  max-width:calc(100vw - 16px);
+  flex-wrap:wrap;
+  justify-content:center;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 15px #2e20421c;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 3px;
+}
+.reader-selection button {color: var(--blue);white-space:nowrap}
+.reader-selection [data-dismiss-selection] {color:var(--sub)}
+.reader-selection [data-delete] {color:var(--pink)}
+.reader-selection [data-delete]:hover,.reader-notes [data-delete]:hover {background:var(--blush)}
+.note-body::highlight(reader-marks) { background-color: var(--mark) }
+.reader-notes {
+  position: fixed;
+  inset: 0;
+  width: min(520px,100% - 32px);
+  max-height: 82dvh;
+  margin: auto;
+  padding: 20px 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.reader-notes::backdrop { background-color: #20162d70 }
+reading-tools header strong { margin-right:auto; font-size: 1.0625rem }
+.reader-notes footer { justify-content:flex-end; margin-top:10px; flex-wrap:wrap }
+.reader-notes [data-delete] { color:var(--pink) }
+.reader-notes section + section { border-top:1px solid var(--line); margin-top:14px; padding-top:18px }
+.reader-notes :is(section p,blockquote) { white-space:pre-wrap; font-weight:400; line-height:1.75 }
+.reader-notes blockquote {
+  border-left:3px solid var(--ocean);
+  background: var(--pale);
+  color: var(--sub);
+  padding:10px 13px;
+  border-radius:0 9px 9px 0;
+  margin-bottom:12px;
+  max-height:20dvh;
+  overflow:auto;
+}
+.reader-notes textarea {
+  display:block;
+  margin-top:8px;
+  padding:9px 12px;
+  width:100%;
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:9px;
+  border:1px solid var(--line);
+  resize:vertical;
+  font-size:1rem;
+}
+@media(max-width:724px){
+  reading-tools {font-size:.8125rem}
+  .reader-actions {margin-inline:-6px; gap:2px}
+  .reader-selection {gap:0}
+  .reader-selection button {padding-inline:5px}
+  reading-tools :is(button,a) {padding-inline:6px; min-height:44px; gap:4px}
+  .reader-notes {padding:14px 16px}
+}
+
+/* Keep the article in normal document flow so anchors and history still work. */
+.reader-pdf {
+  position:fixed;
+  z-index:90;
+  left:0;
+  top:var(--bar);
+  bottom:0;
+  display:flex;
+  flex-direction:column;
+  width:calc(var(--reader-split)*1vw);
+  background:var(--surface);
+}
+.reader-pdf header { padding:3px 10px; white-space:nowrap }
+.reader-pdf header strong { overflow:hidden; text-overflow:ellipsis; font-size:.875rem }
+.reader-pdf iframe { display:block; width:100%; flex:1; min-height:0; border:0 }
+.reader-pdf.dragging iframe { pointer-events:none }
+.reader-pdf [role=separator] {
+  position:absolute;
+  inset:0 -8px 0 auto;
+  width:16px;
+  display:grid;
+  place-items:center;
+  cursor:col-resize;
+  touch-action:none;
+  user-select:none;
+}
+.reader-pdf [role=separator]::after {
+  content:"";
+  width:4px;
+  height:52px;
+  border-radius:4px;
+  background:var(--ocean);
+}
+@media screen {
+  html.reader-split #main-grid:has([data-layout=article]) {
+    width:calc(100% - var(--reader-split)*1vw - 48px);
+    margin-left:calc(var(--reader-split)*1vw + 24px);
+  }
+  .reader-split .note-reader { display:block; max-width:724px; margin:auto }
+  .reader-split .reading-rail { display:none }
+  .reader-split .article-position .inline-toc { display:block }
+  .reader-split .article-position .article-topics { display:none }
+}
+@media screen and (max-width:850px) {
+  html.reader-split {
+    --reader-height:calc((100dvh - var(--bar))*var(--reader-split)/100);
+    scroll-padding-top:calc(var(--reader-height) + var(--bar) + 16px);
+  }
+  html.reader-split #main-grid:has([data-layout=article]) {
+    width:calc(100% - 40px);
+    margin:calc(22px + var(--reader-height)) auto 0;
+  }
+  .reader-pdf { width:100%; bottom:auto; height:var(--reader-height) }
+  .reader-pdf [role=separator] { inset:auto 0 -12px; width:auto; height:24px; cursor:row-resize }
+  .reader-pdf [role=separator]::after { width:52px; height:4px }
+}
+@media print {
+  reading-tools,.article-position,.reading-rail,.article-neighbors,.related-papers,
+  #navbar,.site-footer,.floating-controls-container,#progress-bar { display:none!important }
+  #main-grid:has([data-layout=article]) { width:100%!important; margin:0!important }
+  .note-reader { display:block }
+  .note-body :is(img,table,blockquote,.katex-display) { break-inside:avoid }
+  .note-body :is(h2,h3,h4) { break-after:avoid }
+}
+
+.reader-find {
+  position:fixed;
+  z-index:94;
+  top:calc(var(--bar) + 12px);
+  right:clamp(10px,4vw,60px);
+  width:min(420px,100% - 32px);
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:0 4px 15px #2e20421c;
+  border-radius:12px;
+  padding:4px 6px 4px 12px;
+}
+.reader-find div { display:flex; align-items:center; gap:4px }
+.reader-find input { min-width:0; flex:1; height:36px; background:transparent; font-size:1rem; color:var(--ink) }
+.reader-find span { color:var(--muted); font-variant-numeric:tabular-nums; font-size:.8125rem }
+.reader-find [data-latex] { border-top:1px solid var(--line); padding-top:4px }
+.reader-find [data-latex] input { font-family:var(--mono); font-size:.875rem }
+.reader-find [data-copy] { color:var(--blue) }
+.note-body::highlight(reader-found) { background:#ffe49e; color:#412d13 }
+.note-body .katex:has(annotation) { cursor:pointer }
+.note-body .katex:has(annotation):hover { background:var(--pale) }
+@media screen and (max-width:850px) {
+  .reader-split .reader-find { top:calc(var(--bar) + var(--reader-height) + 12px) }
+}

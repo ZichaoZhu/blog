@@ -13,6 +13,7 @@ paper:
   title: "GaP: A Graph-as-Policy Multi-Agent Self-Learning Harness For Variational Automation (VA) Tasks"
   venue: CoRL
   year: 2026
+  authors: ["Kaiyuan Chen", "Shuangyu Xie", "Letian Fu", "Justin Yu", "William Pacini", "Sandeep Bajamahal", "Hudson Kim", "Jaimyn Drake", "Daehwa Kim", "Haoru Xue", "Jonathan Francis", "Christian Juette", "Peter Schaldenbrand", "Muhammet Yunus Seker", "Ruwan Wickramarachchi", "Uksang Yoo", "Guanzhi Wang", "Adithyavairavan Murali", "Balakumar Sundaralingam", "S. Shankar Sastry", "Yuke Zhu", "Linxi \"Jim\" Fan", "Spencer Huang", "Ken Goldberg"]
   paperUrl: "https://arxiv.org/html/2607.05369v3"
   arxivUrl: "https://arxiv.org/abs/2607.05369v3"
   codeUrl: "https://github.com/graph-robots/graph-as-policy"

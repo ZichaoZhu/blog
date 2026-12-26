@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { slug } from "github-slugger";
 import matter from "gray-matter";
+import { visit } from "unist-util-visit";
 import { getApiUrlList, processCoverImageSync } from "../utils/image-utils";
 
 const POSTS_DIR = fileURLToPath(new URL("../content/posts/", import.meta.url));
@@ -44,18 +45,8 @@ function normalizeContentPath(value) {
 	return withoutPrefix.length > 0 ? withoutPrefix.join("/") : "";
 }
 
-function createPostUrl(contentPath) {
-	const segments = contentPath.split("/");
-
-	if (segments.at(-1)?.toLowerCase() === "index") {
-		segments.pop();
-	}
-
-	const encodedPath = segments
-		.map((segment) => encodeURIComponent(segment))
-		.join("/");
-
-	return `/posts/${encodedPath ? `${encodedPath}/` : ""}`;
+function createPostUrl(slug) {
+	return `/notes/${slug}/`;
 }
 
 /**
@@ -66,19 +57,6 @@ function toContentPath(filePath) {
 		.relative(POSTS_DIR, filePath)
 		.replaceAll("\\", "/")
 		.replace(MARKDOWN_EXTENSION, "");
-}
-
-/**
- * 还原 Astro glob loader 生成的 entry.id——也就是文章 URL 的唯一来源。
- * loader 在 schema 校验前先读原始 frontmatter，`slug` 存在时直接作为 id，
- * 否则回退到文件路径。注意 `slug` 不在 posts 的 zod schema 里，
- * 所以它只在这里（直接读 frontmatter）可见，`entry.data` 上取不到。
- */
-function toPostId(meta) {
-	const declaredSlug =
-		typeof meta.data.slug === "string" ? meta.data.slug.trim() : "";
-
-	return declaredSlug || toContentPath(meta.filePath);
 }
 
 function readMetaFile(filePath) {
@@ -97,12 +75,15 @@ function readMetaFile(filePath) {
 		return cached.meta;
 	}
 
-	let data;
-	try {
-		data = matter(readFileSync(filePath, "utf8")).data ?? {};
-	} catch {
+	const { data, content } = matter(readFileSync(filePath, "utf8"));
+	// Wiki links may only resolve to real, published note pages.
+	if (
+		!content.trim() ||
+		!data.slug ||
+		(data.visibility ?? "published") !== "published" ||
+		(data.contentKind ?? "note") !== "note"
+	)
 		return null;
-	}
 
 	const meta = { filePath, data };
 	frontmatterCache.set(filePath, { mtimeMs: stats.mtimeMs, meta });
@@ -143,70 +124,27 @@ function collectPostMetas() {
 	return metas;
 }
 
-function findMetaBySlug(metas, target) {
-	return (
-		metas.find(
-			(meta) =>
-				typeof meta.data.slug === "string" && meta.data.slug.trim() === target,
-		) ?? null
-	);
-}
-
-/**
- * 按裸文件名匹配，兼容 Obsidian「尽可能简短的形式」链接格式。
- * 只在全站唯一时接受，重名时要求写出更长的路径。
- */
-function findMetaByBaseName(metas, target) {
-	if (target.includes("/")) {
-		return null;
-	}
-
-	const matches = metas.filter(
-		(meta) =>
-			path.basename(meta.filePath).replace(MARKDOWN_EXTENSION, "") === target,
-	);
-
-	if (matches.length === 1) {
-		return matches[0];
-	}
-	if (matches.length > 1) {
-		console.warn(
-			`[remark-wiki-link] "[[${target}]]" 匹配到多个同名文件，已跳过：${matches
-				.map((meta) => toContentPath(meta.filePath))
-				.join(", ")}。请改写为更长的路径。`,
+let catalog;
+function readPostMeta(contentPath) {
+	catalog ??= collectPostMetas();
+	const metas = catalog;
+	const exact = metas.find(({ data }) => data.slug === contentPath);
+	if (exact) return exact;
+	const matches = metas.filter((meta) => {
+		const source = toContentPath(meta.filePath);
+		return (
+			meta.data.title === contentPath ||
+			source === contentPath ||
+			source === `${contentPath}/index` ||
+			path.basename(source) === contentPath
+		);
+	});
+	if (matches.length !== 1) {
+		throw new Error(
+			`Wiki 链接 [[${contentPath}]] 没有唯一的公开目标，请核对 slug。`,
 		);
 	}
-
-	return null;
-}
-
-function readPostMeta(contentPath) {
-	const metas = collectPostMetas();
-
-	// 1. frontmatter slug —— 它就是 Astro 的 entry.id，优先级最高
-	const bySlug = findMetaBySlug(metas, contentPath);
-	if (bySlug) {
-		return bySlug;
-	}
-
-	// 2. 文件路径精确匹配
-	const candidates = [
-		`${contentPath}.md`,
-		`${contentPath}.mdx`,
-		`${contentPath}.markdown`,
-		`${contentPath}/index.md`,
-		`${contentPath}/index.mdx`,
-	];
-
-	for (const candidate of candidates) {
-		const meta = readMetaFile(path.join(POSTS_DIR, candidate));
-		if (meta) {
-			return meta;
-		}
-	}
-
-	// 3. 裸文件名兜底
-	return findMetaByBaseName(metas, contentPath);
+	return matches[0];
 }
 
 function formatPublishedDate(value) {
@@ -373,7 +311,7 @@ function createWikiLinkCard(parsed, context) {
 		return null;
 	}
 
-	const resolvedPath = toPostId(meta);
+	const resolvedPath = meta.data.slug;
 	const title =
 		resolveAlias(parsed, meta) ||
 		(typeof meta.data.title === "string" && meta.data.title
@@ -385,7 +323,7 @@ function createWikiLinkCard(parsed, context) {
 		typeof meta.data.description === "string"
 			? meta.data.description.trim()
 			: "";
-	const published = formatPublishedDate(meta.data.published);
+	const published = formatPublishedDate(meta.data.date);
 	const category =
 		typeof meta.data.category === "string" ? meta.data.category.trim() : "";
 	const tags = Array.isArray(meta.data.tags)
@@ -474,9 +412,7 @@ function createWikiLink(value) {
 		}
 	}
 
-	const pageUrl = parsed.contentPath
-		? createPostUrl(meta ? toPostId(meta) : parsed.contentPath)
-		: "";
+	const pageUrl = parsed.contentPath ? createPostUrl(meta.data.slug) : "";
 	const url = `${pageUrl}${parsed.heading ? `#${slug(parsed.heading)}` : ""}`;
 
 	return {
@@ -585,17 +521,22 @@ function transformNode(node, context) {
  * what Obsidian inserts on its own) is treated as noise and ignored, so the
  * post's real title still wins.
  *
- * Targets resolve in three steps: `frontmatter.slug`, then exact file path,
- * then bare file name (for Obsidian's "shortest path when possible" format,
- * accepted only when unique). URLs are always derived from the resolved
- * post's `entry.id` rather than from the link text, so a bare file name
- * still produces the post's real URL.
+ * Target a published note by slug or an unambiguous title or source name.
  */
 export function remarkWikiLink() {
 	return (tree, file) => {
 		const context = {
 			currentDir: file?.path ? path.dirname(file.path) : null,
 		};
+		if (process.env.NODE_ENV !== "production") catalog = undefined;
 		transformNode(tree, context);
+		const targets = new Set();
+		visit(tree, (node) => {
+			const href =
+				node.type === "link" ? node.url : node.data?.hProperties?.href;
+			const match = href?.match(/^\/notes\/([a-z0-9-]+)\/?(?:[?#]|$)/);
+			if (match) targets.add(match[1]);
+		});
+		file.data.astro.frontmatter.noteLinks = [...targets];
 	};
 }

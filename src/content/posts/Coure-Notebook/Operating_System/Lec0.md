@@ -24,8 +24,6 @@ passwordHint: ""
 migrationSource: "Coure-Notebook/Operating_System/Lec0.md"
 ---
 
-## Course and Grades
-
 ## Main Contents
 
 <img src="./assets/image-20250916162442998.png" alt="image-20250916162442998" style="zoom:50%;" />

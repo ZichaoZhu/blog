@@ -10,6 +10,7 @@ visibility: published
 author: Goongmly
 date: "2026-12-26"
 paper:
+  readingStatus: tree
   title: "RUA-Arena: Benchmarking Recursive Self-Improvement for Robot-Use Agents"
   authors: ["Xingwu Zhang", "Jingyi Zhang", "Yuxi Wei", "Fan Feng", "Duanyang Du", "Changxu Wei", "Zhiyu Zheng", "Dongzhou Cheng", "Xiaojuan Qi", "Jiangning Zhang", "Jiaxing Huang"]
   venue: "arXiv 预印本"
@@ -19,8 +20,6 @@ paper:
   codeUrl: "https://github.com/xwzhang221/RUA-Arena"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/YMyQA2dXW7Ln4PQES3YbL0K9VzlwrZgb?utm_scene=person_space"
 ---
-
-> **阅读进度**　目前只读了论文解析树，尚未阅读论文原文。
 
 ## 介绍
 

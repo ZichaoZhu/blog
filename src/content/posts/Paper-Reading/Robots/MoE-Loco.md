@@ -9,6 +9,15 @@ topics: ["reinforcement-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-15"
+paper:
+  title: "MoE-Loco: Mixture of Experts for Multitask Locomotion"
+  authors: ["Runhan Huang", "Shaoting Zhu", "Yilun Du", "Hang Zhao"]
+  venue: "IROS"
+  year: 2025
+  paperUrl: "https://arxiv.org/pdf/2503.08564"
+  arxivUrl: "https://arxiv.org/abs/2503.08564"
+  doiUrl: "https://doi.org/10.1109/IROS60139.2025.11246585"
+  codeUrl: "https://github.com/hrh6666/MoE-Loco"
 image: ""
 tags: ["论文阅读","强化学习","四足机器人","专家混合"]
 category: "论文阅读"

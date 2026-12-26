@@ -8,6 +8,15 @@ type: "paper"
 topics: ["3d-vision"]
 visibility: "published"
 author: "Goongmly"
+paper:
+  title: "3D Common Corruptions and Data Augmentation"
+  authors: ["Oğuzhan Fatih Kar", "Teresa Yeo", "Andrei Atanov", "Amir Zamir"]
+  venue: "CVPR"
+  year: 2022
+  paperUrl: "https://arxiv.org/pdf/2203.01441v3"
+  arxivUrl: "https://arxiv.org/abs/2203.01441v3"
+  doiUrl: "https://doi.org/10.1109/CVPR52688.2022.01839"
+  codeUrl: "https://github.com/EPFL-VILAB/3DCommonCorruptions"
 image: ""
 tags: []
 category: "未分类"

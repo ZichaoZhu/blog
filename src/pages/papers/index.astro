@@ -1,8 +1,13 @@
 ---
+import PaperLibrary from "../../components/knowledge/PaperLibrary.svelte";
 import TopicGroups from "../../components/knowledge/TopicGroups.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
 
 const hub = (await getKnowledgeIndex()).hubs.papers;
 ---
-<KnowledgeLayout title={hub.title} description={hub.description} directory><a class="btn-plain knowledge-action" href='/search/?type=paper'>搜索论文 · 按方向、年份、来源或解析树筛选</a><TopicGroups groups={hub.groups}/></KnowledgeLayout>
+<KnowledgeLayout title={hub.title} description={hub.description} directory>
+  <PaperLibrary client:load>
+    <TopicGroups groups={hub.groups}/>
+  </PaperLibrary>
+</KnowledgeLayout>

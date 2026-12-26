@@ -4,12 +4,13 @@ slug: neso-reading
 title: "Neso 论文笔记"
 description: "同样没把碗放到盘子上，抓空和抓住后滑落应该得一样的分吗？看 Neso 如何给中间步骤打分，何时让机器人再试一次，何时结束训练回合。"
 type: paper
-topics: [robotics]
+topics: [robotics, reinforcement-learning]
 tags: [机器人操作, 视觉语言模型, 强化学习, 后训练]
 visibility: published
 author: Goongmly
 date: "2026-12-18"
 paper:
+  readingStatus: tree
   title: "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning"
   authors: ["Kehan Li", "Kun Xiang", "Zesen Cheng", "Pengchong Qiao", "Minghao Zhu", "Bohan Hou", "Xin Li", "Minghua Zeng", "Siteng Huang", "Yaxi Zhao", "Xu Wang", "Siheng Li", "Chengju Liu", "Jianfei Yang", "Deli Zhao", "Mingxiu Chen"]
   venue: "arXiv 预印本"
@@ -19,8 +20,6 @@ paper:
   codeUrl: "https://github.com/molinx-ai/Neso"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/r1R7q3QmWeN6gxKmfaRK2GOzVxkXOEP2?utm_scene=person_space"
 ---
-
-> **阅读进度**　目前只读了论文解析树，尚未阅读论文原文。
 
 ## 介绍
 

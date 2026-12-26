@@ -71,6 +71,13 @@
   .note-reader :is(.article-neighbor,.related-paper):active { transform:translateY(1px) }
 }
 @media(max-width:1130px) { .note-reader { gap:32px } }
+@media(min-width:961px) {
+  html[data-collapsed~=reader]:not(.reader-split) .note-reader {display:block}
+  html[data-collapsed~=reader] .reading-rail {display:none}
+  html[data-collapsed~=reader] .article-position {margin-right:0}
+  html[data-collapsed~=reader] .article-position .inline-toc {display:block;margin-left:auto;min-width:0}
+  html[data-collapsed~=reader] .article-position .article-topics {margin-left:0}
+}
 @media(max-width:960px) {
   .note-reader { display:block }
   .reading-rail { position:static; max-height:none; padding:0; overflow:visible }

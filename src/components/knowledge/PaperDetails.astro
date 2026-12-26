@@ -1,6 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import type { NoteData } from "../../utils/note-model";
+import { paperBibTeX, readingLabel } from "../../utils/paper-library";
+import CopyCitation from "./CopyCitation.svelte";
 
 interface Props {
 	paper: NonNullable<NoteData["paper"]>;
@@ -8,6 +10,7 @@ interface Props {
 }
 const { paper, analysisUrl } = Astro.props;
 const authors = paper.authors ?? [];
+const citation = paperBibTeX(paper);
 const sources = [
 	["论文", paper.paperUrl],
 	["arXiv", paper.arxivUrl],
@@ -17,7 +20,8 @@ const sources = [
 ].filter((s): s is [string, string] => !!s[1]);
 const hasCitation = paper.title || authors.length || paper.venue || paper.year;
 ---
-{(hasCitation || sources.length > 0) && <section aria-label="论文资料" class="paper-details">
+{(hasCitation || sources.length > 0 || paper.readingStatus) && <section aria-label="论文资料" class="paper-details">
+  {paper.readingStatus && <span class="author-status" data-pagefind-ignore>作者阅读 · {readingLabel(paper.readingStatus)}{paper.readingStatus==="tree" && "，尚未阅读原文"}</span>}
   {sources.length > 0 && <div class="sources" data-pagefind-ignore>
     {sources.map(([label, url]) =>
       <a class:list={[{tree:label==="解析树"}]} aria-label={label==="解析树"?"查看论文解析树":label} href={url} target="_blank" rel="noopener noreferrer">
@@ -32,6 +36,7 @@ const hasCitation = paper.title || authors.length || paper.venue || paper.year;
       {paper.title && <strong class="original-title" data-pagefind-weight="8">{paper.title}</strong>}
       {authors.length > 0 && <p>{authors.join(", ")}</p>}
       {(paper.venue || paper.year) && <div>{paper.venue} {paper.year}</div>}
+      {citation && <div data-pagefind-ignore><CopyCitation client:visible {citation}/></div>}
     </div>
   </details>}
 </section>}
@@ -42,6 +47,7 @@ const hasCitation = paper.title || authors.length || paper.venue || paper.year;
     border-block:1px solid var(--line); color:var(--sub); line-height:1.7; font-size:.875rem;
   }
   .sources { gap:8px }
+  .author-status { color:var(--sub);font-size:.8125rem }
   summary, a { gap:5px; min-height:40px; cursor:pointer; border-radius:9px; font-weight:500; transition:background .16s,border-color .16s,transform .11s }
   a { flex-wrap:nowrap; padding:0 12px; color:var(--sub); border:1px solid var(--line); background:var(--surface) }
   summary, a.tree { color:var(--blue); padding:0 10px }

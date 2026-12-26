@@ -4,12 +4,20 @@ slug: rl-vlm-f-reading
 title: "RL-VLM-F 论文笔记"
 description: "只知道两张图里哪张更接近目标，怎么学会给一张图打分？以开抽屉为例，看 RL-VLM-F 如何用图片偏好训练奖励模型，再用奖励改进机器人策略。"
 type: paper
-topics: [robotics]
+topics: [robotics, reinforcement-learning]
 tags: [机器人操作, 视觉语言模型, 强化学习, 偏好学习, 奖励模型]
 visibility: published
 author: Goongmly
 date: "2026-12-19"
 paper:
+  readingStatus: tree
+  comparison:
+    task: 让机器人从图像偏好中学习任务奖励。
+    method: 用图像对的偏好训练单张图的打分模型，作为 SAC 的奖励。
+    datasets: 7 项仿真任务，其中 3 项来自 MetaWorld
+    metrics: 3 项看成功率，其余 4 项看每回合累计回报
+    findings: 7 项任务上的策略表现均优于直接让视觉语言模型评分。
+    limitations: 这些仿真实验无法说明真实相机画面下的表现。
   title: "RL-VLM-F: Reinforcement Learning from Vision Language Foundation Model Feedback"
   authors: ["Yufei Wang", "Zhanyi Sun", "Jesse Zhang", "Zhou Xian", "Erdem Bıyık", "David Held", "Zackory Erickson"]
   venue: "ICML"
@@ -19,8 +27,6 @@ paper:
   codeUrl: "https://github.com/yufeiwang63/RL-VLM-F"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/6LeBq413JALQa3vgSLN1k3LPVDOnGvpb?utm_scene=person_space"
 ---
-
-> **阅读进度**　目前只读了论文解析树，尚未阅读论文原文。
 
 ## 介绍
 

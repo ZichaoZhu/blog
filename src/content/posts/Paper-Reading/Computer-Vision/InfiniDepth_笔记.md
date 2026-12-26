@@ -8,6 +8,14 @@ type: "paper"
 topics: ["3d-vision"]
 visibility: "published"
 author: "Goongmly"
+paper:
+  title: "InfiniDepth: Arbitrary-Resolution and Fine-Grained Depth Estimation with Neural Implicit Fields"
+  authors: ["Hao Yu", "Haotong Lin", "Jiawei Wang", "Jiaxin Li", "Yida Wang", "Xueyang Zhang", "Yue Wang", "Xiaowei Zhou", "Ruizhen Hu", "Sida Peng"]
+  venue: "CVPR"
+  year: 2026
+  paperUrl: "https://arxiv.org/pdf/2601.03252v1"
+  arxivUrl: "https://arxiv.org/abs/2601.03252v1"
+  codeUrl: "https://github.com/zju3dv/InfiniDepth"
 image: ""
 tags: []
 category: "未分类"

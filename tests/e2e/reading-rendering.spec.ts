@@ -81,9 +81,9 @@ for (const width of [1440, 390]) {
           };
         });
         expect(Math.abs(metrics.imageCenter - metrics.figureCenter)).toBeLessThan(1);
-        expect(metrics.alt).toBe('');
-        expect(metrics.caption).toBeUndefined();
-        expect(metrics.original).toBe('查看原图');
+        expect(metrics.alt).toContain('机器人到达 s9');
+        expect(metrics.caption).toBe(metrics.alt);
+        expect(metrics.original).toBeNull();
         expect(metrics.ratio).toBeCloseTo(metrics.naturalRatio, 2);
         expect(metrics.width).toBeLessThanOrEqual(metrics.availableWidth);
       });

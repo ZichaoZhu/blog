@@ -1,0 +1,26 @@
+---
+import type { NoteData } from "../../utils/note-model";
+import { researchLabel, stages } from "../../utils/research";
+
+interface Props {
+	data: NoteData;
+}
+const { data } = Astro.props;
+const meta = data.research;
+const fields = [
+	["记录类型", researchLabel(data)],
+	["阶段", meta?.stage && stages[meta.stage]],
+	["研究问题", meta?.question],
+	["数据集", meta?.dataset],
+	["评估指标", meta?.metrics],
+	["代码版本", meta?.commit],
+].filter(([, v]) => v);
+---
+<dl aria-label="研究信息">
+ {fields.map(([key,value])=><div><dt>{key}</dt><dd>{value}</dd></div>)}
+</dl>
+<style>
+ dl{display:flex;flex-wrap:wrap;gap:9px 18px;margin:12px 0 18px;font-size:.875rem}
+ div{display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere}
+ dt{color:var(--blue);font-weight:550;flex:none}dd{margin:0;color:var(--sub)}
+</style>

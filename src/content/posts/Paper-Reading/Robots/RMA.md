@@ -9,6 +9,14 @@ topics: ["reinforcement-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-13"
+paper:
+  title: "RMA: Rapid Motor Adaptation for Legged Robots"
+  authors: ["Ashish Kumar", "Zipeng Fu", "Deepak Pathak", "Jitendra Malik"]
+  venue: "RSS"
+  year: 2021
+  paperUrl: "https://arxiv.org/pdf/2107.04034"
+  arxivUrl: "https://arxiv.org/abs/2107.04034"
+  doiUrl: "https://doi.org/10.15607/RSS.2021.XVII.011"
 image: ""
 tags: ["论文阅读","强化学习","四足机器人","域随机化"]
 category: "论文阅读"

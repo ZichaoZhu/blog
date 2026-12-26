@@ -5,6 +5,8 @@ id: "mcp"
 date: "2026-12-13"
 description: "从一次借书查询出发，读懂 MCP 的三个核心组件，追踪一次工具调用中请求和结果的传递过程。"
 type: log
+research:
+  kind: guide
 topics: [machine-learning]
 tags: [MCP, 大语言模型, 工具调用]
 visibility: published

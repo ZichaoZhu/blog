@@ -12,6 +12,9 @@ paper:
   title: "π0: A Vision-Language-Action Flow Model for General Robot Control"
   venue: RSS
   year: 2025
+  authors: ["Kevin Black", "Noah Brown", "Danny Driess", "Adnan Esmail", "Michael Robert Equi", "Chelsea Finn", "Niccolo Fusai", "Lachy Groom", "Karol Hausman", "Brian Ichter", "Szymon Jakubczak", "Tim Jones", "Liyiming Ke", "Sergey Levine", "Adrian Li-Bell", "Mohith Mothukuri", "Suraj Nair", "Karl Pertsch", "Lucy Xiaoyang Shi", "Laura Smith", "James Tanner", "Quan Vuong", "Anna Walling", "Haohuan Wang", "Ury Zhilinsky"]
+  arxivUrl: "https://arxiv.org/abs/2410.24164"
+  doiUrl: "https://doi.org/10.15607/RSS.2025.XXI.010"
   paperUrl: "https://www.roboticsproceedings.org/rss21/p010.html"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/QG53mjyd80Lr6bQESzE4Dlwv86zbX04v?utm_scene=person_space"
 ---
@@ -41,5 +44,3 @@ paper:
 论文图 11：横轴是目标任务示范的小时数，纵轴是平均任务进度。蓝色实线经过机器人预训练，蓝色虚线去掉了这一阶段，但仍保留视觉语言预训练的起点。
 
 在 1、5、10 小时三档数据下，经过机器人预训练的模型平均表现都更好，说明已有操作经验能帮助新任务学习。收益随任务变化，例如抽屉任务在数据充足时两者接近，微波炉任务的部分设置中也没有收益。图中的任务进度允许部分完成得分，不能直接当作整段任务的成功率。
-
-## 思考和讨论

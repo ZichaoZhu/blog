@@ -9,6 +9,15 @@ topics: ["reinforcement-learning","imitation-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-10"
+paper:
+  title: "DeepMimic: Example-Guided Deep Reinforcement Learning of Physics-Based Character Skills"
+  authors: ["Xue Bin Peng", "Pieter Abbeel", "Sergey Levine", "Michiel van de Panne"]
+  venue: "ACM Transactions on Graphics"
+  year: 2018
+  paperUrl: "https://arxiv.org/pdf/1804.02717"
+  arxivUrl: "https://arxiv.org/abs/1804.02717"
+  doiUrl: "https://doi.org/10.1145/3197517.3201311"
+  codeUrl: "https://github.com/xbpeng/DeepMimic"
 image: ""
 tags: ["论文阅读","强化学习","角色动画","模仿学习"]
 category: "论文阅读"

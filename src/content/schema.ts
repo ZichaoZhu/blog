@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 import type { NoteData } from "../utils/note-model";
+import { readingStatuses } from "../utils/paper-library";
 export interface ProjectData {
 	title: string;
 	published?: Date;
@@ -82,6 +83,16 @@ export const noteDataSchema: z.ZodType<PostData> = z
 		author: z.string().default("Goongmly"),
 		date: day.optional(),
 		updatedAt: day.optional(),
+		research: z
+			.object({
+				kind: z.enum(["log", "review", "guide"]).optional(),
+				stage: z.enum(["planned", "running", "completed", "paused"]).optional(),
+				question: z.string().trim().min(1).optional(),
+				dataset: z.string().trim().min(1).optional(),
+				metrics: z.string().trim().min(1).optional(),
+				commit: z.string().trim().min(1).optional(),
+			})
+			.optional(),
 		course: z
 			.object({
 				id: z.string(),
@@ -90,6 +101,17 @@ export const noteDataSchema: z.ZodType<PostData> = z
 			.optional(),
 		paper: z
 			.object({
+				readingStatus: z.enum(readingStatuses).optional(),
+				comparison: z
+					.object({
+						task: z.string().trim().min(1).optional(),
+						method: z.string().trim().min(1).optional(),
+						datasets: z.string().trim().min(1).optional(),
+						metrics: z.string().trim().min(1).optional(),
+						findings: z.string().trim().min(1).optional(),
+						limitations: z.string().trim().min(1).optional(),
+					})
+					.optional(),
 				title: z.string().optional(),
 				authors: z.array(z.string()).optional(),
 				year: z.number().int().optional(),

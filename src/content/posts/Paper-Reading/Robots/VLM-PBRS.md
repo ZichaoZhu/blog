@@ -4,12 +4,20 @@ slug: vlm-pbrs-reading
 title: "VLM-PBRS 论文笔记"
 description: "抽屉拉开一半，机器人停着不动，还能一直拿分吗？从这个例子看 VLM-PBRS 怎样用图片偏好学习势函数，给机器人提供中间反馈，并保留原任务的最优策略。"
 type: paper
-topics: [robotics]
+topics: [robotics, reinforcement-learning]
 tags: [机器人操作, 视觉语言模型, 强化学习, 偏好学习, 奖励塑形]
 visibility: published
 author: Goongmly
 date: "2026-12-19"
 paper:
+  readingStatus: tree
+  comparison:
+    task: 用图像偏好提供中间反馈，同时保持最优策略不变。
+    method: 学习有界势函数，把折扣后的势差加到环境奖励上。
+    datasets: Meta-World 和 Franka Kitchen 的 7 项仿真任务
+    metrics: 环境原始奖励的折扣回报
+    findings: 其中 5 项任务比仅用稀疏奖励学得更快。
+    limitations: 开门和开抽屉时偏好判断接近随机，提升很小。
   title: "Automating Potential-based Reward Shaping with Vision Language Model Guidance"
   authors: ["Henrik Müller", "Daniel Kudenko"]
   venue: "arXiv 预印本"
@@ -18,8 +26,6 @@ paper:
   arxivUrl: "https://arxiv.org/abs/2606.27180v1"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/R1zknDm0WRw57dRYuLQGjexvVBQEx5rG?utm_scene=person_space"
 ---
-
-> **阅读进度**　目前只读了论文解析树，尚未阅读论文原文。
 
 ## 介绍
 
@@ -82,6 +88,8 @@ $R_{\mathrm{env}}$ 是环境原本给的奖励，$\Phi(s)$ 和 $\Phi(s')$ 分别
 看黄色虚线。即使标签全部标反，训练后期的回报仍然上升。但在约 40 万步时，它还落后于只用稀疏奖励的蓝线。**保持最优策略不变，并不保证机器人能更快找到它。**
 
 ## 思考和讨论
+
+对照阅读：[[rl-vlm-f-reading|RL-VLM-F]] 直接使用偏好模型打分。要理解势差怎样影响折扣回报，可以回看 [[reinforcement-learning-lec2-bellman-equation|Bellman 方程]]。
 
 1. 这篇论文的思路是：
    1. 第一步：抽取图像对并标注

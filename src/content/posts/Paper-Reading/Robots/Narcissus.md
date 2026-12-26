@@ -10,6 +10,7 @@ visibility: published
 author: Goongmly
 date: "2026-12-22"
 paper:
+  readingStatus: tree
   title: "Narcissus: Any-Video, Any-Robot Real-to-Sim for Sim-to-Real Agent Evolution"
   authors: ["Jin Cao", "Wenkun He", "Shixun Huang", "Haonan Ge", "Yunze Liu", "Jing Wang", "Yunong Liu", "Peter Yichen Chen", "Zhen Dong", "Yuke Zhu", 'Linxi "Jim" Fan', "Song Han", "Han Cai"]
   venue: "arXiv 预印本"
@@ -19,8 +20,6 @@ paper:
   codeUrl: "https://github.com/robota-ai/robota"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/N7dx2rn0Jbg6vdGzHl9PP3QG8MGjLRb3?utm_scene=person_space"
 ---
-
-> **阅读进度**　目前只读了论文解析树，尚未阅读论文原文。
 
 ## 介绍
 
@@ -58,5 +57,3 @@ Narcissus 想让机器人在电脑里就能遇到真机上会碰到的麻烦。�
 [图 7](https://arxiv.org/pdf/2612.26114v1#page=12) 里，左上角的猫脸用来校准，另外五幅才是新图案。这五幅图案合计 **99 个目标格，最后每格都放对了牌，绿面朝上**。中途没有触发安全停机，也没人帮忙重摆。这里的 99/99 看的是每幅图案完成时的桌面，机器人抓偏后自己纠正也算完成。
 
 开头那两套方案没有用这台真机的记录做校准，也没有同样的自动恢复流程，所以这组对比只能说明整套方案的效果。论文还展示了 24 种机器人平台的仿真重建，但从仿真练习到真机连续换图案，作者只在这一台 YAM 上做了验证。[表 4](https://arxiv.org/pdf/2612.26114v1#page=11) · [实验范围](https://arxiv.org/pdf/2612.26114v1#page=7)
-
-## 思考和讨论

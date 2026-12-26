@@ -1,4 +1,27 @@
 ---
 import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
 ---
-<KnowledgeLayout title="关于" description="一个持续整理课程、论文与科研过程的个人知识主页。"><div class="card-base p-6 article-reading"><p>我是 Goongmly。这座网站用于保存学习与研究过程中值得留下的材料。</p><p>当前公开内容主要包括计算机课程笔记、机器人与三维视觉论文阅读，以及科研过程中的阶段性记录。笔记会随着理解变化继续修订；论文作者的结论与我的理解会尽量明确区分。</p><p><a class="btn-plain knowledge-action" href="https://github.com/ZichaoZhu" target="_blank" rel="noopener noreferrer">GitHub · ZichaoZhu</a></p></div></KnowledgeLayout>
+<KnowledgeLayout title="关于" description="一个持续整理课程、论文与科研过程的个人知识主页。">
+ <section class="card-base p-6 article-reading">
+  <h2>你好，我是 Goongmly</h2>
+  <p>我把课堂上的概念、读论文时遇到的问题和实验中的观察放在这里。最近关注机器人学习、三维视觉和强化学习。</p>
+  <h2>从一个问题开始读</h2>
+  <ul>
+   <li><a href="/paths/#rewards">机器人怎样知道自己做对了？</a> 从奖励函数读到视觉反馈。</li>
+   <li><a href="/paths/#geometry">怎样从图像恢复三维几何？</a> 从视觉课读到法线估计的验证问题。</li>
+   <li><a href="/paths/#distillation">小模型怎样向大模型学习？</a> 结合模型评估理解知识蒸馏。</li>
+  </ul>
+  <h2>关于这些笔记</h2>
+  <p>笔记会随理解变化继续修订。论文库里的阅读状态记录我读到哪一步，未标注的条目保留空白。收藏、进度和批注只保存在当前浏览器。</p>
+  <nav class="collection-links" aria-label="关于与订阅">
+   <a class="btn-plain knowledge-action" href="https://github.com/ZichaoZhu" target="_blank" rel="noopener noreferrer">GitHub · ZichaoZhu</a>
+   <a class="btn-plain knowledge-action" href="/papers/?view=library">浏览论文库</a>
+   <a class="btn-plain knowledge-action" href="/paths/">全部学习路线</a>
+  </nav>
+ </section>
+</KnowledgeLayout>
+<style>
+ h2{font-size:1.1875rem;font-weight:650;margin-bottom:10px}h2:not(:first-child){margin-top:24px}
+ p,li{color:var(--sub);line-height:1.85}li a{color:var(--blue);text-underline-offset:4px}li a:hover{text-decoration:underline}
+ nav{margin-top:16px}
+</style>

@@ -10,6 +10,8 @@
     }
     root.dataset.md = ["bloom", "leaf", "lab"].includes(saved?.theme) ? saved.theme : "bloom";
     root.dataset.font = ["sans", "book", "system"].includes(saved?.font) ? saved.font : "auto";
+    if (Array.isArray(saved?.collapsed))
+      root.dataset.collapsed = ["left", "right", "reader", "home"].filter(key => saved.collapsed.includes(key)).join(" ");
     if (Number.isInteger(saved?.size) && saved.size >= 15 && saved.size <= 21)
       root.style.setProperty("--size", saved.size);
   })();

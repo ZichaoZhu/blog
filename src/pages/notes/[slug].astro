@@ -7,8 +7,11 @@ import ArticleContents from "../../components/knowledge/ArticleContents.astro";
 import ArticleMetadata from "../../components/knowledge/ArticleMetadata.astro";
 import BackLink from "../../components/knowledge/BackLink.astro";
 import KnowledgeContext from "../../components/knowledge/KnowledgeContext.astro";
+import KnowledgeLinks from "../../components/knowledge/KnowledgeLinks.astro";
 import PaperDetails from "../../components/knowledge/PaperDetails.astro";
 import ReadingSettings from "../../components/knowledge/ReadingSettings.astro";
+import ReadingTools from "../../components/knowledge/ReadingTools.astro";
+import ResearchDetails from "../../components/knowledge/ResearchDetails.astro";
 import "../../styles/article-reader.css";
 import { siteConfig } from "../../config";
 import { siteContext } from "../../config/siteContext";
@@ -128,13 +131,16 @@ const schema = {
   </nav>
   <h1 class="note-title" data-pagefind-meta={published?'title':undefined} data-pagefind-weight="10">{entry.data.title}</h1>
   <ArticleMetadata {fields}/>
+  {published && <ReadingTools title={entry.data.title} slug={entry.data.slug} paper={paper}/>}
   <p class="note-dek">{entry.data.description}</p>
   {paper && <PaperDetails {paper} {analysisUrl}/>}
+  {researchNote && entry.data.research && <ResearchDetails data={entry.data}/>}
   {editorUrl&&<a href={editorUrl} class="btn-plain knowledge-action" data-pagefind-ignore rel="noopener noreferrer"><Icon name="material-symbols:edit-outline-rounded" is:inline aria-hidden="true"/><span>编辑解析树</span></a>}
   {course && <KnowledgeContext context={sidebarContext} location="inline"/>}
   {snapshot&&analysisHeading&&<PaperTreeSection snapshot={snapshot} anchor={analysisHeading.slug}/>}
   <Markdown class="note-body"><Content/></Markdown>
  </article>
+ {published && <KnowledgeLinks {index} slug={entry.data.slug}/>}
  {course&&(neighbors.previous||neighbors.next)&&<nav aria-label="上下讲" class="article-neighbors" data-pagefind-ignore>
   {neighbors.previous&&<a href={neighbors.previous.url} class="btn-card article-neighbor article-neighbor-previous" aria-label={`上一讲：${neighbors.previous.title}`} title={neighbors.previous.title}><Icon name="material-symbols:chevron-left-rounded" is:inline aria-hidden="true"/><span class="article-neighbor-copy"><span class="article-neighbor-label">上一讲</span><span class="article-neighbor-title">{neighbors.previous.title}</span></span></a>}
   {neighbors.next&&<a href={neighbors.next.url} class="btn-card article-neighbor article-neighbor-next" aria-label={`下一讲：${neighbors.next.title}`} title={neighbors.next.title}><span class="article-neighbor-copy"><span class="article-neighbor-label">下一讲</span><span class="article-neighbor-title">{neighbors.next.title}</span></span><Icon name="material-symbols:chevron-right-rounded" is:inline aria-hidden="true"/></a>}
@@ -146,7 +152,7 @@ const schema = {
   </a>)}
  </nav>}
  </div>
- <aside class="reading-rail" aria-label="阅读辅助" data-pagefind-ignore>
+ <aside id="reading-rail" class="reading-rail" aria-label="阅读辅助" data-pagefind-ignore>
   <ReadingSettings/>
   <ArticleContents headings={articleHeadings} sidebar/>
   <ArticleMetadata {fields} subjects/>

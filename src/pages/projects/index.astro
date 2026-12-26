@@ -3,6 +3,20 @@ import TopicGroups from "../../components/knowledge/TopicGroups.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
 
-const hub = (await getKnowledgeIndex()).hubs.projects;
+const index = await getKnowledgeIndex();
+const hub = index.hubs.projects;
 ---
-<KnowledgeLayout title={hub.title} description={hub.description} directory>{hub.groups.length?<TopicGroups groups={hub.groups}/>:<p class='empty-state'>暂未发布项目。<a class='knowledge-action btn-plain' href='/'>返回首页</a></p>}</KnowledgeLayout>
+<KnowledgeLayout title={hub.title} description={hub.description} directory>
+ {hub.groups.length ? <TopicGroups groups={hub.groups}/> : <>
+  <p class="empty-state">暂未发布项目。<a class="knowledge-action btn-plain" href="/">返回首页</a></p>
+  {index.publicItems.some(item=>item.url==="/notes/mcp/") && <section>
+   <h2>笔记里的可运行示例</h2>
+   <p>从查询图书库存的小例子，了解 MCP 怎样在客户端与服务端之间传递请求。</p>
+   <nav class="collection-links" aria-label="MCP 示例"><a class="knowledge-action btn-plain" href="/notes/mcp/">阅读 MCP 笔记</a><a class="knowledge-action btn-plain" href="/mcp-demo/library.py" download>下载 Python 示例</a><a class="knowledge-action btn-plain" href="/mcp-demo/query-log.txt" data-no-swup>查看运行记录</a></nav>
+  </section>}
+ </>}
+</KnowledgeLayout>
+<style>
+ section{border-top:1px solid var(--line);padding-top:20px}
+ h2{font-size:1.125rem;font-weight:650}p{color:var(--sub);margin:10px 0}
+</style>

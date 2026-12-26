@@ -5,6 +5,7 @@ import type { MarkdownHeading } from "astro";
 import FloatingControls from "@/components/controls/FloatingControls.astro";
 import KnowledgeContext from "@/components/knowledge/KnowledgeContext.astro";
 import ReadingSettings from "@/components/knowledge/ReadingSettings.astro";
+import SidebarControls from "@/components/knowledge/SidebarControls.astro";
 import WallpaperSection from "@/components/layout/WallpaperSection.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import { getBannerVisibilityState } from "@/utils/banner-visibility-utils";
@@ -77,6 +78,13 @@ const { hasWallpaper } = banner;
 const reading = Boolean(postSlug);
 const home = isHomePageCheck;
 const collection = !home && !reading && !isPostPage;
+const layout = home
+	? "home"
+	: reading
+		? "article"
+		: collection
+			? "collection"
+			: "single";
 const section = home
 	? "/"
 	: sidebarContext.hub
@@ -101,7 +109,8 @@ const section = home
             </aside>
             <div id="content-column">
                 <main id="swup-container" tabindex="-1" class="transition-main" data-section={section}
-                    data-layout={home ? "home" : reading ? "article" : collection ? "collection" : "single"}>
+                    data-layout={layout}>
+                    {layout !== "single" && <SidebarControls {layout}/>}
                     {!hideHeading && <h1 class="sr-only">{heading || title}</h1>}
                     <div id="content-wrapper"><slot /></div>
                 </main>

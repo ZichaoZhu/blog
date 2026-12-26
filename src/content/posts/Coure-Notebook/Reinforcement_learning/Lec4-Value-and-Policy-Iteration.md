@@ -26,8 +26,6 @@ migrationSource: "Coure-Notebook/Reinforcement_learning/Lec4-Value-and-Policy-It
 
 ## Value iteration algorithm
 
-## Value iteration algorithm
-
 ​	这一节的数学基础其实就是上节课介绍过的公式：
 $$
 v_{k+1}=f(v_k)=\max_\pi(r_\pi+\gamma P_\pi v_k)

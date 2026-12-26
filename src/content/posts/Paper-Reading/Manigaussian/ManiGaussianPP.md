@@ -9,6 +9,15 @@ topics: ["robotics","gaussian-splatting"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-22"
+paper:
+  title: "ManiGaussian++: General Robotic Bimanual Manipulation with Hierarchical Gaussian World Model"
+  authors: ["Tengbo Yu", "Guanxing Lu", "Zaijia Yang", "Haoyuan Deng", "Season Si Chen", "Jiwen Lu", "Wenbo Ding", "Guoqiang Hu", "Yansong Tang", "Ziwei Wang"]
+  venue: "IROS"
+  year: 2025
+  paperUrl: "https://arxiv.org/pdf/2506.19842"
+  arxivUrl: "https://arxiv.org/abs/2506.19842"
+  doiUrl: "https://doi.org/10.1109/IROS60139.2025.11246564"
+  codeUrl: "https://github.com/yangzaijia/ManiGaussian_Bimanual"
 image: ""
 tags: ["论文阅读","机器人","高斯泼溅","双臂操作"]
 category: "论文阅读"

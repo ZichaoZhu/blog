@@ -9,6 +9,14 @@ topics: ["reinforcement-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-12"
+paper:
+  title: "DreamWaQ: Learning Robust Quadrupedal Locomotion With Implicit Terrain Imagination via Deep Reinforcement Learning"
+  authors: ["I Made Aswin Nahrendra", "Byeongho Yu", "Hyun Myung"]
+  venue: "ICRA"
+  year: 2023
+  paperUrl: "https://arxiv.org/pdf/2301.10602"
+  arxivUrl: "https://arxiv.org/abs/2301.10602"
+  doiUrl: "https://doi.org/10.1109/ICRA48891.2023.10161144"
 image: ""
 tags: ["论文阅读","强化学习","四足机器人","本体感知"]
 category: "论文阅读"

@@ -35,6 +35,9 @@ Astro 7 的 preview 会启动后台服务；可用 `pnpm preview stop` 停止。
 pnpm new-post "进程调度" --slug process-scheduling --type course --course operating-systems --order 14 --topics operating-systems
 pnpm new-post "论文阅读" --slug paper-reading-name --type paper --topics 3d-vision
 pnpm new-post "实验日志" --slug experiment-log-name --type log --topics robotics
+pnpm new-post --arxiv 1706.03762 --topics machine-learning
+pnpm new-post "比较两种奖励设计" --slug reward-comparison --type experiment --topics robotics --question "模型能更快学会开门吗？" --dataset Meta-World --metrics "折扣回报"
+pnpm new-post "关于奖励设计的猜想" --slug reward-idea --type idea --topics robotics
 ```
 
 迁移快照及其 hash 保留为历史证据，日常 CI 按当前内容验证。旧笔记可正常更新正文、日期、可见性和移动目录；修改 slug 是地址变更，需要显式更新兼容映射。`audit:migration` 在已修改原文后失败表示与迁移时的内容不同，不阻止日常 CI。
@@ -77,6 +80,34 @@ paper:
 
 文章标题和简介下方的元信息按固定顺序展示，顺序不受 YAML 字段书写位置影响：第一行是作者、发布日期、更新日期、记录类型；第二行是课程及讲次、主题、标签；第三行是正文计算的字数、预计阅读时长。未填写的可选字段省略，未知发布日期显示“日期未记录”；ID、slug、visibility 等管理字段不展示。同一名称只显示一次，依次优先保留课程、主题、标签。论文专属资料继续放在独立资料区。
 
+### 论文、研究与笔记关联
+
+`--arxiv` 支持新式编号、版本号和 arxiv.org 上的论文链接。它在本机写作时读取 arXiv 的标题、摘要、作者、首发年份和原文链接，默认用不带版本号的编号生成固定地址，保留请求的论文版本。导入后先核对作者和来源，将摘要改写为自己的阅读简介，再按需填写笔记日期。下载失败会报错，已有目录不会被覆盖。上线后的阅读页面不依赖此 API。
+
+论文库收录有 `paper` 信息的独立论文，系列导读留在分类中。可搜索作者、标题、方向、年份、arXiv 或 DOI，勾选两到三篇并分享当前视图。复制的 BibTeX 是按已有信息生成的 `@misc`，正式引用前请对照出版方条目。
+
+在已有的 `paper` 对象里按需增加以下字段。阅读状态可以省略，取值为 `queued` 待读、`tree` 仅看解析树、`read` 已读原文、`studied` 精读、`reproduced` 已复现。只有选中论文填写过的对比项才会显示。
+
+```yaml
+paper:
+  readingStatus: tree
+  comparison:
+    task: 让机器人从图像偏好中学习任务奖励。
+    method: 用图像对的偏好训练单张图的打分模型。
+    datasets: 7 项仿真任务
+    metrics: 成功率和每回合累计回报
+    findings: 7 项任务上均优于直接评分。
+    limitations: 未验证真实相机画面下的表现。
+```
+
+研究文章沿用 `log`、`idea`、`experiment`。调研与技术实践在 `log` 中分别设置 `research.kind` 为 `review`、`guide`。可选的 `research.stage` 支持 `planned`、`running`、`completed`、`paused`。未完成的 `research.question` 会出现在研究页的待验证问题中。实验的 `dataset`、`metrics` 和 `commit` 也放在 `research` 下，只写适合公开的信息。实验模板包含假设、基线、复现条件、结果、失败分析和后续计划。
+
+正文可写 `[[rl-vlm-f-reading|RL-VLM-F]]`，推荐使用固定 slug。也可使用普通 Markdown 链接 `[RL-VLM-F](/notes/rl-vlm-f-reading/)`。公开笔记之间的正文链接会自动生成反向引用和 [引用图谱](src/pages/paths/index.astro)。Wiki 链接找不到唯一的公开笔记时，构建会提示核对目标。学习路线按 [learning-paths.ts](src/data/learning-paths.ts) 中的顺序展示，步骤缺失的路线不会显示。
+
+首页的「最近阅读」和「收藏」使用本浏览器的站点存储。选中文字可划线或写批注，点「取消」或按 Esc 放弃本次操作。点击已有高亮可以取消划线、编辑或移除批注。取消划线会保留文字批注，之后可从文章顶部的「批注」列表恢复划线。删除文字批注或整条记录需要确认。收藏、进度和批注不会跨设备或域名同步，清除站点数据也会移除这些记录。
+
+文内搜索支持正文与 LaTeX。点击公式可查看源码并复制。PDF 对照在当前浏览器打开读者选中的本地文件，关闭对照后释放文件，站点不上传 PDF。
+
 ## 图片、渲染与搜索
 
 图片继续和 Markdown 放在一起，例如 `![示意](./assets/图 + 1.png)`。构建时安全解析原路径并生成响应式图片；保留原始字节和原图查看链接，支持中文、空格、加号与百分号路径，拒绝越界。Typora 高亮/上下标、zoom 图片、数学公式、代码和 Mermaid 通过构建时插件兼容；原文不做批量改写。
@@ -110,7 +141,7 @@ draft: false
 
 运行时长读取 `siteConfig.siteStartDate`（当前 `2025-01-01`），按 `Asia/Shanghai` 自然日计算，建站当天为第 0 天。无 JS 显示构建时的真实统计与日期；有 JS 每分钟及恢复可见时更新时间，内容变化仍需重新构建。开发模式不缓存共享索引，公开／草稿、正文和主题修改会更新预览。
 
-1024px 以下在标题后使用原生可展开专题／讲次导航；1024–1359px 左侧导航、统计在正文底部；1360px 起左侧导航、正文、右侧目录与统计三栏。统计和音乐各保留一个实例，Swup 只替换上下文和正文。
+专题页在 1024px 以下使用标题下方的折叠导航。1024–1359px 显示左侧导航，统计移到正文底部。1360px 起显示左右两栏。宽屏可用栏外的小箭头分别收起或展开两栏，中间区域随之调整。首页和文章页在 960px 以上也可收起各自的右栏。文章页收起右栏后，文章目录仍可从标题上方打开，阅读设置可从顶栏打开。开关状态跟随本机阅读偏好保存。
 
 在网络合适时，鼠标停留在站内栏目或文章链接约 150 毫秒，或通过键盘聚焦链接，可提前读取一个目标页面的 HTML。省流量模式和慢速网络跳过预取。
 

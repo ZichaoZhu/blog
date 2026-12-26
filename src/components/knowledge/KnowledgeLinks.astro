@@ -1,0 +1,36 @@
+---
+import type { KnowledgeIndex } from "../../utils/knowledge-model";
+import { learningMap } from "../../utils/learning-map";
+
+interface Props {
+	slug: string;
+	index: KnowledgeIndex;
+}
+const { slug, index } = Astro.props;
+const { nodes, paths } = learningMap(index);
+const note = nodes.get(slug);
+if (!note) throw new Error(`公开索引缺少笔记 ${slug}`);
+const linked = paths.flatMap((path) => {
+	const i = path.steps.findIndex((step) => step.note === note);
+	return i < 0
+		? []
+		: [{ path, previous: path.steps[i - 1], next: path.steps[i + 1] }];
+});
+const sources = [...note.incoming];
+---
+{(linked.length>0||sources.length>0)&&<section data-pagefind-ignore class="learn-more" aria-label="知识关联">
+ {linked.map(({path,previous,next})=><div>
+  <a class="route-name" href={'/paths/#'+path.id}>学习路线 · {path.title}<span aria-hidden="true"> ↗</span></a>
+  {[previous,next].map((step,i)=>step&&<a class="step" href={step.note.url}><span>{i?'延伸阅读':'前置知识'}</span><div><strong>{step.note.title}</strong><small>{step.reason}</small></div></a>)}
+ </div>)}
+ {sources.length>0&&<div><h2>引用了本文</h2>{sources.map(item=><a class="step" href={item.url}>{item.title}</a>)}</div>}
+ {(note.incoming.size>0||note.outgoing.size>0)&&<a class="route-name" href={`/paths/?note=${slug}#map`}>查看本文引用图谱 →</a>}
+</section>}
+<style>
+ .learn-more{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;display:grid;gap:20px}
+ h2,.route-name{font-size:1rem;font-weight:650;display:inline-block;margin:0 0 6px}
+ .step{display:flex;padding:10px;gap:14px;align-items:baseline;border-radius:10px;font-size:.9375rem}
+ span,.route-name{color:var(--blue)} .step span{flex:none;font-size:.8125rem}
+ small{display:block;color:var(--muted);font-size:.875rem}
+ .step:is(:hover,:focus-visible){background:var(--soft)}.route-name:hover{text-decoration:underline}
+</style>

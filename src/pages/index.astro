@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import HomeLinks from "../components/knowledge/HomeLinks.astro";
 import HomeMark from "../components/knowledge/HomeMark.astro";
-import NoteList from "../components/knowledge/NoteList.astro";
+import HomeReading from "../components/knowledge/HomeReading.astro";
 import SiteStats from "../components/widget/SiteStats.astro";
 import { siteConfig } from "../config";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
@@ -15,11 +15,10 @@ const index = await getKnowledgeIndex();
 const notes = index.publicItems
 	.filter((item) => item.kind === "post")
 	.map((item) => toSummary(item.post));
-const recent = notes
-	.toSorted((a, b) =>
-		(b.updatedAt ?? b.date ?? "").localeCompare(a.updatedAt ?? a.date ?? ""),
-	)
-	.slice(0, 8);
+const ordered = notes.toSorted((a, b) =>
+	(b.updatedAt ?? b.date ?? "").localeCompare(a.updatedAt ?? a.date ?? ""),
+);
+const recent = ordered.slice(0, 8);
 const selections = [
 	["research-log-2026-07-07", "mountain"],
 	["reinforcement-learning-lec2-bellman-equation", "grid"],
@@ -41,7 +40,7 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 ---
 <MainGridLayout title={siteConfig.title} description={siteConfig.description} hideHeading>
 	<div class="home-notes">
-		<nav class="home-entries" aria-label="知识入口">
+		<nav id="home-entries" class="home-entries" aria-label="知识入口">
 			{entries.map(({ url, icon, name, count }) => (
 				<a href={url}>
 					{icon && <Icon name={icon} is:inline aria-hidden="true" />}{name}
@@ -53,14 +52,22 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 			<div class="home-heading">
 				<h2 id="home-recent"><HomeMark name="clock"/>最近更新</h2>
 				<nav class="browse" aria-label="浏览笔记">
+					<a href="/paths/">学习路线</a>
 					<a href="/topics/">按主题探索</a>
 					<a href="/search/">搜索记录</a>
 					<a href="/archive/">归档</a>
 				</nav>
 			</div>
-			<NoteList notes={recent} showUpdated />
+			<HomeReading notes={ordered} />
 		</section>
-		<aside class="home-secondary" aria-label="精选阅读与站点统计">
+		<aside id="home-secondary" class="home-secondary" aria-label="精选阅读与站点统计">
+			<section class="directions">
+				<div class="home-heading"><h2><HomeMark name="layers"/>研究方向</h2></div>
+				<a href="/paths/#rewards">强化学习与奖励设计 <span>学习路线</span></a>
+				<a href="/paths/#geometry">三维视觉 <span>学习路线</span></a>
+				<a href="/paths/#vla">机器人操作 <span>学习路线</span></a>
+				<a href="/papers/?view=library">论文库 <span>筛选与对比 ↗</span></a>
+			</section>
 			{featured.length > 0 && (
 				<section class="featured">
 					<div class="home-heading"><h2><HomeMark name="save"/>精选阅读</h2></div>
@@ -81,7 +88,7 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 
 <style>
 	.home-notes {
-		width:min(1160px, 100% - 64px);
+		width:min(1160px, 100% - var(--rail-gutters));
 		margin:32px auto 0;
 		display:grid;
 		grid-template-columns:minmax(0, 1fr) 300px;
@@ -91,6 +98,10 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 	}
 	.home-recent { grid-area:recent; min-width:0; }
 	.home-secondary { grid-area:extra; min-width:0; }
+	@media(min-width:961px){
+		:global(html[data-collapsed~=home]) .home-notes { display:block }
+		:global(html[data-collapsed~=home]) :is(.home-secondary,.home-entries) { display:none }
+	}
 	.home-heading, h2, .browse, .featured a, .home-entries a {
 		display:flex;
 		align-items:center;
@@ -126,6 +137,10 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 		min-height:36px;
 	}
 	.featured { margin-bottom:24px; }
+	.directions { margin-bottom:24px; }
+	.directions h2 :global(svg) { width:26px; height:26px; }
+	.directions a { display:flex; align-items:center; justify-content:space-between; padding:11px 7px; min-height:44px; font-size:.9375rem; border-bottom:1px solid var(--line); border-radius:6px; }
+	.directions span { color:var(--blue);font-size:.8125rem; }
 	.featured a {
 		border-bottom:1px solid var(--line);
 		padding:17px 7px;
@@ -192,6 +207,7 @@ const entries = resolveNavMenuLinks().flatMap((link) => {
 		h2 { font-size:1.125rem; gap:6px; }
 		h2 :global(svg) { width:22px; height:22px; }
 		.browse a { font-size:.8125rem; padding:0 6px; min-height:44px; }
+		.browse a[href="/archive/"] { display:none; }
 		.home-heading::after { width:94px; }
 	}
 	@media(max-width:365px) {

@@ -24,8 +24,6 @@ passwordHint: ""
 migrationSource: "Coure-Notebook/Operating_System/Lec2.md"
 ---
 
-## Operating-System Structures
-
 ## Operation System Services
 
 ​	以下图片展示了操作系统所能提供的服务：

@@ -151,7 +151,11 @@ export function getSidebarContext(
 			: {}),
 	};
 }
-export type PostInput = NoteRecord & { pinned: boolean; words: number };
+export type PostInput = NoteRecord & {
+	pinned: boolean;
+	words: number;
+	links?: string[];
+};
 export type ProjectInput = {
 	entryId: string;
 	url: string;

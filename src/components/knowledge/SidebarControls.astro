@@ -1,0 +1,80 @@
+---
+interface Props {
+	layout: "collection" | "article" | "home";
+}
+const { layout } = Astro.props;
+const panels = {
+	collection: [
+		["left", "left-sidebar-dynamic", "左侧栏", "分类与专题"],
+		["right", "right-sidebar-dynamic", "右侧栏", "站点统计"],
+	],
+	article: [["reader", "reading-rail", "右侧栏", "阅读设置与文章目录"]],
+	home: [
+		["home", "home-secondary home-entries", "右侧栏", "研究方向与精选阅读"],
+	],
+};
+---
+<div class="rail-controls" data-pagefind-ignore>
+ {panels[layout].map(([key, id, label, hint]) => (
+  <button type="button" data-rail={key} data-label={label} data-hint={hint}
+    aria-expanded="true" aria-label={"收起"+label} aria-controls={id}>
+   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="2.5" y="4" width="19" height="16" rx="3"/>
+    <path d="M15.5 4v16"/>
+    <path class="arrow" d="m8 9 3 3-3 3"/>
+   </svg>
+   <span aria-hidden="true"></span>
+  </button>
+ ))}
+</div>
+
+<style>
+ .rail-controls {
+   position:sticky;
+   top:calc(var(--bar) + 22px);
+   height:0;
+   z-index:12;
+   --inset:46px;
+ }
+ button {
+   display:none;
+   position:absolute;
+   right:calc(0px - var(--right-track,0px) - var(--inset));
+   width:36px;
+   height:38px;
+   align-items:center;
+   justify-content:center;
+   background:var(--surface);
+   color:var(--muted);
+   border:1px solid var(--line);
+   border-radius:10px;
+ }
+ [data-rail=left] { left:calc(0px - var(--left-track) - var(--inset));right:auto }
+ [data-rail=left] svg { transform:scaleX(-1) }
+ button[aria-expanded=false] .arrow { transform:translateX(19px) scaleX(-1) }
+ button[aria-expanded=false],button:is(:hover,:focus-visible) { background:var(--soft);color:var(--blue) }
+ button:is(:hover,:focus-visible) { border-color:var(--ocean) }
+ button span {
+   display:none;position:absolute;right:calc(100% + 8px);white-space:nowrap;pointer-events:none;
+   padding:5px 10px;border-radius:8px;font-size:.8125rem;color:var(--paper);background:var(--ink)
+ }
+ [data-rail=left] span { right:auto;left:calc(100% + 8px) }
+ button:focus-visible span { display:block }
+ @media(hover:hover){button:hover span{display:block}}
+ @media(max-width:1255px){
+   .rail-controls { --inset:38px }
+   button {width:32px;border-radius:8px}
+   button svg {width:18px}
+ }
+ @media screen and (min-width:961px) {
+   :global(html[data-reading-ready]:not(.reader-split)) [data-rail=reader],
+   :global(html[data-reading-ready]) [data-rail=home] { display:flex }
+   :global([data-layout=home]) .rail-controls { width:min(1160px,100% - var(--rail-gutters));margin:auto }
+ }
+ @media screen and (min-width:1024px) {
+   :global(html[data-reading-ready]) [data-rail=left] { display:flex }
+ }
+ @media screen and (min-width:1360px) {
+   :global(html[data-reading-ready]) [data-rail=right] { display:flex }
+ }
+</style>

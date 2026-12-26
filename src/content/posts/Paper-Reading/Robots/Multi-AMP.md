@@ -9,6 +9,14 @@ topics: ["reinforcement-learning","imitation-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-17"
+paper:
+  title: "Advanced Skills through Multiple Adversarial Motion Priors in Reinforcement Learning"
+  authors: ["Eric Vollenweider", "Marko Bjelonic", "Victor Klemm", "Nikita Rudin", "Joonho Lee", "Marco Hutter"]
+  venue: "ICRA"
+  year: 2023
+  paperUrl: "https://arxiv.org/pdf/2203.14912"
+  arxivUrl: "https://arxiv.org/abs/2203.14912"
+  doiUrl: "https://doi.org/10.1109/ICRA48891.2023.10160751"
 image: ""
 tags: ["论文阅读","强化学习","对抗学习","四足机器人"]
 category: "论文阅读"

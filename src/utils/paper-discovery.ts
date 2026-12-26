@@ -158,6 +158,7 @@ export function noteFilters(data: NoteData, hasTree: boolean): string[] {
 	if (data.course) filters.push("course:" + data.course.id);
 	if (data.type === "paper") {
 		const { paper } = data;
+		if (paper?.readingStatus) filters.push("status:" + paper.readingStatus);
 		filters.push("tree:" + (hasTree ? "yes" : "no"));
 		for (const item of paperDirections(data))
 			filters.push("direction:" + item.id);

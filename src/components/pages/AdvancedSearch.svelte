@@ -9,6 +9,7 @@ export let categories: string[];
 export let years: string[];
 export let venues: string[];
 export let directions: { id: string; label: string }[];
+export let statuses: { id: string; label: string }[];
 
 const firstScreen = 5;
 const batch = 20;
@@ -50,6 +51,7 @@ const fields = [
 	{ key: "category", name: "分类", choices: options(categories) },
 ];
 const paperFields = [
+	{ key: "status", name: "阅读状态", choices: statuses },
 	{ key: "direction", name: "研究方向", choices: directions },
 	{ key: "year", name: "论文年份", choices: options(years) },
 	{ key: "venue", name: "会议或来源", choices: options(venues) },
@@ -161,13 +163,24 @@ async function restore(retry = false) {
 		if (id !== requestId) return;
 		pending = response.results;
 		total = pending.length;
-		// Prioritize the visible rows on new searches. Restore a previous list
-		// in one pass so the focused result already has its final scroll offset.
+		// Start both batches in order. Keep the first five visible even if
+		// a later fragment fails before the first batch finishes.
 		if (!saved && total > firstScreen) {
-			await appendResults(id, firstScreen);
+			const visibleRows = appendResults(id, firstScreen);
+			const rest = Promise.allSettled(
+				pending.slice(firstScreen, requested).map((item) => item.data()),
+			);
+			await visibleRows;
+			const remaining = await rest;
 			if (id !== requestId) return;
-		}
-		await appendResults(id, requested);
+			results = [
+				...results,
+				...remaining.map((item) => {
+					if (item.status === "rejected") throw item.reason;
+					return item.value;
+				}),
+			];
+		} else await appendResults(id, requested);
 		if (id !== requestId) return;
 		if (saved?.index != null) {
 			await tick();
@@ -221,7 +234,9 @@ onMount(() => {
 </script>
 
 <div class="search-view">
-	<form inert={navigating} on:submit|preventDefault={() => submit()} class="knowledge-form" aria-label="搜索公开记录">
+	<!-- Full-page Back can restore an unsent edit after hydration. The URL
+	     owns both the applied filters and their visible form values. -->
+	<form autocomplete="off" inert={navigating} on:submit|preventDefault={() => submit()} class="knowledge-form" aria-label="搜索公开记录">
 		<div class="query">
   <label><span class="sr-only">关键词</span>
 			<input name="q" disabled={!ready} type="search" bind:value={keyword} class="border rounded-lg p-3 w-full bg-transparent" placeholder={wide?"标题、作者、正文、arXiv 或 DOI":"搜索笔记"} />

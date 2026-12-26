@@ -73,6 +73,12 @@ const links = resolveNavMenuLinks();
                 if (retry || !window.__pagefindLoading) window.__pagefindLoading = loadPagefind();
                 return window.__pagefindLoading;
             };
+            if (location.pathname === '/search/' && location.search) {
+                const script = document.createElement('link');
+                script.rel = 'modulepreload';
+                script.href = scriptUrl;
+                document.head.append(script);
+            }
         </script>
     )
 }

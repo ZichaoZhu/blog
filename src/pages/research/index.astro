@@ -2,7 +2,91 @@
 import TopicGroups from "../../components/knowledge/TopicGroups.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
+import { researchLabel, stages } from "../../utils/research";
 
 const hub = (await getKnowledgeIndex()).hubs.research;
+const rows = hub.items
+	.flatMap((item) => {
+		if (item.kind !== "post") return [];
+		const data = item.post.data;
+		return [
+			{
+				url: item.url,
+				data,
+				label: researchLabel(data),
+				date: data.updatedAt ?? data.date ?? "",
+			},
+		];
+	})
+	.sort((a, b) => b.date.localeCompare(a.date));
+const filters = [...new Set(rows.map((row) => row.label))];
+const questions = rows.filter(
+	(row) =>
+		row.data.research?.question && row.data.research.stage !== "completed",
+);
 ---
-<KnowledgeLayout title={hub.title} description={hub.description} directory><TopicGroups groups={hub.groups}/><nav class='collection-links' aria-label='研究记录类型'><a class="btn-plain knowledge-action" href='/research/logs/'>研究日志</a><a class="btn-plain knowledge-action" href='/research/ideas/'>研究想法</a><a class="btn-plain knowledge-action" href='/research/experiments/'>实验记录</a></nav></KnowledgeLayout>
+<KnowledgeLayout title={hub.title} description={hub.description} directory>
+ {questions.length>0&&<section class="questions">
+  <h2>待验证的问题</h2>
+  {questions.map(({url,data})=><a href={url}>{data.research?.question}<span>查看记录 →</span></a>)}
+ </section>}
+ {rows.length>0&&<research-board>
+  <div class="heading">
+   <h2>研究记录</h2>
+   <div role="group" aria-label="按记录类型筛选" hidden>
+    {["全部",...filters].map((key,i)=><button type="button" data-type={key} aria-pressed={i===0}>{key}</button>)}
+   </div>
+  </div>
+  <ol aria-live="polite">
+   {rows.map(({data,url,label,date})=><li data-label={label}>
+    <a href={url}>
+     <div><span>{label}</span>{data.research?.stage&&<b>{stages[data.research.stage]}</b>}{date&&<time datetime={date}>{date}</time>}</div>
+     <h3>{data.title}</h3>
+     <p>{data.description}</p>
+    </a>
+   </li>)}
+  </ol>
+ </research-board>}
+ <h2>按研究方向浏览</h2>
+ <TopicGroups groups={hub.groups}/>
+ <nav class="collection-links" aria-label="研究记录类型">
+  <a class="btn-plain knowledge-action" href="/research/logs/">研究日志</a>
+  <a class="btn-plain knowledge-action" href="/research/ideas/">研究想法</a>
+  <a class="btn-plain knowledge-action" href="/research/experiments/">实验记录</a>
+ </nav>
+<script>
+ class ResearchBoard extends HTMLElement {
+  connectedCallback(){
+   this.querySelector<HTMLElement>('[role=group]')!.hidden=false;
+   const buttons=this.querySelectorAll<HTMLButtonElement>('button');
+   const rows=this.querySelectorAll<HTMLElement>('li');
+   for(const button of buttons) button.onclick=()=>{
+    for(const tab of buttons)tab.setAttribute('aria-pressed',String(tab===button));
+    for(const row of rows)row.hidden=button!==buttons[0]&&row.dataset.label!==button.dataset.type;
+   };
+  }
+ }
+ if (!customElements.get("research-board")) customElements.define("research-board",ResearchBoard);
+</script>
+</KnowledgeLayout>
+<style>
+ h2,h3{font-weight:650;font-size:1.125rem;line-height:1.6}
+ .questions{background:var(--soft);border-radius:12px;padding:18px 20px}
+ .questions h2{font-size:.875rem;color:var(--blue)}
+ .questions a,.heading,[role=group]:not([hidden]),li div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+ .questions a,.heading{justify-content:space-between}
+ .questions a{margin-top:6px;font-weight:570}
+ .questions span,button,li div{font-size:.875rem;color:var(--blue)}
+ a:hover h3,.questions a:is(:hover,:focus-visible){color:var(--blue)}
+ research-board{display:block;margin:22px 0}
+ .heading{border-bottom:1px solid var(--line);padding-bottom:10px}
+ button{padding:8px 10px;border-radius:8px;color:var(--sub)}
+ button:is([aria-pressed=true],:hover,:focus-visible){background:var(--soft);color:var(--blue)}
+ ol{list-style:none;padding:0}
+ li{border-bottom:1px solid var(--line)}
+ li a{display:block;border-radius:10px;padding:16px 10px;transition:background var(--ease)}
+ li a:is(:hover,:focus-visible){background:var(--pale)}
+ li b{font-size:.8125rem;color:var(--sub);font-weight:550}time{margin-left:auto;color:var(--muted)}
+ h3{margin:4px 0}p{font-size:.9375rem;color:var(--sub);line-height:1.65}
+ @media(max-width:560px){button{padding:9px 6px;font-size:.8125rem}[role=group]:not([hidden]){gap:3px}}
+</style>

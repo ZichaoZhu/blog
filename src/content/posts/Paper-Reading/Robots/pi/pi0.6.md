@@ -12,6 +12,8 @@ paper:
   title: "π*0.6: a VLA That Learns From Experience"
   venue: RSS
   year: 2026
+  authors: ["Ali Amin", "Raichelle Aniceto", "Ashwin Balakrishna", "Kevin Black", "Ken Conley", "Grace B. Connors", "James Darpinian", "Karan Dhabalia", "Jared Di Carlo", "Danny Driess", "Michael Robert Equi", "Adnan Esmail", "Yunhao Fang", "Chelsea Finn", "Catherine Glossop", "Thomas Godden", "Ivan Goryachev", "Lachy Groom", "Hunter Hancock", "Karol Hausman", "Gashon Hussein", "Brian Ichter", "Szymon Jakubczak", "Rowan Jen", "Tim Jones", "Benjamin Katz", "Liyiming Ke", "Chandra Kuchi", "Marinda Lamb", "Devin Leblanc", "Sergey Levine", "Adrian Li-Bell", "Yao Lu", "Vishnu Mano", "Mohith Mothukuri", "Suraj Nair", "Karl Pertsch", "Allen Z. Ren", "Charvi Sharma", "Lucy Xiaoyang Shi", "Laura Smith", "Jost Tobias Springenberg", "Kyle Stachowicz", "Will Stoeckle", "Alexander Swerdlow", "James Tanner", "Marcel Torne", "Quan Vuong", "Anna Walling", "Haohuan Wang", "Blake Williams", "Sukwon Yoo", "Lili Yu", "Ury Zhilinsky", "Zhiyuan Zhou"]
+  doiUrl: "https://doi.org/10.15607/RSS.2026.XXII.087"
   paperUrl: "https://www.roboticsproceedings.org/rss22/p087.html"
   arxivUrl: "https://arxiv.org/abs/2511.14759"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/Qnp9zOoBVBL6OwrMSlrlevZr81DK0g6l?utm_scene=person_space"
@@ -42,5 +44,3 @@ paper:
 图 7 中，加入实际执行数据并用 RECAP 训练后，折叠纽扣衬衫的吞吐量从每小时约 4 次提高到约 8 次，制作双份浓缩咖啡从约 15 次提高到约 29 次。比较的起点是已经用目标任务示范微调过的模型。多样衣物折叠的这组定量结果以较难的纽扣衬衫为测试对象。[论文 §VI-C，图 7](https://arxiv.org/pdf/2511.14759v2)
 
 普通折衣在示范微调后成功率已经很高，继续训练主要提高了速度。纸盒组装的吞吐量则在第一轮下降，第二轮才回升。[论文 §VI-C，图 8–10](https://arxiv.org/pdf/2511.14759v2)
-
-## 思考和讨论

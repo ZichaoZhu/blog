@@ -4,7 +4,7 @@ slug: fast-rua-reading
 title: "Fast-RUA 论文笔记"
 description: "机器人抓一只碗，要花多久决定下一步？从三维测量、简短的专家示范和仿真强化学习，看 Fast-RUA 如何缩短真机等待时间，也让训练更快。"
 type: paper
-topics: [robotics]
+topics: [robotics, reinforcement-learning]
 tags: [机器人操作, 视觉语言模型, 后训练, 强化学习]
 visibility: published
 author: Goongmly

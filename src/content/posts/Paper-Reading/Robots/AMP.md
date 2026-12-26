@@ -9,6 +9,15 @@ topics: ["reinforcement-learning","imitation-learning","robotics"]
 visibility: "published"
 author: "Goongmly"
 date: "2026-04-16"
+paper:
+  title: "Adversarial Motion Priors Make Good Substitutes for Complex Reward Functions"
+  authors: ["Alejandro Escontrela", "Xue Bin Peng", "Wenhao Yu", "Tingnan Zhang", "Atil Iscen", "Ken Goldberg", "Pieter Abbeel"]
+  venue: "IROS"
+  year: 2022
+  paperUrl: "https://arxiv.org/pdf/2203.15103"
+  arxivUrl: "https://arxiv.org/abs/2203.15103"
+  doiUrl: "https://doi.org/10.1109/IROS47612.2022.9981973"
+  codeUrl: "https://github.com/escontra/AMP_for_hardware"
 image: ""
 tags: ["论文阅读","强化学习","对抗学习","四足机器人"]
 category: "论文阅读"

@@ -12,6 +12,7 @@ paper:
   title: "π0.5: a Vision-Language-Action Model with Open-World Generalization"
   venue: CoRL
   year: 2025
+  authors: ["Kevin Black", "Noah Brown", "James Darpinian", "Karan Dhabalia", "Danny Driess", "Adnan Esmail", "Michael Robert Equi", "Chelsea Finn", "Niccolo Fusai", "Manuel Y. Galliker", "Dibya Ghosh", "Lachy Groom", "Karol Hausman", "Brian Ichter", "Szymon Jakubczak", "Tim Jones", "Liyiming Ke", "Devin LeBlanc", "Sergey Levine", "Adrian Li-Bell", "Mohith Mothukuri", "Suraj Nair", "Karl Pertsch", "Allen Z. Ren", "Lucy Xiaoyang Shi", "Laura Smith", "Jost Tobias Springenberg", "Kyle Stachowicz", "James Tanner", "Quan Vuong", "Homer Walke", "Anna Walling", "Haohuan Wang", "Lili Yu", "Ury Zhilinsky"]
   paperUrl: "https://proceedings.mlr.press/v305/black25a.html"
   arxivUrl: "https://arxiv.org/abs/2504.16054"
   analysisUrl: "https://alidocs.dingtalk.com/i/nodes/gvNG4YZ7Jnn6ZmkKsoReGjRrJ2LD0oRE?utm_scene=person_space"
@@ -46,5 +47,3 @@ paper:
 论文图 12 中，π0.5 在四项任务上都优于 π0 和 π0-FAST+Flow。不过，π0.5 还额外使用了高层监督和网页数据，这个比较体现的是整套训练配方的效果，难以单独归因于某一项结构设计。
 
 这些结果主要支持已学任务在陌生环境中的迁移。任务进度允许部分完成得分，不能直接当作完整任务成功率；遮挡、陌生把手和难以打开的柜门仍会导致失败。[论文正文 §IV–VI](https://arxiv.org/pdf/2504.16054v1)
-
-## 思考和讨论

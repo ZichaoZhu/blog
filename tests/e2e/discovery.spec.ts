@@ -50,15 +50,17 @@ test("tag links, legacy archives and reload all show the original exact tag", as
 	page,
 }) => {
 	await page.goto("/notes/fast-rua-reading/");
-	await page.getByRole("link", { name: "标签：强化学习", exact: true }).click();
+	await expect(page.getByRole("link", { name: "主题：强化学习", exact: true })).toBeVisible();
+	await expect(page.getByRole("link", { name: "标签：强化学习", exact: true })).toHaveCount(0);
+	await page.getByRole("link", { name: "标签：后训练", exact: true }).click();
 	const check = async () => {
 		await expect(page.getByLabel("标签", { exact: true })).toHaveValue(
-			"强化学习",
+			"后训练",
 		);
 		await expect(page.getByRole("status")).toContainText("找到");
 		const matching = await page.evaluate(async () => {
 			const r = await window.pagefind.search(null, {
-				filters: { tag: "强化学习" },
+				filters: { tag: "后训练" },
 			});
 			return Promise.all(
 				r.results.map(async (item) => (await item.data()).url),
@@ -72,7 +74,7 @@ test("tag links, legacy archives and reload all show the original exact tag", as
 	await check();
 	await page.reload();
 	await check();
-	await page.goto("/archive/?tag=强化学习");
+	await page.goto("/archive/?tag=后训练");
 	await check();
 	await page.goto("/search/?tag=具身智能");
 	await expect(

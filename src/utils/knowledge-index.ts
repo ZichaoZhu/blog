@@ -11,13 +11,14 @@ import {
 import { assertCatalog, isPublicNote } from "./note-model";
 import { removeFileExtension } from "./url-utils";
 
-async function words(
+async function readingData(
 	entry: CollectionEntry<"posts"> | CollectionEntry<"projects">,
-): Promise<number> {
-	const count = (await render(entry)).remarkPluginFrontmatter.words;
+): Promise<{ words: number; links: string[] }> {
+	const { words: count, noteLinks } = (await render(entry))
+		.remarkPluginFrontmatter;
 	if (typeof count !== "number" || !Number.isFinite(count) || count < 0)
 		throw new Error(`missing reading word count: ${entry.id}`);
-	return count;
+	return { words: count, links: noteLinks ?? [] };
 }
 async function loadIndex(): Promise<KnowledgeIndex> {
 	const [posts, projects] = await Promise.all([
@@ -47,10 +48,11 @@ async function loadIndex(): Promise<KnowledgeIndex> {
 	);
 	// Avoid loading hundreds of rendered Markdown modules at once for statistics.
 	for (const [i, post] of noteInputs.entries()) {
-		if (isPublicNote(post)) post.words = await words(posts[i]);
+		if (isPublicNote(post)) Object.assign(post, await readingData(posts[i]));
 	}
 	for (const [i, project] of projectInputs.entries()) {
-		if (isPublicProject(project)) project.words = await words(projects[i]);
+		if (isPublicProject(project))
+			project.words = (await readingData(projects[i])).words;
 	}
 	return buildKnowledgeIndex(
 		{ posts: noteInputs, projects: projectInputs },
