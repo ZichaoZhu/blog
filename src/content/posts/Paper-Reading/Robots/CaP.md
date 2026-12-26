@@ -9,6 +9,13 @@ tags: [机器人操作, 代码生成, 语言模型]
 visibility: published
 author: Goongmly
 paper:
+  comparison:
+    task: "把自然语言指令变成能根据现场情况执行的机器人程序。"
+    method: "用提示分层生成代码，递归补全未定义函数，调用感知与控制接口。"
+    datasets: "RoboCodeGen 的 37 道题、HumanEval 和桌面摆积木仿真。"
+    metrics: "编程题通过率、机器人任务成功率。"
+    findings: "分层生成让 Codex 在 RoboCodeGen 上的通过率从 81% 升到 95%。未见指令和属性的多步任务成功率为 80%。"
+    limitations: "能力受感知和现有接口约束，机械臂绘图等真机示例仅做定性展示。"
   title: "Code as Policies: Language Model Programs for Embodied Control"
   authors: ["Jacky Liang", "Wenlong Huang", "Fei Xia", "Peng Xu", "Karol Hausman", "Brian Ichter", "Pete Florence", "Andy Zeng"]
   venue: ICRA

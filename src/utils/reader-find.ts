@@ -5,59 +5,67 @@ interface Hit {
 	tex?: string;
 }
 
-// Search the rendered text once per query. Use original LaTeX rather than
-// searching both copies (MathML and HTML) that KaTeX creates for one formula.
+// Inline formatting is transparent to readers. Keep the original text-node
+// offsets so a single hit can start in a link and end outside it.
 function matches(body: HTMLElement, query: string) {
 	const hits: Hit[] = [];
 	if (!query) return hits;
-	const tree = document.createTreeWalker(
-		body,
-		NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
-		{
-			acceptNode(node) {
-				if (node instanceof Element) {
-					if (node.matches(".katex")) return NodeFilter.FILTER_ACCEPT;
-					if (
-						node.matches(
-							"[hidden],button,script,style,.sr-only,[aria-hidden=true],.katex-mathml",
-						)
-					)
-						return NodeFilter.FILTER_REJECT;
-					return NodeFilter.FILTER_SKIP;
-				}
-				return node.nodeValue?.trim()
-					? NodeFilter.FILTER_ACCEPT
-					: NodeFilter.FILTER_REJECT;
-			},
-		},
+	const literal = new RegExp(
+		query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+		"giu",
 	);
-	const needle = query.toLowerCase();
-	let node = tree.nextNode();
-	while (node) {
-		if (node instanceof Element) {
+	const spans: { node: Text; start: number }[] = [];
+	let text = "";
+
+	function flush() {
+		if (!text) return;
+		let i = 0;
+		for (const { index, 0: match } of text.matchAll(literal)) {
+			const end = index + match.length;
+			const range = new Range();
+			while (spans[i + 1]?.start <= index) i++;
+			range.setStart(spans[i].node, index - spans[i].start);
+			while (spans[i + 1]?.start < end) i++;
+			range.setEnd(spans[i].node, end - spans[i].start);
+			hits.push({ range });
+		}
+		spans.length = 0;
+		text = "";
+	}
+
+	function visit(node: Node) {
+		if (node instanceof Text) {
+			if (node.length) {
+				spans.push({ node, start: text.length });
+				text += node.data;
+			}
+			return;
+		}
+		if (!(node instanceof Element)) return;
+		if (
+			node.matches("[hidden],button,script,style,.sr-only,[aria-hidden=true]")
+		)
+			return;
+		// Treat each formula as one hit. Never traverse both KaTeX copies.
+		if (node.matches(".katex")) {
+			flush();
 			const tex = node.querySelector("annotation")?.textContent;
-			if (tex?.toLowerCase().includes(needle)) {
+			if (tex && tex.search(literal) >= 0) {
 				const range = new Range();
 				range.selectNodeContents(node);
 				hits.push({ range, tex });
 			}
-		} else {
-			const text = node.nodeValue ?? "";
-			const lower = text.toLowerCase();
-			for (
-				let i = lower.indexOf(needle);
-				i >= 0;
-				i = lower.indexOf(needle, i + needle.length)
-			) {
-				if (i + needle.length > text.length) break;
-				const range = new Range();
-				range.setStart(node, i);
-				range.setEnd(node, i + needle.length);
-				hits.push({ range });
-			}
+			return;
 		}
-		node = tree.nextNode();
+		const boundary = node.matches(
+			"p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,div,section,figure,figcaption,blockquote,summary,pre,.ec-line,br,hr,img",
+		);
+		if (boundary) flush();
+		node.childNodes.forEach(visit);
+		if (boundary) flush();
 	}
+
+	visit(body);
 	return hits;
 }
 
@@ -75,8 +83,43 @@ export function attachFind(
 	const formula = part(box, "[data-latex]");
 	const source = part(formula, "input");
 	const copy = part(formula, "button");
+	const pdf = part(root, ".reader-pdf");
 	let hits: Hit[] = [];
 	let active = 0;
+	// The fixed find bar sits below the mobile PDF. Use its actual bottom
+	// edge, including the optional TeX row, instead of the whole window.
+	function centerHit() {
+		const hit = hits[active];
+		if (!hit) return;
+		const viewport = window.visualViewport;
+		const top = Math.max(
+			box.getBoundingClientRect().bottom,
+			viewport?.offsetTop ?? 0,
+		);
+		const bottom = viewport
+			? viewport.offsetTop + viewport.height
+			: innerHeight;
+		const rect = hit.range.getBoundingClientRect();
+		const gap = Math.max(0, (bottom - top - rect.height) / 2);
+		window.scrollBy({ top: rect.top - top - gap, behavior: "instant" });
+	}
+	const observer = new ResizeObserver(centerHit);
+	function resize() {
+		if (box.hidden) return;
+		const height = window.visualViewport?.height ?? innerHeight;
+		document.documentElement.style.setProperty(
+			"--find-viewport",
+			`${height}px`,
+		);
+		centerHit();
+	}
+	function stopWatching() {
+		observer.disconnect();
+		document.documentElement.style.removeProperty("--find-viewport");
+	}
+	(window.visualViewport ?? window).addEventListener("resize", resize, {
+		signal,
+	});
 	function showTex(tex?: string) {
 		formula.hidden = !tex;
 		source.value = tex ?? "";
@@ -95,11 +138,7 @@ export function attachFind(
 		if (!hit) return;
 		if (CSS.highlights)
 			CSS.highlights.set("reader-found", new Highlight(hit.range));
-		const rect = hit.range.getBoundingClientRect();
-		window.scrollBy({
-			top: rect.top - innerHeight * 0.52,
-			behavior: "instant",
-		});
+		centerHit();
 	}
 	function toggle(open: boolean) {
 		box.hidden = !open;
@@ -107,8 +146,15 @@ export function attachFind(
 		hits = [];
 		input.value = "";
 		jump(0);
-		if (open) input.focus();
-		else trigger.focus({ preventScroll: true });
+		if (open) {
+			resize();
+			observer.observe(pdf);
+			observer.observe(box);
+			input.focus();
+		} else {
+			stopWatching();
+			trigger.focus({ preventScroll: true });
+		}
 	}
 	trigger.addEventListener("click", () => toggle(Boolean(box.hidden)), {
 		signal,
@@ -182,7 +228,10 @@ export function attachFind(
 	);
 	signal.addEventListener(
 		"abort",
-		() => CSS.highlights?.delete("reader-found"),
+		() => {
+			stopWatching();
+			CSS.highlights?.delete("reader-found");
+		},
 		{ once: true },
 	);
 }

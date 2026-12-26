@@ -9,6 +9,13 @@ tags: [VLA, π 系列, RECAP]
 visibility: published
 author: Goongmly
 paper:
+  comparison:
+    task: "用真实执行经验提升折衣、做咖啡和纸盒组装的效率与稳定性。"
+    method: "RECAP 用任务成败和耗时估计动作优势，再用优势标签引导动作生成。"
+    datasets: "人类示范、机器人自主执行的成功与失败记录、人工接管纠正记录。"
+    metrics: "人工评定的成功率、每小时成功次数。"
+    findings: "每小时叠好纽扣衬衫的次数约从 4 增至 8，做好双份浓缩咖啡的次数约从 15 增至 29。"
+    limitations: "纸盒组装的吞吐量第一轮下降，第二轮才回升。每次尝试仍需人工判断成败。"
   title: "π*0.6: a VLA That Learns From Experience"
   venue: RSS
   year: 2026

@@ -9,6 +9,9 @@ interface Node {
 	incoming: Set<Node>;
 	outgoing: Set<Node>;
 }
+export function hasCitations(note: Node): boolean {
+	return note.incoming.size + note.outgoing.size > 0;
+}
 interface LearningMap {
 	nodes: Map<string, Node>;
 	paths: (Omit<LearningPath, "steps"> & {

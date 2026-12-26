@@ -10,6 +10,13 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-17"
 paper:
+  comparison:
+    task: "让机器人按指令切换行走、站立和坐下等动作风格。"
+    method: "为每种风格训练独立判别器，用倒放的起立动作作为坐下示范。"
+    datasets: "分风格的参考动作，含反向播放的起立轨迹。"
+    metrics: "坐下时的姿态轨迹和触地冲击。"
+    findings: "加入倒放示范的风格奖励后，机器人先屈膝再坐下，减轻了膝盖撞地的冲击。"
+    limitations: "依赖与机器人身体结构匹配且动作速度合适的示范。"
   title: "Advanced Skills through Multiple Adversarial Motion Priors in Reinforcement Learning"
   authors: ["Eric Vollenweider", "Marko Bjelonic", "Victor Klemm", "Nikita Rudin", "Joonho Lee", "Marco Hutter"]
   venue: "ICRA"

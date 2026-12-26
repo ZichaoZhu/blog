@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-15"
 paper:
+  comparison:
+    task: "减少双臂操作中等待模型决策的时间，并复用练习经验。"
+    method: "智能体自主选择重新观测的时机，将练习结果存成独立程序或可复用技能。"
+    datasets: "RoboDojo 42 项双臂任务、RoboCasa 50 项目标任务和 I2RT YAM 真机。"
+    metrics: "任务成功率、每回合耗时、API 费用。"
+    findings: "在 RoboDojo 上，相比 uni-robot-agent，平均每回合耗时从 22.1 分钟降至 6.6 分钟，成功率从 73.81% 升至 77.38%。"
+    limitations: "对照框架的运动规划方式也有变化，不能把全部收益归给减少观测次数。"
   title: "Kinex: One Self-Improving Agent for Every Robot"
   authors: ["Chenxiao Gao", "Rushi Qiang", "Haitong Ma", "Yizhou Zhao", "Huijie Tang", "Yuyang Zhang", "Lening Li", "Na Li", "Bo Dai"]
   venue: "arXiv 预印本（技术报告）"

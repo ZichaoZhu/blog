@@ -10,6 +10,11 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-18"
 paper:
+  comparison:
+    task: "把动物动捕参考动作迁移到真实 Laikago 四足机器人。"
+    method: "策略结合本体感知历史和未来参考姿态学习模仿，将随机化动力学参数编码为额外输入。"
+    datasets: "动物动作捕捉数据、仿真中的随机化动力学条件。"
+    limitations: "策略可能过度依赖动力学编码的精度，真机还有仿真未覆盖的效应。"
   title: "Learning Agile Robotic Locomotion Skills by Imitating Animals"
   authors: ["Xue Bin Peng", "Erwin Coumans", "Tingnan Zhang", "Tsang-Wei Lee", "Jie Tan", "Sergey Levine"]
   venue: "RSS"

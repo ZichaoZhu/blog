@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-18"
 paper:
+  comparison:
+    task: "从画面判断操作进度，为真机强化学习提供奖励。"
+    method: "按示范视频帧的时间顺序训练进度评估器，用两帧的进度变化指导策略。"
+    datasets: "人类和机器人操作视频、拿放碗等真机任务。"
+    metrics: "任务成功率。"
+    findings: "8B 模型在五项任务的平均成功率为 75%，去掉进度预训练后为 16%。"
+    limitations: "何时停止重试、重置和补充示范仍由人决定。"
   readingStatus: tree
   title: "A Vision-Language-Action-Critic Model for Robotic Real-World Reinforcement Learning"
   authors: ["Shaopeng Zhai", "Qi Zhang", "Tianyi Zhang", "Fuxian Huang", "Haoran Zhang", "Ming Zhou", "Shengzhe Zhang", "Litao Liu", "Sixu Lin", "Jiangmiao Pang"]

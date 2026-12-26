@@ -10,6 +10,13 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-10"
 paper:
+  comparison:
+    task: "让物理仿真角色模仿高难动作并完成指定任务。"
+    method: "PPO 联合优化模仿和任务奖励，用参考状态初始化，摔倒时提前终止。"
+    datasets: "动捕参考动作，涵盖后空翻、回旋踢等动作的仿真测试。"
+    metrics: "动作得分、任务成功率及抗推搡时能承受的最大外力。"
+    findings: "跑步角色可承受持续 0.2 秒的 720 N 推力。仅用任务奖励会出现偏离示范的投球动作。"
+    limitations: "控制参数和奖励依赖人工设计，逐个训练新动作耗时。"
   title: "DeepMimic: Example-Guided Deep Reinforcement Learning of Physics-Based Character Skills"
   authors: ["Xue Bin Peng", "Pieter Abbeel", "Sergey Levine", "Michiel van de Panne"]
   venue: "ACM Transactions on Graphics"

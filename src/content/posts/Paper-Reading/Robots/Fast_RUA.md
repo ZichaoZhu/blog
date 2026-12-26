@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-15"
 paper:
+  comparison:
+    task: "缩短机器人每步推理时间，降低仿真强化学习成本。"
+    method: "用三维工具处理几何计算，先用简短示范微调 Qwen3.8-27B，再做仿真强化学习。"
+    datasets: "LIBERO、RoboLab-120、5 项真机任务各 10 次试验。"
+    metrics: "单轮推理延迟、强化学习阶段 GPU 小时数、任务成功率。"
+    findings: "单轮推理约 1 秒，强化学习约用 650 GPU 小时。真机成功率从带工具基础模型的 18% 升至 70%。"
+    limitations: "计算成本未计入示范采集与微调。真机版额外用过相同配置的仿真示范。"
   title: "Fast-RUA: Post-Training a Real-Time Robot-Use Agent"
   authors: ["Yanjiang Guo", "Haodong Yan", "Zhide Zhong", "Tun Ban", "Jingyue Gao", "Xiang Ji", "Chenxin Liu", "Yichen Liu", "Qingzhou Lu", "Yibo Ma", "Chengming Shi", "Qingyuan Yang", "Puzhen Yuan", "Shunkai Zhou", "Xiang Zhu", "Haoang Li", "Jianyu Chen"]
   venue: "arXiv 预印本"

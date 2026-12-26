@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-05"
 paper:
+  comparison:
+    task: "从已有操作示范生成适合新场景的训练示范。"
+    method: "提取各阶段必须达到的交互效果，用仿真反馈修正场景或动作。"
+    datasets: "DROID 示范、UR5 和 Piper-X 真机操作任务。"
+    metrics: "完整任务成功率、示范生成成功数及耗时。"
+    findings: "等量布局增强下，UR5 四项任务平均成功率为 53.8%，CP-Gen 为 40.0%。"
+    limitations: "只用合成示范迁移到 Piper-X 时，开门成功率只有 5%。"
   title: "RoboRecast: Intent-Preserving Demonstration Augmentation via Diagnosis-Driven Optimization"
   authors: ["Yushi Long", "Juzhan Xu", "Haibin Huang", "Chi Zhang", "Yin Chen", "Sida Peng", "Ruizhen Hu", "Xiaowei Zhou"]
   venue: "arXiv 预印本"

@@ -10,6 +10,9 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-13"
 paper:
+  comparison:
+    task: "让四足机器人在打滑、负载变化等条件下实时调整步态。"
+    method: "用仿真特权信息训练策略，再从状态和动作历史估计环境特征来控制行走。"
   title: "RMA: Rapid Motor Adaptation for Legged Robots"
   authors: ["Ashish Kumar", "Zipeng Fu", "Deepak Pathak", "Jitendra Malik"]
   venue: "RSS"

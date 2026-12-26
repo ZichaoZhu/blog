@@ -9,6 +9,13 @@ topics: ["3d-vision"]
 visibility: "published"
 author: "Goongmly"
 paper:
+  comparison:
+    task: "评估并改善模型在图像退化时预测深度和表面法线的能力。"
+    method: "用深度和场景几何模拟 20 种图像退化，选取部分退化用于在线增强。"
+    datasets: "3DCC、2DCC、AE、OASIS。"
+    metrics: "L1 误差、角度误差。"
+    findings: "3D 增强降低了 3DCC 和 AE 上的误差，但清晰的 OASIS 数据上角度误差有所上升。"
+    limitations: "真实性验证主要覆盖景深变化，未用真实相机逐项验证全部 20 种退化。"
   title: "3D Common Corruptions and Data Augmentation"
   authors: ["Oğuzhan Fatih Kar", "Teresa Yeo", "Andrei Atanov", "Amir Zamir"]
   venue: "CVPR"

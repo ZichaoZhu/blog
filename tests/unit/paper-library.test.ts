@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { noteDataSchema } from "../../src/content/schema";
 import {
+	comparisonCount,
+	comparisonFields,
 	type LibraryEntry,
 	paperBibTeX,
 	readingLabel,
@@ -42,6 +44,24 @@ const rows: LibraryEntry[] = [
 		paper: {},
 	},
 ];
+test("comparison coverage counts only recorded fields independently of author status", () => {
+	const complete: LibraryEntry = {
+		...rows[1],
+		paper: {
+			comparison: Object.fromEntries(comparisonFields.map((key) => [key, key])),
+		},
+	};
+	assert.equal(comparisonCount(rows[2].paper), 0);
+	assert.equal(comparisonCount(rows[0].paper), 1);
+	assert.equal(comparisonCount(complete.paper), 6);
+	assert.deepEqual(selectPapers([...rows, complete], "", "", "date", true), [
+		complete,
+	]);
+	assert.deepEqual(
+		selectPapers([...rows, complete], "", "tree", "date", true),
+		[],
+	);
+});
 test("library filters use author status independently of paper links or missing metadata", () => {
 	assert.equal(readingLabel(), "未标注");
 	assert.deepEqual(selectPapers(rows, "", "tree", "year"), [rows[0]]);

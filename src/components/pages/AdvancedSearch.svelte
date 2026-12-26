@@ -3,6 +3,7 @@ import { onMount, tick } from "svelte";
 import { courses, topics } from "../../data/catalog";
 import type { SearchResult } from "../../global";
 import { searchPublicNotes } from "../../utils/search-utils";
+import { focusListLink } from "../../utils/view-history";
 
 export let tags: string[];
 export let categories: string[];
@@ -186,13 +187,7 @@ async function restore(retry = false) {
 			await tick();
 			if (id !== requestId || !list.isConnected) return;
 			const link = list.querySelectorAll("a")[saved.index];
-			if (link) {
-				window.scrollTo({ top: saved.top, behavior: "instant" });
-				link.focus({ preventScroll: true });
-				const bounds = link.getBoundingClientRect();
-				if (bounds.bottom < 80 || bounds.top >= innerHeight)
-					link.scrollIntoView({ block: "center", behavior: "instant" });
-			}
+			if (link) focusListLink(link, saved.top);
 		}
 	} catch {
 		if (id === requestId) error = "搜索暂不可用，请重试或从下方入口浏览。";

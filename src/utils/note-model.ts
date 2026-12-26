@@ -1,5 +1,7 @@
 import type { ComparisonField, ReadingStatus } from "./paper-library";
 
+export const noteSlugPattern: RegExp = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export type NoteType =
 	| "course"
 	| "paper"

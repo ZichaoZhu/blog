@@ -9,6 +9,13 @@ topics: ["3d-vision"]
 visibility: "published"
 author: "Goongmly"
 paper:
+  comparison:
+    task: "估计任意分辨率的单目深度，保留高频几何细节。"
+    method: "用多尺度局部隐式解码器查询连续坐标上的深度，为新视角合成均衡采样。"
+    datasets: "Synth4K、KITTI、ETH3D、NYUv2、ScanNet、DIODE。"
+    metrics: "相对深度的 δ 阈值准确率、解码器参数量与速度。"
+    findings: "在 Synth4K 各子集上领先笔记列出的基线，高频区域的差异尤其明显。"
+    limitations: "解码速度慢于使用卷积解码器的 DepthAnythingV2 和 MoGe-2。"
   title: "InfiniDepth: Arbitrary-Resolution and Fine-Grained Depth Estimation with Neural Implicit Fields"
   authors: ["Hao Yu", "Haotong Lin", "Jiawei Wang", "Jiaxin Li", "Yida Wang", "Xueyang Zhang", "Yue Wang", "Xiaowei Zhou", "Ruizhen Hu", "Sida Peng"]
   venue: "CVPR"

@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-21"
 paper:
+  comparison:
+    task: "在已知工作站内，用可重复执行的机器人程序应对物体位置与朝向的变化。"
+    method: "把感知、抓取和规划技能连接成执行图，在仿真中改图并用新场景验证改动。"
+    datasets: "8 个基准任务，仿真和真机各 4 个。"
+    metrics: "成功率、每小时执行周期数。"
+    findings: "爆米花任务的仿真成功率从 33% 增至 94%，改进后的图在真机成功 18/20 次。"
+    limitations: "以准静态抓放为主，缺少可用技能时必须中止构图。"
   title: "GaP: A Graph-as-Policy Multi-Agent Self-Learning Harness For Variational Automation (VA) Tasks"
   venue: CoRL
   year: 2026

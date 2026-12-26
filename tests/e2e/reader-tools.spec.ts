@@ -83,9 +83,12 @@ test.describe("touch annotation controls", () => {
 		await page.touchscreen.tap(x, y);
 		page.once("dialog", (d) => d.accept());
 		await popup.getByRole("button", { name: "取消批注" }).tap();
+		// Wait for the cross-tab write to complete before destroying the page.
+		await expect(popup).toBeHidden();
 		await page.reload();
 		await expect(tools.locator("[data-notes]")).toContainText("1");
 		await selectText(page);
+		await expect(popup.getByRole("button", { name: "写批注" })).toBeVisible();
 		await popup.getByRole("button", { name: "取消划线" }).tap();
 		await expect(tools.locator("[data-notes]")).toHaveText("批注");
 		expect(await page.evaluate(() => CSS.highlights.has("reader-marks"))).toBe(
@@ -168,6 +171,7 @@ test("selection highlights and notes stay local, editable and separate for each 
 	await tools.locator("[data-notes]").click();
 	await expect(dialog.locator("section p")).toHaveText("我的 <b>批注</b>");
 	await dialog.getByRole("button", { name: "取消划线" }).click();
+	await expect(dialog.getByRole("button", { name: "恢复划线" })).toBeVisible();
 	expect(await page.evaluate(() => CSS.highlights.has("reader-marks"))).toBe(
 		false,
 	);
@@ -175,6 +179,7 @@ test("selection highlights and notes stay local, editable and separate for each 
 	await tools.locator("[data-notes]").click();
 	await expect(dialog.locator("section p")).toHaveText("我的 <b>批注</b>");
 	await dialog.getByRole("button", { name: "恢复划线" }).click();
+	await expect(dialog.getByRole("button", { name: "取消划线" })).toBeVisible();
 	expect(
 		await page.evaluate(() => CSS.highlights.get("reader-marks")?.size),
 	).toBe(1);
@@ -185,6 +190,7 @@ test("selection highlights and notes stay local, editable and separate for each 
 	await dialog.getByRole("button", { name: "编辑" }).click();
 	await dialog.getByLabel("私人批注").fill("更新");
 	await dialog.getByRole("button", { name: "保存" }).click();
+	await expect(dialog).toBeHidden();
 	await page.goto("/notes/mcp/");
 	await expect(tools.locator("[data-notes]")).toHaveText("批注");
 	await page.goto(paper);

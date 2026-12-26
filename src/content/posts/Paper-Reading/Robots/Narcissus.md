@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-22"
 paper:
+  comparison:
+    task: "让双臂机器人把麻将牌摆成指定图案，并把仿真中练好的动作迁移到真机。"
+    method: "用视频搭建数字孪生，根据失败记录修改控制规则，再用真机回放校准仿真。"
+    datasets: "120 张牌的仿真任务、双臂 YAM 的猫脸校准任务及 5 个新图案。"
+    metrics: "最终摆对的目标格数，允许机器人自行纠错。"
+    findings: "仿真中摆对的牌从 51 增至 120 张。真机连续完成 5 个新图案，共 99/99 个目标格。"
+    limitations: "连续换图案只验证了 1 台 YAM，不能单独分离校准与自动恢复的作用。"
   readingStatus: tree
   title: "Narcissus: Any-Video, Any-Robot Real-to-Sim for Sim-to-Real Agent Evolution"
   authors: ["Jin Cao", "Wenkun He", "Shixun Huang", "Haonan Ge", "Yunze Liu", "Jing Wang", "Yunong Liu", "Peter Yichen Chen", "Zhen Dong", "Yuke Zhu", 'Linxi "Jim" Fan', "Song Han", "Han Cai"]

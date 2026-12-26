@@ -143,8 +143,13 @@ reading-tools header strong { margin-right:auto; font-size: 1.0625rem }
 }
 @media screen and (max-width:850px) {
   html.reader-split {
-    --reader-height:calc((100dvh - var(--bar))*var(--reader-split)/100);
+    --split-height:calc((100dvh - var(--bar))*var(--reader-split)/100);
+    --reader-height:var(--split-height);
     scroll-padding-top:calc(var(--reader-height) + var(--bar) + 16px);
+  }
+  /* Reserve space for search controls and text above the soft keyboard. */
+  html.reader-split:has(.reader-find:not([hidden])) {
+    --reader-height:min(var(--split-height),max(64px,calc(var(--find-viewport) - var(--bar) - 156px)));
   }
   html.reader-split #main-grid:has([data-layout=article]) {
     width:calc(100% - 40px);
@@ -187,3 +192,10 @@ reading-tools header strong { margin-right:auto; font-size: 1.0625rem }
 @media screen and (max-width:850px) {
   .reader-split .reader-find { top:calc(var(--bar) + var(--reader-height) + 12px) }
 }
+
+.reader-notes:has(form:not([hidden])) .manage-marks { display:none }
+.reader-notes .reader-hint { margin-bottom: 6px }
+.reader-notes .manage-marks { color:var(--blue); padding-inline:0; margin-bottom:10px }
+.mark-conflict { margin:12px 0; border-left:3px solid var(--pink); background:var(--blush); padding:12px 14px; border-radius:6px }
+.mark-conflict p { max-height:18dvh; overflow:auto; margin:6px 0; white-space:pre-wrap }
+.mark-conflict button { color:var(--blue); border:1px solid var(--line); background:var(--surface) }

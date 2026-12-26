@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-26"
 paper:
+  comparison:
+    task: "评估机器人智能体通过练习提高任务表现并迁移到新条件的能力。"
+    method: "先允许练习和更新经验，再冻结代码与记忆，换指令、场景等条件测试迁移。"
+    datasets: "Isaac Sim 的 30 个桌面任务族。主榜含 30 道开发题与 180 道分布外测试题。"
+    metrics: "任务成功率、耗时、AT-SR 和时间版 SPL。"
+    findings: "36 道迁移题上，零样本基线完成 4 道，改用 EmbodiedEvo 完成 16 道，练习后再多 6 道。"
+    limitations: "仅验证同一任务族的仿真迁移，尚不能说明对新任务族或真机的效果。"
   readingStatus: tree
   title: "RUA-Arena: Benchmarking Recursive Self-Improvement for Robot-Use Agents"
   authors: ["Xingwu Zhang", "Jingyi Zhang", "Yuxi Wei", "Fan Feng", "Duanyang Du", "Changxu Wei", "Zhiyu Zheng", "Dongzhou Cheng", "Xiaojuan Qi", "Jiangning Zhang", "Jiaxing Huang"]

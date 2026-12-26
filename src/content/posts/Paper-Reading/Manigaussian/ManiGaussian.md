@@ -10,6 +10,13 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-15"
 paper:
+  comparison:
+    task: "在多项单臂操作任务中预测动作将怎样改变场景。"
+    method: "用动态 3D 高斯表示场景，利用下一帧 RGB 监督动作引起的变化。"
+    datasets: "RLBench 的 10 个任务、166 个变体。"
+    metrics: "平均任务成功率。"
+    findings: "平均成功率为 44.8%，GNFactor 为 31.7%，PerAct 为 23.6%。"
+    limitations: "训练依赖多视角监督，刚体假设难以处理布料、绳索等柔性物体。"
   title: "ManiGaussian: Dynamic Gaussian Splatting for Multi-task Robotic Manipulation"
   authors: ["Guanxing Lu", "Shiyi Zhang", "Ziwei Wang", "Changliu Liu", "Jiwen Lu", "Yansong Tang"]
   venue: "ECCV"

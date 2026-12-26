@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-23"
 paper:
+  comparison:
+    task: "比较技能、反馈粒度与训练课程怎样影响机器人策略的自我改进。"
+    method: "编码智能体读取执行反馈，反复修改参数、脚本和策略图，并比较不同的感知课程。"
+    datasets: "VABAR 的 5 个接触任务。课程实验还用到 MimicGen 的 4 个多阶段任务。"
+    metrics: "留出布局上的按对象成功率。"
+    findings: "挂扳手时，按技能反馈的成功率为 90%，按回合反馈为 7%。装针筒时两种反馈的优劣反过来。"
+    limitations: "先学仿真真值再切换到 RGB-D 的收益依任务而变。"
   title: "A Controlled Study of Models, Skills, Feedback, and Curriculum in Agentic Robotics"
   authors: ["Kaiyuan Chen", "Xinyue Zhu", "Shuangyu Xie", "Uksang Yoo", "Thi Thu Phuong Luong", "Marcus Gualtieri", "Christian Juette", "Liu Ren", "Spencer Huang", "Ken Goldberg"]
   venue: "arXiv 预印本"

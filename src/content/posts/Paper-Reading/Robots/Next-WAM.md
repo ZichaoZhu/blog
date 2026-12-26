@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-09"
 paper:
+  comparison:
+    task: "让机器人按指令更新子任务，完成条件抓取与定量补货。"
+    method: "理解、生成和动作专家联合训练，用未来画面提供监督。执行时直接预测动作，可跳过图像生成。"
+    datasets: "LIBERO、LIBERO-Plus 和真机条件抓取、补货任务。"
+    metrics: "仿真平均成功率与真机任务成功率。"
+    findings: "LIBERO 平均成功率 98.4%，取消未来图像损失后为 96.4%。同一检查点在 LIBERO-Plus 上达到 72.5%。"
+    limitations: "真机实验缺少对 Next-WAM 自身文本模块做开关对照的结果。"
   title: "Next-WAM: Any-to-any World Action Model for Robotic Manipulation"
   authors: ["Dongming Wu", "Xilin He", "Yijia Fan", "Hangjian Ye", "Jiaxu Wang", "Ryan Ji", "Shuo Jiang", "Runwei Guan", "Peiwen Sun", "Fei Zhou", "Chuang Yu", "Mingxing Wen", "Xiangyu Yue"]
   venue: "arXiv 预印本"

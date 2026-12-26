@@ -10,6 +10,9 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-12"
 paper:
+  comparison:
+    task: "仅用本体感知让四足机器人应对未知地形和突发干扰。"
+    method: "CENet 联合估计速度和环境特征。训练时评价网络可用真实地形信息，执行策略只用传感器和估计值。"
   title: "DreamWaQ: Learning Robust Quadrupedal Locomotion With Implicit Terrain Imagination via Deep Reinforcement Learning"
   authors: ["I Made Aswin Nahrendra", "Byeongho Yu", "Hyun Myung"]
   venue: "ICRA"

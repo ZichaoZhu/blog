@@ -1,11 +1,11 @@
 ---
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
-import { learningMap } from "../../utils/learning-map";
+import { hasCitations, learningMap } from "../../utils/learning-map";
 
 const { nodes, paths } = learningMap(await getKnowledgeIndex());
 const connected = [...nodes.values()]
-	.filter((note) => note.incoming.size + note.outgoing.size > 0)
+	.filter(hasCitations)
 	.sort(
 		(a, b) =>
 			b.incoming.size + b.outgoing.size - a.incoming.size - a.outgoing.size,
@@ -32,6 +32,7 @@ const connected = [...nodes.values()]
   </citation-map>
  </section>}
 <script>
+ import {replaceViewUrl} from "../../utils/view-history";
  class CitationMap extends HTMLElement {
   connectedCallback(){
    const select=this.querySelector('select')!;
@@ -45,7 +46,7 @@ const connected = [...nodes.values()]
     const url=new URL(location.href);
     url.searchParams.set("note",select.value);
     url.hash="map";
-    history.replaceState(history.state,"",url);
+    replaceViewUrl(url);
    };
   }
  }

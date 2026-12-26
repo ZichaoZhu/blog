@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-17"
 paper:
+  comparison:
+    task: "让机器人从自己先前的尝试中学习，包括失败回合。"
+    method: "切分并筛选操作片段，组合成下一次尝试的示范。"
+    datasets: "RoboDojo 的 42 项任务和 Franka Panda 的三项积木操作。"
+    metrics: "平均进度分、真机成功率。"
+    findings: "真机 60 次试验中，零样本成功 16 次，自示范成功 23 次。"
+    limitations: "片段切分依赖人工规则，真机样本也较少。"
   title: "Self-Shot In-Context Learning for Robot-Use Agents"
   authors: ["Qihao Zhao", "Zeyang Guan", "Yangyu Huang", "Yalun Dai", "Lingao Xiao", "Rui Gong", "Haozhe Du", "Xuehui Yu", "Hao Li", "Yunqi Cao", "Luming Zhan", "Ye Lu", "Haowen Bai", "Scarlett Li", "Kim-Hui Yap"]
   venue: "arXiv 预印本"

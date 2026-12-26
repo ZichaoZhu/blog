@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-01"
 paper:
+  comparison:
+    task: "评估预期场景变化下机器人操作的可靠性并定位失败原因。"
+    method: "按任务设定难度，在仿真中比较人工 GaP 图、自主 GaP 和 Claude Code，分析失败记录。"
+    datasets: "Newton 与 Isaac Lab Arena，涉及 6 类操作、12 个任务与难度组合。"
+    metrics: "按物体或整次任务统计成功率，统计成功试次周期时间中位数。"
+    findings: "Newton 上自主 GaP 有 11 个条件优于 Claude Code，全部 12 个条件都低于人工 GaP 图。"
+    limitations: "仅有仿真结果，框架与技能库的独立贡献未测量，跨实现的实例数也不同。"
   title: "VABAR: A Variational Automation Benchmark for Agentic Robotics"
   authors: ["Shuangyu Xie", "Kaiyuan Chen", "Uksang Yoo", "Xinyue Zhu", "Meadow Shen", "Jaimyn Drake", "Eugen Solowjow", "Lionel Gulich", "Alexander Millane", "Rafael Cathomen", "Tuur Stuyck", "Sangeeta Subramanian", "Yichao Pan", "Bruce McGowan", "Michael Benedict", "Linxi Fan", "Yuke Zhu", "Spencer Huang", "Ken Goldberg"]
   venue: "arXiv 预印本"

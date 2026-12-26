@@ -9,6 +9,13 @@ tags: [VLA, π 系列, 泛化]
 visibility: published
 author: Goongmly
 paper:
+  comparison:
+    task: "在陌生家庭中完成整理床铺、收餐具等已学家务。"
+    method: "先联合学习离散动作和文本，再加入连续动作专家。同一模型选择子任务并预测动作。"
+    datasets: "家庭与跨机器人示范、网页图文、子任务标注。在搭建的房间和 3 个陌生家庭评测。"
+    metrics: "4 项家务的平均任务进度。"
+    findings: "4 项任务均优于 π0 和 π0-FAST+Flow。移除跨机器人或多环境数据会降低表现。"
+    limitations: "陌生把手、遮挡等仍会导致失败。训练数据也有变化，难以把收益归因于单项结构。"
   title: "π0.5: a Vision-Language-Action Model with Open-World Generalization"
   venue: CoRL
   year: 2025

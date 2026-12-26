@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-27"
 paper:
+  comparison:
+    task: "让机器人从执行失败中学会调试程序，并跨任务复用修复经验。"
+    method: "从原语日志定位故障，用演化搜索试跑候选程序，通过验证的修复才写入技能库。"
+    datasets: "LIBERO-90、LIBERO-Pro、双臂 YAM 真机任务与解魔方实验。"
+    metrics: "宏平均成功率、调试 token 消耗、每次转面耗时。"
+    findings: "LIBERO-Pro Long 上，使用完整技能库的成功率为 30.5%，空库为 4.7%。"
+    limitations: "跨机器人形态的真机技能迁移只测了 3 个任务，真机上仍需调试。"
   title: "ASPIRE: Agentic /Skills Discovery for Robotics"
   authors: ["Runyu Lu", "Yubo Wu", "Ethan Kou", "Haotian Lin", "Letian Fu", "Wenli Xiao", "Ajay Mandlekar", "Yinzhen Xu", "Guanya Shi", "Ken Goldberg", "Ang Chen", "Mosharaf Chowdhury", "Jan Kautz", "Yuke Zhu", 'Linxi "Jim" Fan', "Guanzhi Wang"]
   venue: "CoRL 2026 Workshop on Agentic Robotics"

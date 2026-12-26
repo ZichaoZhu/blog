@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-28"
 paper:
+  comparison:
+    task: "机器人如何适应同一任务下的新布局？"
+    method: "让机器人在线试做，根据观察结果改写闭环程序。"
+    datasets: "LIBERO、LIBERO-Pro、DexJoCo、HumanoidArena 等。"
+    metrics: "成功率、推理耗时。"
+    findings: "初始位置扰动且未针对扰动探索时，RAX 成功率为 76.0%，VPP2 为 42.3%。"
+    limitations: "布局实验固定了任务和机器人，真机整理还需要操作员协助。"
   title: "Scaling Online Exploration for Robot Agents"
   authors: ["Runhan Huang", "Xiangcheng Zhang", "Haoyu Chen", "Yitong Li", "Yen-Jen Wang", "Bohan Lyu", "Haotian Ye", "Chuye Hong", "Yixuan Wang", "Chloe Su", "Haoyu Xiong", "Yangzhen Wu", "Enze Xie", "Travis Manderson", "Stefano Ermon", "Pieter Abbeel", "Antonio Torralba", "Dawn Song", "Weirui Ye", "Yilun Du"]
   venue: "arXiv 预印本"

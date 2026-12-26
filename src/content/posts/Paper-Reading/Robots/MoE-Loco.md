@@ -10,6 +10,12 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-15"
 paper:
+  comparison:
+    task: "让同一策略学习爬行、直立行走等多种运动，减轻任务间负迁移。"
+    method: "Actor 与 Critic 共用门控网络，把不同任务分配给 6 个专家。"
+    datasets: "四足与双足运动任务，以及模拟一条腿受损的适应测试。"
+    metrics: "任务梯度的余弦相似度与负梯度比率。"
+    findings: "专家分工减轻了爬行和直立行走的梯度冲突，还可通过调整门控权重组合出新步态。"
   title: "MoE-Loco: Mixture of Experts for Multitask Locomotion"
   authors: ["Runhan Huang", "Shaoting Zhu", "Yilun Du", "Hang Zhao"]
   venue: "IROS"

@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-25"
 paper:
+  comparison:
+    task: "减少真机试错，改进动态分拣、装背包和双臂合盒。"
+    method: "在世界模型里尝试动作，按预测画面的价值变化估计优势，再更新策略。"
+    datasets: "三项真机操作的示范和轨迹，每个评测条件试验 20 次。"
+    metrics: "完整任务成功率。"
+    findings: "三项任务成功率依次为 85%、85%、95%，均比各自最佳基线高 35 个百分点。"
+    limitations: "仍需真机轨迹预热策略和训练世界模型，少见场景的预测可能失准。"
   title: "RISE: Self-Improving Robot Policy with Compositional World Model"
   authors: ["Jiazhi Yang", "Kunyang Lin", "Jinwei Li", "Wencong Zhang", "Tianwei Lin", "Longyan Wu", "Zhizhong Su", "Hao Zhao", "Ya-Qin Zhang", "Li Chen", "Ping Luo", "Xiangyu Yue", "Hongyang Li"]
   venue: "RSS"

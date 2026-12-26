@@ -1,9 +1,9 @@
 import { part } from "./reader-dom";
 import {
+	commitMark,
 	marksKey,
 	type ReaderMark,
 	readMarks,
-	saveMarks,
 } from "./reader-store";
 
 // Use a text offset plus the original quote. If a revision moved the quote,
@@ -41,6 +41,7 @@ export function attachAnnotations(
 	body: HTMLElement,
 	slug: string,
 	signal: AbortSignal,
+	preserveProgress: () => void,
 ): void {
 	const dialog = part(root, "dialog");
 	const popup = part<HTMLElement>(root, ".reader-selection");
@@ -55,7 +56,9 @@ export function attachAnnotations(
 	let marks = readMarks(slug);
 	let ranges: Array<Range | null> = [];
 	let selection: { range: Range; mark: ReaderMark } | null = null;
-	let editing: ReaderMark | null = null;
+	const conflict = part<HTMLElement>(form, ".mark-conflict");
+	const submit = part<HTMLButtonElement>(form, "button[type=submit]");
+	let editing: { value: ReaderMark; original: ReaderMark | null } | null = null;
 	let fromList = false;
 
 	function paint() {
@@ -86,7 +89,9 @@ export function attachAnnotations(
 	}
 	function edit(mark: ReaderMark) {
 		fromList = dialog.open;
-		editing = mark;
+		editing = { value: mark, original: marks?.includes(mark) ? mark : null };
+		conflict.hidden = true;
+		submit.textContent = "保存";
 		part(form, "blockquote").textContent = mark.quote;
 		field.value = mark.note;
 		list.hidden = true;
@@ -99,19 +104,47 @@ export function attachAnnotations(
 		if (fromList) displayList();
 		else dialog.close();
 	}
-	function update(next: ReaderMark[]) {
-		if (!marks || !saveMarks(slug, next)) {
+	async function applyChange(
+		original: ReaderMark | null,
+		next: ReaderMark | null,
+	) {
+		const editor = editing;
+		submit.disabled = true;
+		field.readOnly = true;
+		const result = await commitMark(slug, original, next);
+		submit.disabled = false;
+		field.readOnly = false;
+		if (signal.aborted) return;
+		if (result.state === "error") {
 			openDialog();
 			message.textContent = unavailable;
-			return false;
+			return;
 		}
-		marks = next;
+		marks = result.marks;
 		paint();
 		if (selection) dismissSelection();
-		return true;
-	}
-	function applyMarks(next: ReaderMark[]) {
-		if (update(next) && dialog.open) displayList();
+		if (editor !== editing) return;
+		if (result.state === "conflict") {
+			if (editor) {
+				const latest = result.current;
+				editor.original = latest;
+				conflict.hidden = false;
+				part(conflict, "p").textContent = latest
+					? (latest.highlighted === false ? "已取消划线" : "已划线") +
+						" · " +
+						(latest.note || "没有文字批注")
+					: "另一页已删除这条记录。使用你的版本会恢复它。";
+				submit.textContent = "使用我的版本";
+				field.focus();
+			} else {
+				displayList();
+				message.textContent =
+					"这条记录在另一页有更改，已载入最新内容，请重新选择。";
+			}
+			return;
+		}
+		if (editor) dialog.close();
+		else if (dialog.open) displayList();
 	}
 	function remove(mark: ReaderMark, keepLine = false) {
 		if (!marks) return;
@@ -123,10 +156,7 @@ export function attachAnnotations(
 					: "删除这条划线和批注？";
 			if (!window.confirm(prompt)) return;
 		}
-		const next = keepLine
-			? marks.map((m) => (m === mark ? { ...mark, note: "" } : m))
-			: marks.filter((m) => m !== mark);
-		applyMarks(next);
+		void applyChange(mark, keepLine ? { ...mark, note: "" } : null);
 	}
 	// The toolbar and the list operate on the same stored mark. Removing the
 	// last visible part removes the record, never an unrelated annotation.
@@ -141,14 +171,9 @@ export function attachAnnotations(
 		const highlighted = mark.highlighted !== false;
 		line.textContent = !stored ? "划线" : highlighted ? "取消划线" : "恢复划线";
 		line.onclick = () => {
-			if (!stored) return save(mark);
+			if (!stored) return void applyChange(null, mark);
 			if (!mark.note) return remove(mark);
-			if (marks)
-				applyMarks(
-					marks.map((m) =>
-						m === mark ? { ...m, highlighted: !highlighted } : m,
-					),
-				);
+			void applyChange(mark, { ...mark, highlighted: !highlighted });
 		};
 		clear.hidden = !mark.note;
 		clear.title = highlighted ? "删除批注，保留划线" : "删除批注";
@@ -165,8 +190,10 @@ export function attachAnnotations(
 		dialog.close();
 		(range.startContainer.parentElement as HTMLElement)?.scrollIntoView({
 			block: "center",
+			behavior: "instant",
 		});
 		selectRange(range);
+		preserveProgress();
 	}
 	function displayList() {
 		editing = null;
@@ -195,17 +222,6 @@ export function attachAnnotations(
 			list.append(item);
 		});
 		openDialog();
-	}
-	function save(mark: ReaderMark) {
-		const next = marks?.slice() ?? [];
-		const index = next.findIndex(
-			(m) => m.start === mark.start && m.quote === mark.quote,
-		);
-		if (index < 0) next.push(mark);
-		else next[index] = mark;
-		if (update(next.sort((a, b) => a.start - b.start))) {
-			dialog.close();
-		}
 	}
 	function showSelection(range: Range) {
 		const prefix = new Range();
@@ -297,14 +313,37 @@ export function attachAnnotations(
 		{ signal },
 	);
 	notes.addEventListener("click", displayList, { signal });
+	dialog.addEventListener(
+		"close",
+		() => {
+			editing = null;
+		},
+		{ signal },
+	);
+	part(form, "[data-use-current]").addEventListener("click", displayList, {
+		signal,
+	});
 	form.addEventListener(
 		"submit",
 		(e) => {
 			e.preventDefault();
 			if (!editing) return;
 			const note = field.value.trim();
-			if (editing.note && !note) remove(editing, editing.highlighted !== false);
-			else save({ ...editing, note });
+			const { value, original } = editing;
+			if (
+				original?.note &&
+				!note &&
+				!window.confirm(
+					value.highlighted === false
+						? "删除这条批注？"
+						: "删除批注，保留划线？",
+				)
+			)
+				return;
+			const next =
+				!note && value.highlighted === false ? null : { ...value, note };
+			if (original || next) void applyChange(original, next);
+			else dialog.close();
 		},
 		{ signal },
 	);
@@ -360,4 +399,30 @@ export function attachAnnotations(
 		{ once: true },
 	);
 	paint();
+	// Only offsets travel in the fragment. No quotes or private text in URLs.
+	const target = location.hash.match(/^#annotation-(\d+)-(\d+)$/);
+	if (target) {
+		requestAnimationFrame(() => {
+			if (signal.aborted) return;
+			const matches =
+				marks?.filter(
+					(m) =>
+						m.start === Number(target[1]) &&
+						m.quote.length === Number(target[2]),
+				) ?? [];
+			const range =
+				matches.length === 1 && marks
+					? ranges[marks.indexOf(matches[0])]
+					: null;
+			if (range) locate(range);
+			else {
+				displayList();
+				if (marks)
+					message.textContent =
+						matches.length > 1
+							? "此处有多条记录，请在列表中选择原句。"
+							: "这条记录已删除或原文已变动，无法定位。";
+			}
+		});
+	}
 }

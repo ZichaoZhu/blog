@@ -1,7 +1,8 @@
 <script lang="ts">
-import { onMount } from "svelte";
+import { onMount, tick } from "svelte";
 import {
-	type ComparisonField,
+	comparisonCount,
+	comparisonFields,
 	comparisonLabels,
 	type LibraryEntry,
 	type LibrarySort,
@@ -10,6 +11,7 @@ import {
 	readingStatuses,
 	selectPapers,
 } from "../../utils/paper-library";
+import { replaceViewUrl, restoreListLink } from "../../utils/view-history";
 import CopyCitation from "./CopyCitation.svelte";
 
 const sortLabels: Record<LibrarySort, string> = {
@@ -18,7 +20,7 @@ const sortLabels: Record<LibrarySort, string> = {
 	oldest: "论文年份 · 从旧到新",
 	title: "标题 · A–Z",
 };
-const fields = Object.keys(comparisonLabels) as ComparisonField[];
+const fieldTotal = comparisonFields.length;
 const limit = 3;
 const pageSize = 20;
 let ready = false;
@@ -27,6 +29,7 @@ let all: LibraryEntry[] = [];
 let phase: "idle" | "loading" | "loaded" | "error" = "idle";
 let query = "";
 let status = "";
+let completeOnly = false;
 let sort: LibrarySort = "date";
 let chosen: string[] = [];
 let page = 1;
@@ -35,17 +38,26 @@ let shareUrl = "";
 
 function save() {
 	const url = new URL(location.href);
-	for (const key of ["view", "q", "status", "sort", "compare", "page"])
+	for (const key of [
+		"view",
+		"q",
+		"status",
+		"sort",
+		"compare",
+		"page",
+		"detail",
+	])
 		url.searchParams.delete(key);
 	if (library) {
 		url.searchParams.set("view", "library");
 		if (query.trim()) url.searchParams.set("q", query.trim());
 		if (status) url.searchParams.set("status", status);
 		if (sort !== "date") url.searchParams.set("sort", sort);
+		if (completeOnly) url.searchParams.set("detail", "full");
 		if (chosen.length) url.searchParams.set("compare", chosen.join(","));
 		if (page > 1) url.searchParams.set("page", String(page));
 	}
-	history.replaceState(history.state, "", url);
+	replaceViewUrl(url);
 	shareUrl = url.href;
 	copied = "";
 }
@@ -66,12 +78,16 @@ async function load() {
 		all = await response.json();
 		const slugs = new Set(all.map((row) => row.slug));
 		chosen = chosen.filter((slug) => slugs.has(slug)).slice(0, limit);
-		const count = selectPapers(all, query, status, sort).length;
+		const count = selectPapers(all, query, status, sort, completeOnly).length;
 		page = Math.min(page, Math.max(1, Math.ceil(count / pageSize)));
 		phase = "loaded";
 		// Swup changes the URL before replacing this island. A late response must
 		// not append library filters to a different page.
-		if (library && ready && location.pathname === "/papers/") save();
+		if (library && ready && location.pathname === "/papers/") {
+			save();
+			await tick();
+			restoreListLink();
+		}
 	} catch {
 		phase = "error";
 	}
@@ -84,6 +100,7 @@ function switchView(value: boolean) {
 function reset() {
 	query = "";
 	status = "";
+	completeOnly = false;
 	sort = "date";
 	page = 1;
 	save();
@@ -105,6 +122,7 @@ onMount(() => {
 	if (params.get("view") === "library") {
 		library = true;
 		query = params.get("q") ?? "";
+		completeOnly = params.get("detail") === "full";
 		const filter = params.get("status");
 		status =
 			filter === "unknown"
@@ -123,13 +141,10 @@ onMount(() => {
 	};
 });
 
-$: filtered = selectPapers(all, query, status, sort);
+$: filtered = selectPapers(all, query, status, sort, completeOnly);
 $: shown = filtered.slice((page - 1) * pageSize, page * pageSize);
 $: selected = chosen.flatMap((slug) =>
 	all.filter((note) => note.slug === slug),
-);
-$: compared = fields.filter((key) =>
-	selected.some((row) => row.paper.comparison?.[key]),
 );
 </script>
 
@@ -167,6 +182,9 @@ $: compared = fields.filter((key) =>
    </div>
    <div class="tools">
     <p id="library-summary" tabindex="-1" role="status">{filtered.length} 篇论文 · 可勾选 2–3 篇对比</p>
+    <button class="btn-plain full-toggle" type="button" aria-pressed={completeOnly} title={comparisonFields.map(f=>comparisonLabels[f]).join("、")} on:click={()=>{completeOnly=!completeOnly;page=1;save()}}>
+     <span aria-hidden="true">{completeOnly ? "✓" : ""}</span>仅看对比资料齐全
+    </button>
     <button type="button" class="btn-plain" on:click={reset}>重置筛选</button>
     <button type="button" class="btn-plain" on:click={share} aria-live="polite">{copied==="ok"?"已复制链接":"分享当前视图"}</button>
    </div>
@@ -187,13 +205,13 @@ $: compared = fields.filter((key) =>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex (horizontal scrolling requires keyboard access) -->
       <div class="scroll" role="region" aria-label="论文对比表，可横向滚动" tabindex="0">
        <table aria-label="论文对比表">
-        <thead><tr><th scope="col">论文</th>{#each selected as row}<th scope="col"><a href={"/notes/"+row.slug+"/"}>{row.title}</a></th>{/each}</tr></thead>
+        <thead><tr><th scope="col">论文</th>{#each selected as row}<th scope="col"><a href={"/notes/"+row.slug+"/"}>{row.title}</a>{#if row.paper.readingStatus}<small>作者{readingLabel(row.paper.readingStatus)}</small>{/if}</th>{/each}</tr></thead>
         <tbody>
          <tr><th scope="row">来源</th>{#each selected as row}<td>{row.paper.venue??"—"} {row.paper.year??""}</td>{/each}</tr>
          <tr><th scope="row">方向</th>{#each selected as row}<td>{row.directions.join("、")||row.tags?.join("、")||"—"}</td>{/each}</tr>
          <tr><th scope="row">简介</th>{#each selected as row}<td>{row.description}</td>{/each}</tr>
-         {#each compared as f}
-          <tr><th scope="row">{comparisonLabels[f]}</th>{#each selected as row}<td>{row.paper.comparison?.[f]??"未记录"}</td>{/each}</tr>
+         {#each comparisonFields as f}
+          <tr><th scope="row">{comparisonLabels[f]}</th>{#each selected as row}<td>{#if row.paper.comparison?.[f]}{row.paper.comparison[f]}{:else}<span class="missing">笔记未记录</span>{/if}</td>{/each}</tr>
          {/each}
          <tr><th scope="row">资料</th>{#each selected as row}<td>
           {#if row.paper.paperUrl}<a href={row.paper.paperUrl} target="_blank" rel="noopener noreferrer">原文 ↗</a>{/if}
@@ -207,7 +225,7 @@ $: compared = fields.filter((key) =>
     </section>
    {/if}
    {#if !shown.length}
-    <p>没有匹配的论文。请调整关键词或阅读状态，也可到主题分类查找系列导读。</p>
+    <p>没有匹配的论文。请调整关键词或筛选条件，也可到主题分类查找系列导读。</p>
    {:else}
     {#if selected.length>1}
      <button type="button" class="jump" on:click={() => {
@@ -222,9 +240,11 @@ $: compared = fields.filter((key) =>
       <thead><tr><th scope="col">对比</th><th scope="col">笔记 / 论文原题</th><th scope="col">年份 / 来源</th><th scope="col">作者阅读</th><th scope="col">引用</th></tr></thead>
       <tbody>
        {#each shown as row (row.slug)}
+        {@const recorded = comparisonCount(row.paper)}
         <tr class:chosen={chosen.includes(row.slug)}>
          <td><label class="check"><input type="checkbox" aria-label={"对比 "+row.title} checked={chosen.includes(row.slug)} disabled={chosen.length===limit&&!chosen.includes(row.slug)} on:change={()=>toggle(row.slug)} /></label></td>
          <th scope="row"><a href={"/notes/"+row.slug+"/"}>{row.title}</a>
+          <span class="coverage" class:complete={recorded===fieldTotal}>对比 {recorded}/{fieldTotal}</span>
           {#if row.paper.title}<small>{row.paper.title}</small>{/if}
          </th>
          <td>{row.paper.year??"—"} <small>{row.paper.venue??"—"}</small></td>
@@ -264,6 +284,12 @@ $: compared = fields.filter((key) =>
  label{display:grid;gap:5px;min-width:0}
  select,input[type=search],input[readonly]{border:1px solid var(--line);color:var(--ink);background:var(--surface);border-radius:10px;min-height:44px;padding:0 .7rem;min-width:0;width:100%}
  .tools p{margin-right:auto}
+ .full-toggle{display:inline-flex;gap:6px;align-items:center}
+ .full-toggle span{display:grid;place-content:center;width:1em;height:1em;border:1px solid var(--ocean);border-radius:4px;font-size:.9rem}
+ .full-toggle[aria-pressed=true] span{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+ .coverage{display:inline-block;font-size:.8125rem;font-weight:500;margin-left:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+ .coverage.complete{color:var(--blue)}
+ .missing{color:var(--muted)}
  h2{font-size:1rem;font-weight:650;color:var(--ink)}
  .scroll{overflow:auto;max-width:100%;border-block:1px solid var(--line);overscroll-behavior-x:contain}
  table{width:100%;text-align:left;border-collapse:collapse;font-size:.875rem;line-height:1.6}

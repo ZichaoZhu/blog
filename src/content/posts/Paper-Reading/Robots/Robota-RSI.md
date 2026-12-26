@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-21"
 paper:
+  comparison:
+    task: "保持模型权重固定，让机器人积累并复用操作经验。"
+    method: "通过预训练、巩固和后训练，把反复使用的操作步骤整合为可调用的工具。"
+    datasets: "RoboDojo、RoboWild、LIBERO-Long。"
+    metrics: "平均任务进度、完整成功率、模型调用费用和耗时。"
+    findings: "在 RoboWild 新任务的 40 次复测中，从巩固框架起步成功 6 次，从零开始成功 1 次。"
+    limitations: "换到 LIBERO 单臂平台时仍需适配器、平台配置和参数调整。"
   title: "Robota-RSI: Toward Unified Harness Pre-Training, Consolidation, and Post-Training for Robot-Use Agents"
   authors: ["Yunze Liu", "Jing Wang", "Jin Cao", "Haonan Ge", "Wenkun He", "Zhuoyang Zhang", "Dantong Niu", "Yunong Liu", "Boyi Li", "Zhen Dong", "Yuke Zhu", 'Linxi "Jim" Fan', "Song Han", "Han Cai"]
   venue: "arXiv 预印本"

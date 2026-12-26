@@ -10,6 +10,12 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-16"
 paper:
+  comparison:
+    task: "让四足机器人按速度指令运动，并学到自然、节能的步态。"
+    method: "用判别器学习动作风格奖励，与速度跟踪奖励结合，通过 PPO 训练策略。"
+    datasets: "4.5 秒德国牧羊犬动捕数据，经骨架重定向得到机器狗的参考动作。"
+    metrics: "运输成本（COT）、不同速度下的步态和真机抗干扰表现。"
+    findings: "AMP 的 COT 约 0.93–1.12，低于手工奖励的 1.37–1.41，并能随速度自动切换步态。"
   title: "Adversarial Motion Priors Make Good Substitutes for Complex Reward Functions"
   authors: ["Alejandro Escontrela", "Xue Bin Peng", "Wenhao Yu", "Tingnan Zhang", "Atil Iscen", "Ken Goldberg", "Pieter Abbeel"]
   venue: "IROS"

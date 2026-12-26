@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-26"
 paper:
+  comparison:
+    task: "在真机上自动迭代机器人策略，缩短达到目标表现的时间。"
+    method: "先建立安全约束、重置与验证接口，再由编程智能体在多工位并行试验和复用改动。"
+    datasets: "Push-T、真机插针、GPU 插装与 RoboCasa365 仿真。"
+    metrics: "实际耗时、归一化得分、允许重试的成功率。"
+    findings: "从 1 个工位扩至 8 个，Push-T 达到 1.0 分所需时间从约 5 小时缩至约 2 小时。"
+    limitations: "并行增加 token 消耗，单机利用率下降。成功率包含最多 8 次重试。"
   title: "ENPIRE: Agentic Robot Policy Self-Improvement in the Real World"
   authors: ['Wenli Xiao', 'Jia Xie', 'Tonghe Zhang', 'Haotian Lin', 'Letian "Max" Fu', 'Haoru Xue', 'Jalen Lu', 'Yi Yang', 'Cunxi Dai', 'Zi Wang', 'Jimmy Wu', 'Guanzhi Wang', 'S. Shankar Sastry', 'Ken Goldberg', 'Linxi "Jim" Fan', 'Yuke Zhu', 'Guanya Shi']
   venue: CoRL

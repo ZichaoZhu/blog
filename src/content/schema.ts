@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import type { NoteData } from "../utils/note-model";
+import { type NoteData, noteSlugPattern } from "../utils/note-model";
 import { readingStatuses } from "../utils/paper-library";
 export interface ProjectData {
 	title: string;
@@ -71,7 +71,7 @@ const day = z
 export const noteDataSchema: z.ZodType<PostData> = z
 	.object({
 		id: z.string().min(1),
-		slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+		slug: z.string().regex(noteSlugPattern),
 		title: z.string().min(1),
 		description: z.string().default(""),
 		contentKind: z.enum(["note", "collection"]).default("note"),

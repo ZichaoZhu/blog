@@ -4,6 +4,7 @@ import { initIconLoader } from "@/utils/icon-loader";
 import { setupLinkPreload } from "@/utils/navigation-utils";
 import { scrollFunction } from "@/utils/scroll-utils";
 import { pathsEqual, url } from "@/utils/url-utils";
+import { setupViewHistory } from "@/utils/view-history";
 
 /**
  * 进度条：WAAPI 驱动 transform/opacity（合成线程动画）。
@@ -45,41 +46,11 @@ function finishProgressBar(): void {
 	);
 }
 
-// Keep the real href for new tabs. A normal click restores the saved result list.
-function updateSearchReturn(visit?: {
-	from: { url: string };
-	history: { popstate: boolean };
-}): void {
-	const back = document.querySelector<HTMLAnchorElement>(
-		".article-position .back-link",
-	);
-	const label = back?.querySelector("span");
-	if (!back || !label) return;
-	if (
-		visit &&
-		!visit.history.popstate &&
-		visit.from.url.startsWith("/search/?")
-	) {
-		history.replaceState({ ...history.state, fromSearch: visit.from.url }, "");
-	}
-	const from = history.state?.fromSearch;
-	if (typeof from !== "string" || !from.startsWith("/search/?")) return;
-	back.href = from;
-	label.textContent = "返回筛选结果";
-	back.setAttribute("aria-label", label.textContent);
-	back.addEventListener("click", (event) => {
-		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-			return;
-		event.preventDefault();
-		history.back();
-	});
-}
-
 /** The header, background player and audio survive a visit. Read the new
  * section from the replaced main element, including on back/forward. */
 function registerSwupHooks(): void {
 	setupLinkPreload(window.swup);
-	updateSearchReturn();
+	setupViewHistory(window.swup);
 	window.swup.hooks.on("visit:start", () => {
 		startProgressBar();
 		for (const panel of document.querySelectorAll(
@@ -97,7 +68,6 @@ function registerSwupHooks(): void {
 		scheduleContentOverflowEnhancements();
 		initIconLoader();
 	});
-	window.swup.hooks.on("page:view", updateSearchReturn);
 	window.swup.hooks.on("page:view", () => {
 		document.body.classList.toggle(
 			"is-home",

@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-07"
 paper:
+  comparison:
+    task: "缩小仿真教师程序与模仿它的学生策略之间的成功率差距。"
+    method: "对齐师生轨迹，定位学生最先偏离的步骤，修改教师代码和示范后重新训练。"
+    datasets: "11 项单任务、LIBERO-Long、RoboTwin 2.0，以及两项真机迁移测试。"
+    metrics: "留出场景的平均任务成功率。"
+    findings: "11 项单任务的学生平均成功率从 31.4% 升至 98.0%，接近初始教师的 99.1%。"
+    limitations: "每项任务或套件只运行一次改进流程，尚未验证在新物体、新环境下的泛化。"
   title: "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates"
   authors: ["Xinyue Zhu", "Shuangyu Xie", "Kaiyuan Chen", "Uksang Yoo", "Yuke Zhu", "Linxi “Jim” Fan", "Spencer Huang", "Ken Goldberg"]
   venue: "arXiv 预印本"

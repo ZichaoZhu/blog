@@ -10,6 +10,9 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-14"
 paper:
+  comparison:
+    task: "让低成本四足机器人在视觉信号不稳定时跨沟和攀高台。"
+    method: "用 Transformer 和 GRU 融合深度图与本体感知，同时重构地形高度图和预测下一刻本体状态。"
   title: "PIE: Parkour with Implicit-Explicit Learning Framework for Legged Robots"
   authors: ["Shixin Luo", "Songbo Li", "Ruiqi Yu", "Zhicheng Wang", "Jun Wu", "Qiuguo Zhu"]
   venue: "IEEE Robotics and Automation Letters"

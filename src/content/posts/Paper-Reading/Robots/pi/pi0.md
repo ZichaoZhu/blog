@@ -9,6 +9,13 @@ tags: [VLA, π 系列, 流匹配]
 visibility: published
 author: Goongmly
 paper:
+  comparison:
+    task: "让一个视觉语言动作模型适配叠衣、收餐桌等多种操作。"
+    method: "在 PaliGemma 上加入动作专家，用流匹配生成连续动作块，先跨机器人预训练再按任务微调。"
+    datasets: "约 1 万小时自采示范、公开数据和目标任务示范。"
+    metrics: "平均任务进度，允许部分完成得分。"
+    findings: "目标任务示范为 1、5、10 小时时，机器人预训练均提高平均任务进度。"
+    limitations: "收益随任务而变，部分微波炉任务设置没有改善。"
   title: "π0: A Vision-Language-Action Flow Model for General Robot Control"
   venue: RSS
   year: 2025

@@ -30,8 +30,8 @@ function trackReading(
 	renderBookmark();
 	bookmark.addEventListener(
 		"click",
-		() => {
-			if (!setBookmarked(slug, !getRecord()?.bookmarkedAt))
+		async () => {
+			if (!(await setBookmarked(slug, !getRecord()?.bookmarkedAt)))
 				return unavailable();
 			renderBookmark();
 		},
@@ -66,7 +66,13 @@ function trackReading(
 		}
 	}
 	// Opening the page at the top must not erase a previously saved position.
-	if (!rememberReading(slug)) return unavailable();
+	const record = (progress?: number) => {
+		void rememberReading(slug, progress).then((ok) => {
+			if (!ok) unavailable();
+		});
+	};
+	record();
+	let locatedAt: number | undefined;
 	let timer = 0;
 	let pending: number | undefined;
 	let last = saved;
@@ -75,11 +81,13 @@ function trackReading(
 		timer = 0;
 		if (!pending || pending === last) return;
 		last = pending;
-		if (!rememberReading(slug, pending)) unavailable();
+		record(pending);
 	}
 	window.addEventListener(
 		"scroll",
 		() => {
+			if (window.scrollY === locatedAt) return;
+			locatedAt = undefined;
 			if (window.scrollY <= 0) return;
 			pending = Math.min(100, Math.round((window.scrollY / length()) * 100));
 			if (!timer) timer = window.setTimeout(flush, 400);
@@ -88,6 +96,10 @@ function trackReading(
 	);
 	window.addEventListener("pagehide", flush, { signal });
 	signal.addEventListener("abort", flush, { once: true });
+	// Inspecting an annotation should leave the last reading position intact.
+	return () => {
+		locatedAt = window.scrollY;
+	};
 }
 
 class ReadingTools extends HTMLElement {
@@ -104,9 +116,9 @@ class ReadingTools extends HTMLElement {
 		const error = (message: string) => {
 			part(this, ".reader-error").textContent = message;
 		};
-		trackReading(this, article, slug, signal, error);
+		const preserveProgress = trackReading(this, article, slug, signal, error);
 		attachPdf(this, signal, error);
-		attachAnnotations(this, body, slug, signal);
+		attachAnnotations(this, body, slug, signal, preserveProgress);
 		attachFind(this, body, signal);
 		this.querySelector("[data-print]")?.addEventListener(
 			"click",

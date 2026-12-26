@@ -30,12 +30,14 @@ const groups = [
   {groups.map(group=><button type="button" data-key={group.key} aria-pressed={group.key==="all"}>{group.name}</button>)}
   <button type="button" data-key="recent" aria-pressed="false">最近阅读</button>
   <button type="button" data-key="saved" aria-pressed="false">收藏</button>
+  <a class="my-reading" href="/reading/">我的阅读 <span aria-hidden="true">›</span></a>
  </div>
  <div class="feed">{groups[0] && <NoteList notes={groups[0].items.slice(0,8)} showUpdated/>}</div>
  {groups.slice(1).map(group=><template data-key={group.key}><NoteList notes={group.items.slice(0,8)} showUpdated/></template>)}
  <section hidden class="personal" aria-label="本机阅读记录">
   <p class="message" role="status"></p><ol></ol>
  </section>
+ <a class="my-reading more" hidden href="/reading/"></a>
 </home-reading>
 <script>
  import {readReadingRecords, READING_CHANGE, setBookmarked} from "../../utils/reader-store";
@@ -59,6 +61,7 @@ const groups = [
     const template=this.querySelector<HTMLTemplateElement>('template[data-key="'+this.selected+'"]');
     feed.hidden=!template;
     this.querySelector<HTMLElement>('.personal')!.hidden=!!template;
+    this.querySelector<HTMLElement>('.more')!.hidden=true;
     if(template)feed.replaceChildren(template.content.cloneNode(true));
     else this.refresh();
    };
@@ -90,7 +93,12 @@ const groups = [
     this.refresh();
     return;
    }
+   const more=this.querySelector<HTMLAnchorElement>('.more')!;
+   more.href="/reading/?view="+this.selected;
+   more.textContent=saved?"查看全部收藏与分类 ›":"查看全部阅读记录 ›";
+   more.hidden=false;
    for(const record of records){
+    if(list.childElementCount===10)break;
     const title=this.titles?.get(record.slug);
     if(!title)continue;
     const li=document.createElement('li');
@@ -104,7 +112,7 @@ const groups = [
      const button=document.createElement('button');
      button.textContent="取消收藏";
      button.setAttribute("aria-label","取消收藏 "+title);
-     button.onclick=()=>{if(!setBookmarked(record.slug,false))message.textContent="浏览器未允许保存更改。"};
+     button.onclick=async()=>{if(!await setBookmarked(record.slug,false))message.textContent="浏览器未允许保存更改。"};
      li.append(button);
     }
     list.append(li);
@@ -117,6 +125,9 @@ const groups = [
 <style>
  home-reading{display:block}
  .switch:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;padding:14px 0 3px}
+ .my-reading{color:var(--blue);font-size:.875rem;padding:8px 10px;border-radius:9px;font-weight:580;margin-left:auto;white-space:nowrap}
+ .my-reading:hover,.my-reading:focus-visible{background:var(--soft)}
+ .more:not([hidden]){display:block;width:fit-content;margin:12px auto}
  .switch button,.personal :global(button){border-radius:9px;padding:8px 12px;min-height:38px;font-size:.875rem;color:var(--sub);font-weight:550;transition:background var(--ease)}
  button[aria-pressed=true],.switch button:is(:hover,:focus-visible),.personal :global(button:hover){background:var(--soft);color:var(--blue)}
  button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ocean)}
@@ -127,4 +138,5 @@ const groups = [
  .personal :global(a:hover){color:var(--blue)}
  .personal :global(span){color:var(--muted);font-size:.8125rem}
  @media(max-width:520px){.switch:not([hidden]){gap:0;justify-content:space-between;padding:5px 0}.switch button{font-size:.8125rem;padding:6px 3px;min-height:42px}}
+ @media(max-width:350px){.switch .my-reading{font-size:.8125rem;padding:9px 2px}.switch .my-reading span{display:none}}
 </style>

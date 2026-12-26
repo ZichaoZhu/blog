@@ -1,9 +1,12 @@
-/** Only public identifiers and position data go into the shared reading shelf. */
+import { noteSlugPattern } from "./note-model";
+
+/** Keep annotations separate from the small list used on the home page. */
 export interface ReadingRecord {
 	slug: string;
 	progress: number;
 	lastRead: number;
 	bookmarkedAt: number;
+	folder?: string;
 }
 export interface ReaderMark {
 	start: number;
@@ -13,23 +16,29 @@ export interface ReaderMark {
 	highlighted?: boolean;
 }
 export const READING_CHANGE = "goongmly:reading-change";
-const shelf = "goongmly:reading:v1";
-export const marksKey = (slug: string) => `goongmly:annotations:v1:${slug}`;
+export const shelf = "goongmly:reading:v1";
+export const marksPrefix = "goongmly:annotations:v1:";
+export const marksKey = (slug: string): string => marksPrefix + slug;
+export const validSlug = (value: unknown): value is string =>
+	typeof value === "string" && noteSlugPattern.test(value);
 const isNatural = (x: unknown): x is number =>
 	typeof x === "number" && Number.isSafeInteger(x) && x >= 0;
-function isRecord(x: unknown): x is ReadingRecord {
+export function isRecord(x: unknown): x is ReadingRecord {
 	if (!x || typeof x !== "object") return false;
 	const r = x as Partial<ReadingRecord>;
 	return (
-		typeof r.slug === "string" &&
-		!!r.slug &&
+		validSlug(r.slug) &&
+		(r.folder === undefined ||
+			(typeof r.folder === "string" &&
+				!!r.folder.trim() &&
+				r.folder.length <= 40)) &&
 		isNatural(r.progress) &&
 		r.progress <= 100 &&
 		isNatural(r.lastRead) &&
 		isNatural(r.bookmarkedAt)
 	);
 }
-function isMark(x: unknown): x is ReaderMark {
+export function isMark(x: unknown): x is ReaderMark {
 	if (!x || typeof x !== "object") return false;
 	const m = x as Partial<ReaderMark>;
 	return (
@@ -58,29 +67,98 @@ function saveList(key: string, items: ReadingRecord[] | ReaderMark[]): boolean {
 		return false;
 	}
 }
-export const readReadingRecords = (): ReadingRecord[] =>
-	readList(shelf, isRecord) ?? [];
+export const readShelf = (): ReadingRecord[] | null =>
+	readList(shelf, isRecord);
+export const readReadingRecords = (): ReadingRecord[] => readShelf() ?? [];
 export const readMarks = (slug: string): ReaderMark[] | null =>
 	readList(marksKey(slug), isMark);
-export const saveMarks = (slug: string, marks: ReaderMark[]): boolean =>
+export const writeMarks = (slug: string, marks: ReaderMark[]): boolean =>
 	saveList(marksKey(slug), marks);
-function update(slug: string, fields: Partial<ReadingRecord>): boolean {
-	const items = readList(shelf, isRecord);
-	if (!items) return false;
-	let record = items.find((r) => r.slug === slug);
-	if (!record) {
-		record = { slug, progress: 0, lastRead: 0, bookmarkedAt: 0 };
-		items.push(record);
-	}
-	Object.assign(record, fields);
+export function saveShelf(items: ReadingRecord[]): boolean {
 	if (!saveList(shelf, items)) return false;
 	window.dispatchEvent(new Event(READING_CHANGE));
 	return true;
 }
-export const setBookmarked = (slug: string, active: boolean): boolean =>
-	update(slug, { bookmarkedAt: active ? Date.now() : 0 });
-export const rememberReading = (slug: string, progress?: number): boolean =>
+async function update(
+	slug: string,
+	fields: Partial<ReadingRecord>,
+): Promise<boolean> {
+	return withReadingLock(() => {
+		const items = readShelf();
+		if (!items) return false;
+		let record = items.find((r) => r.slug === slug);
+		if (!record) {
+			record = { slug, progress: 0, lastRead: 0, bookmarkedAt: 0 };
+			items.push(record);
+		}
+		Object.assign(record, fields);
+		return saveShelf(items);
+	}).catch(() => false);
+}
+export const setFolder = (slug: string, name: string): Promise<boolean> =>
+	update(slug, { folder: name.trim() || undefined });
+export const setBookmarked = (
+	slug: string,
+	active: boolean,
+): Promise<boolean> =>
+	update(
+		slug,
+		active
+			? { bookmarkedAt: Date.now() }
+			: { bookmarkedAt: 0, folder: undefined },
+	);
+export const rememberReading = (
+	slug: string,
+	progress?: number,
+): Promise<boolean> =>
 	update(slug, {
 		lastRead: Date.now(),
 		...(progress === undefined ? {} : { progress }),
 	});
+
+// Imports and edits share a lock. Compare the specific mark inside the lock,
+// not a stale copy of the whole article captured when the dialog was opened.
+export async function withReadingLock<T>(change: () => T): Promise<T> {
+	// Plain HTTP LAN previews do not expose Web Locks.
+	return navigator.locks
+		? navigator.locks.request("goongmly:annotations", change)
+		: change();
+}
+export const markId = (m: ReaderMark): string => `${m.start}:${m.quote}`;
+export function sameMark(a: ReaderMark | null, b: ReaderMark | null): boolean {
+	if (!a || !b) return a === b;
+	return (
+		markId(a) === markId(b) &&
+		a.note === b.note &&
+		(a.highlighted !== false) === (b.highlighted !== false)
+	);
+}
+type MarkResult =
+	| { state: "error" }
+	| { state: "saved"; marks: ReaderMark[] }
+	| { state: "conflict"; marks: ReaderMark[]; current: ReaderMark | null };
+
+export async function commitMark(
+	slug: string,
+	original: ReaderMark | null,
+	next: ReaderMark | null,
+): Promise<MarkResult> {
+	return withReadingLock<MarkResult>(() => {
+		const marks = readMarks(slug);
+		if (!marks) return { state: "error" };
+		const target = original ?? next;
+		if (!target) return { state: "error" };
+		const id = markId(target);
+		const index = marks.findIndex((m) => markId(m) === id);
+		const current = marks[index] ?? null;
+		if (sameMark(current, next)) return { state: "saved", marks };
+		if (!sameMark(current, original))
+			return { state: "conflict", marks, current };
+		if (index >= 0) marks.splice(index, 1);
+		if (next) marks.push(next);
+		marks.sort((a, b) => a.start - b.start);
+		return writeMarks(slug, marks)
+			? { state: "saved", marks }
+			: { state: "error" };
+	}).catch(() => ({ state: "error" as const }));
+}

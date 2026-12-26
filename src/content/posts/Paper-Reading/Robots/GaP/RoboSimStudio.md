@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-03"
 paper:
+  comparison:
+    task: "用真实视频构建可试演的机器人操作仿真，并依靠真机回放修正场景假设。"
+    method: "编程智能体建模，GaP 跨布局与材料参数调试策略，再根据真机失败视频修改约束。"
+    datasets: "18 个接触操作场景的演示，以及双臂擦拭任务的 30 种布局。"
+    metrics: "建模耗时、仿真擦拭面积占比。"
+    findings: "仿真反馈迭代 14 轮后，擦拭面积占比从 0% 提高到 100%。真机回放揭示了固定支架假设的问题。"
+    limitations: "仿真到真机只试了擦拭任务，仿真与实物的一致性主要靠定性观察。"
   title: "RoboSimStudio: An Interactive Toolkit for Human and Agent Rapid Real2Sim of Robot Manipulation Tasks"
   authors: ["Kaiyuan Chen", "Shuangyu Xie", "Uksang Yoo", "Xinyue Zhu", "Cael Magner", "Alvin Zhu", "Daehwa Kim", "Eric Heiden", "Erwin Coumans", "Miles Macklin", "Spencer Huang", "Ken Goldberg"]
   venue: "arXiv 预印本 · CoRL 2026 Late-Breaking Results"

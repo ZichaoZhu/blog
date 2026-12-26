@@ -29,7 +29,13 @@ export const comparisonLabels = {
 	limitations: "局限",
 } as const;
 export type ComparisonField = keyof typeof comparisonLabels;
+export const comparisonFields = Object.keys(
+	comparisonLabels,
+) as ComparisonField[];
 type Paper = NonNullable<NoteData["paper"]>;
+export function comparisonCount(paper: Paper): number {
+	return comparisonFields.filter((field) => paper.comparison?.[field]).length;
+}
 export interface LibraryEntry
 	extends Pick<NoteData, "title" | "slug" | "description" | "date" | "tags"> {
 	paper: Paper;
@@ -42,12 +48,15 @@ export function selectPapers(
 	query: string,
 	status: string,
 	sort: LibrarySort,
+	completeOnly = false,
 ): LibraryEntry[] {
 	const id = paperIdentifier(query);
 	const terms = query.trim().toLowerCase().split(/\s+/);
 	const list = rows.filter(
 		({ title, description, tags, directions, paper: p }) => {
 			if (status && status !== (p.readingStatus ?? "unknown")) return false;
+			if (completeOnly && comparisonCount(p) < comparisonFields.length)
+				return false;
 			const links = [p.arxivUrl, p.doiUrl, p.paperUrl];
 			if (id) return links.some((link) => link && paperIdentifier(link) === id);
 			const search = [

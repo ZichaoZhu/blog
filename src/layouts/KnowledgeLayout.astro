@@ -20,6 +20,7 @@ const context =
 	getSidebarContext(await getKnowledgeIndex(), Astro.url.pathname);
 ---
 <MainGridLayout title={title} description={description} hideHeading={true} sidebarContext={context}>
+ <slot slot="head" name="head" />
  <section class="knowledge-shell">
   <div class:list={["knowledge-layout-surface",{"knowledge-directory":directory}]}>
    <header class="knowledge-directory-header"><h1>{title}</h1>{description && <p>{description}</p>}</header>

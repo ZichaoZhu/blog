@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-11-24"
 paper:
+  comparison:
+    task: "让视觉语言模型通过多轮交互直接操控机械臂。"
+    method: "模型逐轮给出位姿增量和夹爪指令。用整回合成败做组内强化学习，逐步引入长程与双臂任务。"
+    datasets: "LIBERO、LIBERO-Pro、RoboDojo 和双臂 YAM 真机。"
+    metrics: "任务成功率、上下文耗尽导致的失败回合数。"
+    findings: "LIBERO 的 2,000 回合中，成功率从 1.6% 提高到 74.4%。加入 RoboDojo 训练的最终模型在真机上成功 18/30 次。"
+    limitations: "完整 RoboDojo 测试中，540 个回合有 370 个耗尽 256k 上下文。真机只覆盖一个本体和两类任务。"
   title: "Training Reasoning Models in Simulation to Natively Use Real Robots"
   authors: ["Jiaming Tang", "Zhuoyang Zhang", "Junxian Guo", "Fangzhou Zhao", "Yilong Zhao", "Zekai Li", "Xingyang Li", "Yuyang Zhao", "Song Bian", "Zhijian Liu", "Song Han"]
   venue: "arXiv 预印本"

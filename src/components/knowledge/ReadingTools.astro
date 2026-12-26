@@ -62,11 +62,17 @@ const source = paper?.paperUrl || paper?.arxivUrl || paper?.doiUrl;
       <strong>划线与批注</strong>
       <button type="button" data-close aria-label="关闭批注"><Icon name="material-symbols:close-rounded" is:inline aria-hidden="true"/></button>
     </header>
-    <p class="reader-hint">点击正文中的划线即可修改。取消划线后，文字批注仍保留在这里。清除浏览器站点数据会移除记录。</p>
+    <p class="reader-hint">点击正文中的划线即可修改。取消划线后，文字批注仍保留在这里。清除站点数据会移除记录。</p>
+    <a class="manage-marks" href="/reading/">全部批注与备份 <span aria-hidden="true">›</span></a>
     <p class="reader-error" role="status"></p>
     <form hidden>
       <blockquote></blockquote>
       <label>私人批注<textarea rows="4" placeholder="记录想法，留空则只保存划线"></textarea></label>
+      <div class="mark-conflict" role="alert" hidden>
+        <strong>另一标签页已更改这条批注</strong>
+        <p></p>
+        <button type="button" data-use-current>保留另一页的更改</button>
+      </div>
       <footer><button type="button" data-cancel>取消</button><button type="submit">保存</button></footer>
     </form>
     <div data-marks></div>

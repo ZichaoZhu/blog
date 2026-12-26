@@ -10,6 +10,13 @@ visibility: published
 author: Goongmly
 date: "2026-12-18"
 paper:
+  comparison:
+    task: "在成功轨迹很少时，从机器人操作的中间进展学习。"
+    method: "用仿真状态计算阶段进度和净变化，长期停滞时提前结束回合，并把大模型的成功经验蒸馏给小模型。"
+    datasets: "LIBERO-Spatial、LIBERO-PRO、RoboDojo 双臂拾取与 OpenARM 真机任务。"
+    metrics: "各任务成功率。"
+    findings: "LIBERO-Spatial 上 Neso-4B 与 27B 分别达到 71.6% 和 70.6%，RoboDojo 上则为 8.7% 和 60.0%。"
+    limitations: "进度评分规则由人设计，真机仅报告 27B 的结果，40 次尝试成功 12 次。"
   readingStatus: tree
   title: "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning"
   authors: ["Kehan Li", "Kun Xiang", "Zesen Cheng", "Pengchong Qiao", "Minghao Zhu", "Bohan Hou", "Xin Li", "Minghua Zeng", "Siteng Huang", "Yaxi Zhao", "Xu Wang", "Siheng Li", "Chengju Liu", "Jianfei Yang", "Deli Zhao", "Mingxiu Chen"]

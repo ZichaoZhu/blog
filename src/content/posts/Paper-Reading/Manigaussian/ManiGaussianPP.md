@@ -10,6 +10,13 @@ visibility: "published"
 author: "Goongmly"
 date: "2026-04-22"
 paper:
+  comparison:
+    task: "为双臂协作分配角色并预测各自对场景的影响。"
+    method: "分层高斯世界模型结合主导臂和跟随臂的分工来建模多体动力学。"
+    datasets: "RLBench² 的 10 个双臂任务及 9 项真机任务。"
+    metrics: "平均成功率、平均排名。"
+    findings: "RLBench² 成功率从 ManiGaussian 的 18.8% 提高到 35.6%，真机平均为 62.22%。"
+    limitations: "刚体假设在叠衣等柔性物体操作中仍有局限。"
   title: "ManiGaussian++: General Robotic Bimanual Manipulation with Hierarchical Gaussian World Model"
   authors: ["Tengbo Yu", "Guanxing Lu", "Zaijia Yang", "Haoyuan Deng", "Season Si Chen", "Jiwen Lu", "Wenbo Ding", "Guoqiang Hu", "Yansong Tang", "Ziwei Wang"]
   venue: "IROS"
