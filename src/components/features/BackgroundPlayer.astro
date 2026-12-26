@@ -1,10 +1,8 @@
 ---
-import { getImage } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import desktopBackground from "@/assets/images/DesktopWallpaper/seaside-bookshop-desktop.jpg";
+import BackgroundToggle from "@/components/controls/BackgroundToggle.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { getFallbackFormat, getImageQuality } from "@/utils/image-utils";
 
 export interface Props {
 	playerUrl: string | string[];
@@ -15,14 +13,6 @@ const { playerUrl, playerMode = "order" } = Astro.props;
 
 const urls = Array.isArray(playerUrl) ? playerUrl : [playerUrl];
 const hasMultiple = urls.length > 1;
-const urlsJson = JSON.stringify(urls);
-const poster = await getImage({
-	src: desktopBackground,
-	width: 1920,
-	format: getFallbackFormat(),
-	quality: getImageQuality(),
-});
-
 const tPrev = i18n(I18nKey.videoPrev);
 const tNext = i18n(I18nKey.videoNext);
 const tLoadError = i18n(I18nKey.videoLoadError);
@@ -30,14 +20,15 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 
 {
 	urls.length > 0 && (
-		<div id="bg-player">
+		<div id="bg-player" data-urls={JSON.stringify(urls)} data-mode={playerMode}>
 			<div
 				id="bg-player-overlay"
-				class="absolute inset-0 z-15 overflow-hidden pointer-events-none transition-opacity duration-500 ease-in-out opacity-0"
+				class="absolute inset-0 z-1 overflow-hidden pointer-events-none transition-opacity duration-150 ease-in-out opacity-0"
 			>
-				<video id="bg-player-video" preload="none" muted playsinline loop poster={poster.src} class="size-full object-cover"></video>
+				<video id="bg-player-video" preload="none" muted playsinline loop={!hasMultiple} aria-hidden="true" class="size-full object-cover"></video>
 			</div>
 
+			<BackgroundToggle />
 			<div id="bg-player-controls" class="absolute bottom-4 left-4 z-30 flex items-center gap-1.5 group">
 				{hasMultiple && (
 					<button
@@ -64,7 +55,7 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 
 			<div
 				id="bg-player-toast"
-				class="fixed bottom-20 left-1/2 -translate-x-1/2 z-100 px-4 py-2 rounded-lg bg-black/70 text-white text-sm backdrop-blur-sm opacity-0 transition-opacity duration-300 pointer-events-none"
+				role="status" aria-hidden="true" class="absolute bottom-2 left-2 z-20 max-w-[72%] px-3 py-1.5 rounded-lg bg-black/70 text-white text-sm opacity-0 transition-opacity pointer-events-none"
 			>
 				{tLoadError}
 			</div>
@@ -72,177 +63,132 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 	)
 }
 
-<script is:inline define:vars={{ urls: urlsJson, playerMode, hasMultiple }}>
-	(() => {
-		var urlList = JSON.parse(urls);
-		if (!urlList.length) return;
-		var isMultiple = urlList.length > 1;
+<script>
+	import { readEffectsState, shouldPlayBackground, type VideoChoice } from "@/utils/effects-state";
 
-		var overlay = document.getElementById("bg-player-overlay");
-		var video = document.getElementById("bg-player-video");
-		var prevBtn = document.getElementById("bg-prev-btn");
-		var nextBtn = document.getElementById("bg-next-btn");
-		var toast = document.getElementById("bg-player-toast");
+	// 视频和导航栏都在 Swup 替换区域之外，只绑定一次。
+	function setupVideo(player: HTMLElement, video: HTMLVideoElement) {
+		const urls: string[] = JSON.parse(player.dataset.urls!);
+		const desktop = matchMedia("(min-width: 1024px)");
+		const button = player.querySelector<HTMLButtonElement>("[data-video-play]")!;
+		const overlay = document.getElementById("bg-player-overlay")!;
+		const toast = document.getElementById("bg-player-toast")!;
+		let choice: VideoChoice = "auto";
+		let ready = false;
+		let playing = false;
+		let index = 0;
+		let failures = 0;
+		let toastTimer: number;
 
-		if (!video) return;
-
-		// 防止 is:inline 脚本重复注册监听器（Swup 导航会重新执行脚本）
-		if (video.getAttribute("data-player-init")) return;
-		video.setAttribute("data-player-init", "true");
-
-		var isPlaying = false;
- var userPaused=false;
-		var currentIndex = 0;
-		var errorCount = 0;
-		var toastTimer = null;
-
-		function showToast() {
-			if (!toast) return;
-			toast.classList.remove("opacity-0");
-			toast.classList.add("opacity-100");
-			if (toastTimer) clearTimeout(toastTimer);
-			toastTimer = setTimeout(function () {
-				toast.classList.remove("opacity-100");
-				toast.classList.add("opacity-0");
-			}, 3000);
-		}
-
-		function pickIndex(except) {
-			if (urlList.length <= 1) return 0;
-			if (playerMode === "random") {
-				var n;
-				do { n = Math.floor(Math.random() * urlList.length); } while (n === except);
-				return n;
+		function setPlaying(value: boolean) {
+			playing = value;
+			document.documentElement.toggleAttribute("data-bg-video-playing", value);
+			const label = value ? button.dataset.videoPause! : button.dataset.videoPlay!;
+			button.title = label;
+			button.setAttribute("aria-label", label);
+			if (!value) {
+				video.pause();
+				overlay.classList.add("opacity-0");
 			}
-			return (except + 1) % urlList.length;
 		}
 
-		function prevIndex() {
-			if (urlList.length <= 1) return 0;
-			if (playerMode === "random") return pickIndex(currentIndex);
-			return (currentIndex - 1 + urlList.length) % urlList.length;
-		}
-
-		function syncAttr() {
-			document.body.toggleAttribute("data-bg-video-playing", isPlaying);
-			document.documentElement.toggleAttribute("data-bg-video-playing", isPlaying);
-			window.dispatchEvent(new CustomEvent("bg-player-state-change", { detail: { playing: isPlaying } }));
-		}
-
-		function doPlay() {
-			if(video.getAttribute("src")!==urlList[currentIndex])video.src = urlList[currentIndex];
+		function play() {
+			setPlaying(true);
+			if (video.getAttribute("src") !== urls[index] || video.error) {
+				video.src = urls[index];
+			}
 			video.muted = true;
-			video.play()
-				.then(function () { video.muted = true; })
-				.catch(function () { isPlaying = false; syncAttr(); });
+			video.play().catch((error: DOMException) => {
+				// 用户已暂停或切换视频时，旧请求会被浏览器中止。媒体加载失败由 error 事件处理。
+				if (error.name === "AbortError" || video.error) return;
+				choice = "pause";
+				setPlaying(false);
+			});
 		}
 
-		function switchTrack(index) {
-			if (index < 0 || index >= urlList.length) return;
-			currentIndex = index;
-			if (isPlaying) {
-				doPlay();
-			} else {
-				video.src = urlList[currentIndex];
-				video.load();
-			}
+		function sync() {
+			const state = readEffectsState();
+			const home = document.body.classList.contains("is-home");
+			const enabled = document.documentElement.dataset.wallpaperMode !== "none";
+			const poster = document.querySelector<HTMLImageElement>("#banner-dim-container img");
+			const next = enabled && shouldPlayBackground(state, choice, desktop.matches, home, ready && !!poster?.complete);
+			if (next === playing) return;
+			if (next) play();
+			else setPlaying(false);
 		}
 
-		function toggle() {
-			isPlaying = !isPlaying;
- userPaused=!isPlaying;
-			if (isPlaying) {
-				if (currentIndex >= urlList.length) currentIndex = 0;
-				syncAttr();
-				if (overlay) { overlay.classList.remove("opacity-0"); overlay.classList.add("opacity-100"); }
-				requestAnimationFrame(function () { doPlay(); });
-			} else {
-				video.pause();
-				if (overlay) { overlay.classList.remove("opacity-100"); overlay.classList.add("opacity-0"); }
-				syncAttr();
+		function changeTrack(step: number) {
+			if (player.dataset.mode === "random" && urls.length > 1) {
+				step = 1 + Math.floor(Math.random() * (urls.length - 1));
 			}
+			index = (index + step + urls.length) % urls.length;
+			if (playing) play();
 		}
 
-		function onEnded() {
-			if (isMultiple) {
-				currentIndex = pickIndex(currentIndex);
-				doPlay();
-			} else {
-				isPlaying = false;
-				if (overlay) { overlay.classList.remove("opacity-100"); overlay.classList.add("opacity-0"); }
-				syncAttr();
+		button.hidden = false;
+		button.addEventListener("click", () => {
+			choice = playing ? "pause" : "play";
+			failures = 0;
+			sync();
+		});
+		document.getElementById("bg-prev-btn")?.addEventListener("click", () => changeTrack(-1));
+		document.getElementById("bg-next-btn")?.addEventListener("click", () => changeTrack(1));
+		video.addEventListener("ended", () => changeTrack(1));
+		video.addEventListener("playing", () => {
+			failures = 0;
+			// 静图由 WallpaperSection 按设备加载，首帧就绪后才覆盖它。
+			if (playing) overlay.classList.remove("opacity-0");
+		});
+		video.addEventListener("error", () => {
+			if (!playing) return;
+			if (++failures < urls.length) {
+				changeTrack(1);
+				return;
 			}
-		}
-
-		function onError() {
-			errorCount++;
-			if (isMultiple && errorCount < urlList.length) {
-				// 多视频模式下自动尝试下一个
-				currentIndex = pickIndex(currentIndex);
-				video.src = urlList[currentIndex];
-				video.load();
-			} else {
-				// 所有视频都失败或只有单个视频
-				isPlaying = false;
-				if (overlay) { overlay.classList.remove("opacity-100"); overlay.classList.add("opacity-0"); }
-				syncAttr();
-				showToast();
-			}
-		}
-
-		function syncEffects(e) {
-   var state=e && e.detail;
-   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   var saved=localStorage.getItem('firefly-effects');
-   var enabled=state ? state.enabled : !document.hidden && saved!=='off' && (saved==='on'||!reduced);
-   var saveData=navigator.connection && navigator.connection.saveData;
-   var shouldPlay=enabled&&!saveData&&!userPaused&&document.body.classList.contains('is-home');
-   if(shouldPlay&&!isPlaying){isPlaying=true;syncAttr();overlay?.classList.replace('opacity-0','opacity-100');doPlay();}
-   else if(!shouldPlay){isPlaying=false;video.pause();overlay?.classList.replace('opacity-100','opacity-0');syncAttr();}
-  }
-  window.addEventListener('firefly:effects-change',syncEffects);
-  window.addEventListener('firefly:page-view',()=>syncEffects());
-  syncEffects();
-
-  // 监听导航栏播放按钮事件
-		window.addEventListener("bg-player-toggle", toggle);
-		video.addEventListener("ended", onEnded);
-		video.addEventListener("error", onError);
-		// 播放成功时重置错误计数
-		video.addEventListener("playing", function () { errorCount = 0; });
-		if (prevBtn) prevBtn.addEventListener("click", function () { switchTrack(prevIndex()); });
-		if (nextBtn) nextBtn.addEventListener("click", function () { switchTrack(pickIndex(currentIndex)); });
-
-		// 切换壁纸模式时停止播放
-		window.addEventListener("wallpaperModeChange", function (e) {
-			if (e.detail && e.detail.mode === "none" && isPlaying) {
-				isPlaying = false;
-				video.pause();
-				if (overlay) { overlay.classList.remove("opacity-100"); overlay.classList.add("opacity-0"); }
-				syncAttr();
-			}
+			choice = "pause";
+			setPlaying(false);
+			toast.removeAttribute("aria-hidden");
+			toast.classList.remove("opacity-0");
+			clearTimeout(toastTimer);
+			toastTimer = window.setTimeout(() => {
+				toast.classList.add("opacity-0");
+				toast.setAttribute("aria-hidden", "true");
+			}, 3000);
 		});
 
-		// 动态控制 prev/next 按钮显示
-		if (!isMultiple) {
-			if (prevBtn) prevBtn.style.display = "none";
-			if (nextBtn) nextBtn.style.display = "none";
+		function resetManualPlay() {
+			if (choice === "play") choice = "auto";
+			sync();
 		}
 
-		function cleanup() {
-			// 视频仍在播放时保留属性，供 Navbar 同步按钮状态
-			if (!isPlaying) {
-				document.body.removeAttribute("data-bg-video-playing");
-				document.documentElement.removeAttribute("data-bg-video-playing");
+		// 由内页软导航到首页时，图片在 Swup 替换后才开始加载。
+		document.getElementById("banner-images-container")!.addEventListener("load", sync, true);
+		window.addEventListener("firefly:effects-change", sync);
+		window.addEventListener("wallpaperModeChange", sync);
+		window.addEventListener("firefly:page-view", () => {
+			resetManualPlay();
+			if (!document.body.classList.contains("is-home") && video.hasAttribute("src")) {
+				video.removeAttribute("src");
+				video.load();
 			}
-		}
-		document.addEventListener("astro:before-swap", cleanup);
-	})();
-</script>
+		});
+		desktop.addEventListener("change", resetManualPlay);
 
-<style>
-	:global([data-bg-video-playing] #banner-images-container) {
-		opacity: 0 !important;
-		transition: opacity 0.5s ease;
+		// 先完成首屏图片和正文绘制，再允许桌面首页自动请求视频。
+		function afterLoad() {
+			requestAnimationFrame(() => {
+				const enableAutoplay = () => {
+					ready = true;
+					sync();
+				};
+				if ("requestIdleCallback" in window) requestIdleCallback(enableAutoplay);
+				else requestAnimationFrame(enableAutoplay);
+			});
+		}
+		if (document.readyState === "complete") afterLoad();
+		else window.addEventListener("load", afterLoad, { once: true });
 	}
-</style>
+	const player = document.getElementById("bg-player");
+	const video = document.getElementById("bg-player-video");
+	if (player && video instanceof HTMLVideoElement) setupVideo(player, video);
+</script>

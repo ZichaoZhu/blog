@@ -12,7 +12,7 @@ body.immersive-reading {
 }
 
 /* 隐藏页面 chrome，只留文章卡片 */
-body.immersive-reading #top-row,
+body.immersive-reading #navbar,
 body.immersive-reading #navbar-wrapper,
 body.immersive-reading #wallpaper-wrapper,
 body.immersive-reading #left-sidebar,

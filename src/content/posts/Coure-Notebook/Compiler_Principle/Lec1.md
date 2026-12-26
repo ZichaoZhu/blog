@@ -28,11 +28,11 @@ migrationSource: "Coure-Notebook/Compiler_Principle/Lec1.md"
 
 1. 什么是编译器：编译器实际上就是一个可以将一个语言（source language）转化成另一个语言（target language）的程序（equivalent program）。
 
-![image-20260302141910891](./assets/image-20260302141910891.png)
+![编译器读入源程序，输出等价的目标程序](./assets/image-20260302141910891.png)
 
 ## Modules and Interfaces: Overview
 
-![image-20260302142201915](./assets/image-20260302142201915.png)
+![源程序经词法、语法和语义分析生成中间表示，再经指令选择、数据流分析和寄存器分配生成汇编代码，最后汇编、链接为机器码](./assets/image-20260302142201915.png)
 
 * 两个重要概念：
   * Phases：one or more modules operating on the different abstract “languages” during compiling process

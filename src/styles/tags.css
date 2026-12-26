@@ -10,7 +10,7 @@
 .tag-item:hover,
 .tag-item:focus-visible {
     background: color-mix(in srgb, var(--btn-content) 18%, transparent);
-    color: var(--primary);
+    color: var(--btn-content);
 }
 .tag-item:active {
     background: color-mix(in srgb, var(--btn-content) 24%, transparent);

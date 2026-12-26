@@ -9,17 +9,17 @@ test('navbar search preserves the first query while Pagefind loads in either lay
   await page.route('**/pagefind/pagefind.js',async route=>{if(route.request().method()==='HEAD'){intercepted();await gate;}await route.continue();});
   await page.setViewportSize({width,height:900});await page.goto('/');
   await page.waitForFunction(()=>!document.querySelector('#search-switch')?.closest('astro-island')?.hasAttribute('ssr'));
-  if(width<1280)await page.locator('#search-switch').click();
-  const input=page.locator(width<1280?'#search-bar-inside input':'#search-input-desktop');
+  await page.locator('#search-switch[data-search-ready]').click();
+  const input=page.locator('#search-input');
   await input.fill('pandas');await held;release();
   await expect(page.locator('#search-panel a[href="/notes/machine-learning-lec2/"]')).toBeVisible();
   await input.fill('');await expect(page.locator('#search-panel a[href^="/notes/"]')).toHaveCount(0);
   await page.keyboard.press('Escape');await page.unroute('**/pagefind/pagefind.js');
   if(width===1440){
-   await input.fill('pandas');await expect(page.locator('#search-panel a[href="/notes/machine-learning-lec2/"]')).toBeVisible();await page.keyboard.press('Escape');
-   await page.setViewportSize({width:1024,height:900});await page.locator('#search-switch').click();
-   await page.locator('#search-bar-inside input').fill('Bellman');await expect(page.locator('#search-panel a[href*="reinforcement-learning"]').first()).toBeVisible();await page.keyboard.press('Escape');
-   await page.setViewportSize({width:1440,height:900});await input.focus();await expect(page.locator('#search-panel a[href="/notes/machine-learning-lec2/"]')).toBeVisible();await page.keyboard.press('Escape');
+   await page.locator('#search-switch[data-search-ready]').click();await input.fill('pandas');await expect(page.locator('#search-panel a[href="/notes/machine-learning-lec2/"]')).toBeVisible();await page.keyboard.press('Escape');
+   await page.setViewportSize({width:1024,height:900});await page.locator('#search-switch[data-search-ready]').click();
+   await page.locator('#search-input').fill('Bellman');await expect(page.locator('#search-panel a[href*="reinforcement-learning"]').first()).toBeVisible();await page.keyboard.press('Escape');
+   await page.setViewportSize({width:1440,height:900});await page.locator('#search-switch[data-search-ready]').click();await expect(input).toHaveValue('Bellman');await expect(page.locator('#search-panel a[href*="reinforcement-learning"]').first()).toBeVisible();await page.keyboard.press('Escape');
   }
  }
 });
@@ -48,4 +48,19 @@ test('a delayed old Pagefind fragment cannot overwrite a newer query',async({pag
  await page.getByLabel('关键词').fill('Bellman');await page.getByRole('button',{name:'搜索',exact:true}).click();await expect(page.locator('[data-search-result] a[href*="reinforcement-learning"]')).not.toHaveCount(0);
  const finished=page.waitForResponse(r=>r.url()===heldUrl);release();await (await finished).finished();await page.waitForTimeout(300);
  await expect(page.locator('[data-search-result] a[href="/notes/infinidepth-reading/"]')).toHaveCount(0);await expect(page.locator('[data-search-result] a[href*="reinforcement-learning"]')).not.toHaveCount(0);expect(new URL(page.url()).searchParams.get('q')).toBe('Bellman');
+});
+
+test('mobile search preserves filter URLs and allows removing one condition at a time',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/search/?type=paper&topic=robotics&direction=vla');
+ await expect(page.locator('[data-search-result]').first()).toBeVisible();
+ await expect(page.locator('#search-filters')).toBeHidden();
+ await page.getByRole('button',{name:/移除研究方向/}).click();
+ await expect(page).toHaveURL('/search/?type=paper&topic=robotics');
+ await page.getByRole('button',{name:'筛选',exact:true}).click();
+ await page.getByLabel('论文年份',{exact:true}).selectOption('2025');
+ await page.getByRole('button',{name:'搜索',exact:true}).click();
+ await expect(page).toHaveURL('/search/?type=paper&topic=robotics&year=2025');
+ await page.getByRole('button',{name:'移除类型 论文'}).click();
+ await expect(page).toHaveURL('/search/?topic=robotics');
 });

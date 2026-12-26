@@ -27,6 +27,7 @@
     "lint:fix": "biome check --write ./src ./scripts",
     "test:e2e": "playwright test",
     "verify:site": "node --import tsx scripts/verify-site.ts",
+    "check:notes": "node --import tsx scripts/verify-site.ts --notes-only",
     "audit:migration": "node --import tsx scripts/verify-site.ts --audit-migration",
     "test:authoring": "node --import tsx scripts/test-authoring.ts",
     "test:paper-trees": "node --import tsx scripts/test-paper-trees.ts",

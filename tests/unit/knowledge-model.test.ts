@@ -40,6 +40,9 @@ test('catalog order and course lecture order stay stable while publications sort
  const posts=[makePost('later',{type:'course',course:{id:'operating-systems',order:2},date:'2020-01-01'}),makePost('first',{type:'course',course:{id:'operating-systems',order:0},date:'2026-01-01'}),makePost('not-lecture',{type:'paper',course:{id:'operating-systems',order:99},topics:['robotics']}),makePost('unknown',{type:'paper',topics:['robotics']}),makePost('new',{type:'paper',topics:['robotics'],date:'2026-02-01'}),{...makePost('pin',{type:'paper',topics:['robotics'],date:'2020-01-01'}),pinned:true}];
  const i=buildKnowledgeIndex({posts,projects:[makeProject('none'),makeProject('zero',{order:0}),makeProject('one',{order:1})]},catalog);
  assert.deepEqual(i.lists['/courses/operating-systems/'].items.map(n=>n.kind==='post'&&n.post.data.id),['first','later']);
+ assert.equal(i.courseNeighbors.get('first')?.next?.slug,'later');
+ assert.equal(i.courseNeighbors.get('later')?.previous?.slug,'first');
+ assert.equal(i.courseNeighbors.has('not-lecture'),false);
  assert.deepEqual(i.hubs.courses.groups.map(n=>n.id),courses.map(n=>n.id));
  assert.deepEqual(i.hubs.papers.items.map(n=>n.kind==='post'&&n.post.data.id),['pin','new','not-lecture','unknown']);
  assert.deepEqual(i.hubs.projects.items.map(n=>n.kind==='project'&&n.project.entryId),['one','zero','none']);

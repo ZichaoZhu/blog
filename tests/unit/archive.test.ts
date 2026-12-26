@@ -36,5 +36,5 @@ test('501 articles produce bounded static pages in both all-years and year views
 test('archive stays on its entry while legacy filters retain their destinations',()=>{
  const map={paths:{},images:{}};
  for(const query of ['', 'utm_source=bookmark'])assert.equal(resolveLegacyMap('/archive/',new URLSearchParams(query),map),null);
- for(const [query,want] of [['page=2','/archive/page/2/'],['category=编译原理','/courses/compiler-principles/'],['tag=机器人','/topics/robotics/'],['category=论文阅读','/papers/'],['tag=unknown','/search/?q=unknown']])assert.equal(resolveLegacyMap('/archive/',new URLSearchParams(query),map),want);
+ for(const [query,want] of [['page=2','/archive/page/2/'],['category=编译原理','/courses/compiler-principles/'],['tag=机器人','/search/?tag='+encodeURIComponent('机器人')],['category=论文阅读','/papers/'],['tag=unknown','/search/?tag=unknown']])assert.equal(resolveLegacyMap('/archive/',new URLSearchParams(query),map),want);
 });

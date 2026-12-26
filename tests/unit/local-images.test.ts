@@ -49,3 +49,17 @@ test('project body images use their own validated collection root and cannot cro
 test('an authored linked image keeps its destination without nested lightbox anchors',async()=>{
  const root=await mkdtemp(join(tmpdir(),'firefly-linked-img-'));try{await writeFile(join(root,'image.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64'));const renderer=await createMarkdownProcessor({remarkPlugins:[[remarkLocalImages,{contentRoot:root,originalsRoot:join(root,'public')}]],rehypePlugins:[rehypeFigure]});const result=await renderer.render('[![Project](./image.png)](https://example.test/project)',{fileURL:new URL('file://'+join(root,'note.md'))});const anchors:string[]=[];visit(fromHtml(result.code,{fragment:true}),'element',node=>{if(node.tagName==='a')anchors.push(String(node.properties.href));});assert.deepEqual(anchors,['https://example.test/project']);}finally{await rm(root,{recursive:true,force:true});}
 });
+test('automatic image captions stay out of article and link names while authored captions remain',async()=>{
+ const renderer=await createMarkdownProcessor({rehypePlugins:[rehypeFigure]});
+ const input=[
+  '![image-20260118193227182](https://example.test/figure.png)',
+  '![NotebookLM Mind Map (3)](https://example.test/map.png)',
+  '[![image_202604091535.png](https://example.test/photo.png)](https://example.test/project)',
+  '![image-20260118193227182 的训练结果](https://example.test/comparison.png)',
+ ].join('\n\n');
+ const {code}=await renderer.render(input);
+ assert.equal(code.match(/<figcaption>/g)?.length,1);
+ assert.match(code,/<figcaption>image-20260118193227182 的训练结果<\/figcaption>/);
+ assert.doesNotMatch(code,/NotebookLM Mind Map|image_202604091535.png|alt="image-20260118193227182"/);
+ assert.match(code,/href="https:\/\/example.test\/project"[^>]*aria-label=/);
+});

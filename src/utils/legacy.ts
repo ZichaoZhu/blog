@@ -47,7 +47,7 @@ export function resolveLegacyMap(
 	if (!["/blog", "/notes", "/archive"].includes(path)) return null;
 	const folder = query.get("folder");
 	const category = query.get("category");
-	const tag = query.get("tag");
+
 	const c = courses.find(
 		(c) =>
 			(folder &&
@@ -59,10 +59,10 @@ export function resolveLegacyMap(
 	if (category === "论文阅读" || folder === "Paper-Reading") return "/papers/";
 	if (category === "科研日志" || folder === "Reaserch_Note")
 		return "/research/logs/";
-	const topic = topics.find((t) => t.name === tag);
-	if (topic) return `/topics/${topic.id}/`;
+	if (query.get("uncategorized") === "true")
+		return "/search/?category=" + encodeURIComponent("未分类");
 	const params = new URLSearchParams();
-	for (const name of ["q", "type", "topic", "course"]) {
+	for (const name of ["q", "type", "topic", "course", "tag"]) {
 		const value = query.get(name);
 		if (value) params.set(name, value);
 	}
@@ -80,8 +80,8 @@ export function resolveLegacyMap(
 	)
 		return `/topics/${params.get("topic")}/`;
 	if (params.size) return "/search/?" + params.toString();
-	if (folder || category || tag)
-		return "/search/?q=" + encodeURIComponent(folder || category || tag || "");
+	if (folder || category)
+		return "/search/?q=" + encodeURIComponent(folder || category || "");
 	const page = Number(query.get("page"));
 	if (Number.isInteger(page) && page > 1)
 		return `${path === "/archive" ? "/archive" : "/notes"}/page/${page}/`;

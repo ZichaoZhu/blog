@@ -9,4 +9,4 @@ interface Props {
 }
 const { context, location } = Astro.props;
 ---
-{location==='sidebar'?<div class="knowledge-context-sidebar"><TopicNav context={context} id="topic-nav-sidebar"/>{context.course&&<CourseNav {...context.course}/>}</div>:<details class="knowledge-context-inline" data-pagefind-ignore><summary>{context.title}导航{context.course?'与课程讲次':''}</summary><TopicNav context={context} id="topic-nav-inline"/>{context.course&&<details class="inline-course-nav"><summary>课程讲次</summary><CourseNav {...context.course}/></details>}</details>}
+{location==='sidebar'?<div class="knowledge-context-sidebar"><TopicNav context={context} id="topic-nav-sidebar"/>{context.course&&<CourseNav {...context.course}/>}</div>:<details class="knowledge-context-inline" data-pagefind-ignore><summary>{context.hub==="courses"?"切换课程":"切换主题"}{context.course?"与讲次":""}</summary><TopicNav context={context} id="topic-nav-inline"/>{context.course&&<details class="inline-course-nav"><summary>全部讲次</summary><CourseNav {...context.course}/></details>}</details>}

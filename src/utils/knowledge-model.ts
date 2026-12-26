@@ -179,6 +179,7 @@ export type SiteStatsData = {
 	lastActivityISO: string | null;
 };
 export type KnowledgeIndex = {
+	courseNeighbors: Map<string, { previous?: NoteSummary; next?: NoteSummary }>;
 	publicItems: KnowledgeItem[];
 	hubs: Record<HubId, HubGroup>;
 	lists: Record<string, CollectionGroup>;
@@ -297,17 +298,24 @@ export function buildKnowledgeIndex(
 		lists[url] = result;
 		return result;
 	}
+	const courseNeighbors: KnowledgeIndex["courseNeighbors"] = new Map();
 	const courseGroups = catalog.courses.map((course) => {
-		const orderedIds = orderCourseNotes(
+		const ordered = orderCourseNotes(
 			input.posts.filter((p) => p.data.type === "course"),
 			course.id,
-		).map((n) => n.data.id);
+		).map(toSummary);
+		for (const [index, note] of ordered.entries()) {
+			courseNeighbors.set(note.slug, {
+				previous: ordered[index - 1],
+				next: ordered[index + 1],
+			});
+		}
 		return group(
 			course.id,
 			course.title,
 			course.description,
 			`/courses/${course.id}/`,
-			orderedIds.flatMap((id) => {
+			ordered.flatMap(({ id }) => {
 				const item = postById.get(id);
 				return item ? [item] : [];
 			}),
@@ -444,6 +452,7 @@ export function buildKnowledgeIndex(
 		}
 	}
 	return {
+		courseNeighbors,
 		publicItems,
 		hubs,
 		lists,

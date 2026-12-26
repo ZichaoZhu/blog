@@ -12,6 +12,7 @@ interface Props {
 	description?: string;
 	sidebarContext?: SidebarContext;
 	directory?: boolean;
+	showInlineContext?: boolean;
 }
 const { title, description, directory = false } = Astro.props;
 const context =
@@ -20,9 +21,9 @@ const context =
 ---
 <MainGridLayout title={title} description={description} hideHeading={true} sidebarContext={context}>
  <section class="knowledge-shell">
-  <div class:list={["knowledge-layout-surface",{"knowledge-directory card-base":directory}]}>
-   <header class:list={[{"card-base p-6":!directory,"knowledge-directory-header":directory}]}><h1>{title}</h1>{description && <p>{description}</p>}</header>
-   <KnowledgeContext context={context} location="inline"/>
+  <div class:list={["knowledge-layout-surface",{"knowledge-directory":directory}]}>
+   <header class="knowledge-directory-header"><h1>{title}</h1>{description && <p>{description}</p>}</header>
+   {Astro.props.showInlineContext !== false && <KnowledgeContext context={context} location="inline"/>}
    <div class:list={["knowledge-layout-content",{"knowledge-directory-content":directory}]}><slot /></div>
   </div>
  </section>

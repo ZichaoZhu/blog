@@ -13,7 +13,10 @@ export function resolveEffectsState(input: EffectsInput): EffectsState {
 		input.visible &&
 		input.savedChoice !== "off" &&
 		(input.savedChoice === "on" || !input.reducedMotion);
-	return { enabled, allowVideoPreload: enabled && !input.saveData };
+	return {
+		enabled,
+		allowVideoPreload: enabled && !input.saveData && !input.reducedMotion,
+	};
 }
 export function readEffectsState(): EffectsState {
 	const saved = localStorage.getItem("firefly-effects");
@@ -25,4 +28,17 @@ export function readEffectsState(): EffectsState {
 				.connection?.saveData === true,
 		visible: !document.hidden,
 	});
+}
+
+export type VideoChoice = "auto" | "play" | "pause";
+
+export function shouldPlayBackground(
+	state: EffectsState,
+	choice: VideoChoice,
+	desktop: boolean,
+	home: boolean,
+	ready: boolean,
+): boolean {
+	if (!state.enabled || !home || choice === "pause") return false;
+	return choice === "play" || (desktop && ready && state.allowVideoPreload);
 }

@@ -13,6 +13,8 @@ test('paper outline, canvas and snapshot use one release and both article TOCs r
 	const anchors=page.locator('a[href="#paper-analysis-tree-2"]');
 	expect(await anchors.count()).toBeGreaterThanOrEqual(2);
 	await page.setViewportSize({width:1280,height:900});
+ await expect(page.locator('#sidebar-toc-content a[href="#paper-analysis-tree-2"]')).toBeVisible();
+ await page.setViewportSize({width:768,height:900});
 	await page.locator('article .inline-toc summary').click();
 	await page.locator('article a[href="#paper-analysis-tree-2"]').click();
 	await expect(page).toHaveURL(/#paper-analysis-tree-2$/);
@@ -28,7 +30,7 @@ test('public node notes are searchable but drafts, unlisted graphs and failed sn
 	await expect(page.locator('[data-search-result] a[href="/notes/tree-fixture/"]')).toBeVisible();
 	for(const query of ['PrivateTreeDraftSentinel','UnlistedTreeSentinel','FailedTreeSentinel']){
 		await page.getByLabel('关键词').fill(`"${query}"`); await page.getByRole('button',{name:'搜索',exact:true}).click();
-		await expect(page.locator('[role=status]')).toContainText('没有匹配');
+		await expect(page.getByRole('main').getByRole('status')).toContainText('没有匹配');
 	}
 });
 

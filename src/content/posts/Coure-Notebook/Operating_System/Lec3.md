@@ -57,7 +57,7 @@ migrationSource: "Coure-Notebook/Operating_System/Lec3.md"
 
 ​	这些状态可以进行转化，我们使用一张有向图来表示。
 
-<img src="./assets/image-20250928172809136.png" alt="image-20250928172809136" style="zoom:33%;" />
+<img src="./assets/image-20250928172809136.png" alt="进程从就绪状态经调度进入运行状态。等待 I/O 的进程在 I/O 完成后先回到就绪状态" style="zoom:33%;" />
 
 <img src="./assets/image-20250930162329432.png" alt="image-20250930162329432" style="zoom:33%;" />
 
@@ -67,7 +67,7 @@ migrationSource: "Coure-Notebook/Operating_System/Lec3.md"
 
 <img src="./assets/image-20250930164537413.png" alt="image-20250930164537413" style="zoom:33%;" />
 
-<img src="./assets/image-20250928173530106.png" alt="image-20250928173530106" style="zoom:33%;" />
+<img src="./assets/image-20250928173530106.png" alt="进程控制块记录进程状态、程序计数器、CPU 寄存器以及调度、内存管理、记账和 I/O 信息" style="zoom:33%;" />
 
 ​	有时候，我们需要把上面的有关 Process 的信息全部记录下来，我们把这些信息的集合称为 Process Control Block（PCB）。
 

@@ -3,18 +3,7 @@
 .custom-md {
   overflow-wrap: break-word;
 
-  body.sticky-navbar & {
-    [id] {
-      scroll-margin-top: 5.5rem;
-    }
-  }
-
-  body.dynamic-navbar & {
-    [id] {
-      scroll-margin-top: 5.5rem;
-    }
-  }
-
+  /* The root scroll padding already accounts for the sticky navigation. */
   h1 {
     @apply text-3xl;
   }
@@ -28,12 +17,14 @@
     .anchor {
       @apply transition! -m-0.5! ml-[0.2ch]! p-0.5! select-none! opacity-0! no-underline!;
 
-      .anchor-icon {
+      /* The permalink marker is decoration, not part of the heading or TOC. */
+      .anchor-icon::before {
+        content: "#";
         @apply mx-[0.45ch]!;
       }
     }
 
-    &:hover {
+    &:hover, &:focus-within {
       .anchor {
         @apply opacity-100!;
       }
@@ -41,7 +32,7 @@
   }
 
   a:not(.no-styling) {
-    @apply relative bg-none font-medium text-(--primary) underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4;
+    @apply relative bg-none font-medium text-(--btn-content) underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     word-break: break-word;
@@ -223,4 +214,4 @@ body.wallpaper-transparent .custom-md {
 }
 
 
-.legacy-anchor { display:block; scroll-margin-top:6rem; }
+.legacy-anchor { display:block; }

@@ -15,6 +15,7 @@ pnpm test
 pnpm lint:check                 # 只读；主动格式化使用 pnpm format
 pnpm check
 pnpm type-check
+pnpm check:notes                # 列出公开笔记中需人工复核的文件与行号，无需先构建
 pnpm build                     # 默认 preview，全站 noindex
 pnpm verify:site                # 当前内容、渲染与本地链接检查
 pnpm audit:migration            # 单独核对不可变的迁移快照
@@ -40,6 +41,8 @@ pnpm new-post "实验日志" --slug experiment-log-name --type log --topics robo
 
 默认生成 draft，不会公开。`--visibility published` 公开，`unlisted` 可凭地址访问但不进入公开列表、搜索、订阅和 sitemap；它不是访问控制，勿用于秘密内容。`--id` 可另设稳定标识，省略时等于 slug。重复 ID/slug、未知分类和重复课程讲次会报错。
 
+发文前运行 `pnpm check:notes`。输出路径相对于 `src/content/posts/`，冒号后的数字是 Markdown 源文件行号。按提示检查缺失日期、未来日期（按上海时间）、更新日早于发布日、空小节、占位文字、疑似截断的摘要和缺少有效说明的图片。日期无法核实时保持空缺。为有信息的图片填写描述，纯装饰图片可以保留空 alt。`pnpm verify:site` 会自动打印各类提醒的数量。提醒不会改动原文或阻止发布，格式错误和损坏的链接仍按原规则报错。
+
 ```yaml
 ---
 id: process-scheduling
@@ -50,8 +53,8 @@ type: course
 topics: [operating-systems]
 visibility: draft
 course: { id: operating-systems, order: 14 }
-# date: 2026-10-03       # 只填真实日期；未知时省略
-# updatedAt: 2026-10-04  # 不使用文件 mtime 代替真实日期
+# date: "2026-10-03"       # 只填真实日期，未知时省略
+# updatedAt: "2026-10-04"  # 不使用文件 mtime 代替真实日期
 ---
 ```
 
@@ -70,9 +73,9 @@ paper:
   analysisUrl: "" # 之后填写解析树的 HTTP/HTTPS 分享链接
 ```
 
-填写后，文章“论文资料”区显示“查看论文解析树 ↗”，复用现有按钮交互并在新标签页打开；省略字段、空字符串或 YAML 空值均隐藏该按钮。已有论文资料字段继续保留在同一个 `paper` 对象中。外部链接的查看与编辑权限在对应平台设置。
+填写后，文章“论文资料”区显示“查看论文解析树 ↗”，复用现有按钮交互并在新标签页打开；旧文正文中以“解析树”命名的钉钉及站内 Markdown 树链接也可识别。没有可用链接时隐藏按钮。已有论文资料字段继续保留在同一个 `paper` 对象中。外部链接的查看与编辑权限在对应平台设置。
 
-文章标题和简介下方的元信息按固定顺序展示，顺序不受 YAML 字段书写位置影响：第一行是作者、发布日期、更新日期、记录类型；第二行是课程及讲次、主题、标签；第三行是正文计算的字数、预计阅读时长。未填写的可选字段省略，未知发布日期显示“日期未记录”；ID、slug、visibility 等管理字段不展示。课程、主题和标签可以点击，论文专属资料继续放在独立资料区。
+文章标题和简介下方的元信息按固定顺序展示，顺序不受 YAML 字段书写位置影响：第一行是作者、发布日期、更新日期、记录类型；第二行是课程及讲次、主题、标签；第三行是正文计算的字数、预计阅读时长。未填写的可选字段省略，未知发布日期显示“日期未记录”；ID、slug、visibility 等管理字段不展示。同一名称只显示一次，依次优先保留课程、主题、标签。论文专属资料继续放在独立资料区。
 
 ## 图片、渲染与搜索
 
@@ -80,13 +83,13 @@ paper:
 
 旧 `/blog/...`、筛选查询、标题锚点和 `/api/images/...` 在静态预览提供兼容访问。旧地址映射见 [legacy-routes.json](src/data/legacy-routes.json) 和 [LINK_REPORT](docs/migration/LINK_REPORT.md)。正式 HTTP 301/308 规则需选定托管平台后生成和验证；静态兼容页不是 HTTP 重定向。
 
-Pagefind 索引包含公开且非空的文章和项目正文，每份正文只有一个地址。`/search/` 支持关键词、类型（含项目）、主题和课程筛选，以及返回/刷新状态。分页每页 25 条，搜索每批 20 条。无 JS 时仍可阅读、按课程/主题和分页导航；全文搜索需要 JS。检索的实际多语言限制见验收报告。
+Pagefind 索引包含公开且非空的文章和项目正文，每份正文只有一个地址。`/search/` 支持关键词、类型（含项目）、主题、课程与精确标签筛选。返回时恢复已加载条数、滚动位置和焦点。详见[论文检索与方向维护](docs/paper-search.md)。分页每页 25 条，搜索每批 20 条。无 JS 时仍可阅读、按课程/主题和分页导航；全文搜索需要 JS。检索的实际多语言限制见验收报告。
 
 ## 专题与统计
 
 主导航为首页、Courses、Papers、Research、Projects、归档。课程专题按 `course.id` 分组并按讲次阅读；论文、研究和项目按受控 `topics` 分组。Research 的日志、想法、实验入口继续保留。主题卡展示简介和真实数量，点整行进入专题内主题页；多主题记录可以出现在多个组，全站文章、字数只统计一次。
 
-`/archive/` 按真实发布日期倒序展示全部公开文章及项目，不受置顶、讲次或更新时间影响；同日记录按稳定标识排序。年份目录链接到 `/archive/<年份>/`，缺失发布日期的记录放在最后的 `/archive/undated/`，不根据文件时间推测。全部归档和年份视图共用每页 25 篇的静态分页，越界页和不存在的年份为 404，无 JS 也可访问。归档时间线整行可点击，复用目录交互；右栏复用站点统计。旧 `/archive/?category=...` 和 `?tag=...` 继续进入对应专题或搜索。
+`/archive/` 按真实发布日期倒序展示全部公开文章及项目，不受置顶、讲次或更新时间影响；同日记录按稳定标识排序。年份目录链接到 `/archive/<年份>/`，缺失发布日期的记录放在最后的 `/archive/undated/`，不根据文件时间推测。全部归档和年份视图共用每页 25 篇的静态分页，越界页和不存在的年份为 404，无 JS 也可访问。归档时间线整行可点击，复用目录交互；右栏复用站点统计。时间线展示文章的真实标签。旧 `/archive/?category=...` 仍兼容原有专题，`/archive/?tag=...` 进入同一标签的精确搜索。
 
 `/notes/` 和 `/notes/page/2/` 保留为旧总览，原 `/notes/<slug>/` 正文地址保持有效。`type: note` 仍可通过搜索和全站主题发现。不要根据文件夹或标题猜测分类；新主题先加到 `src/data/catalog.ts`，删除主题前应迁移引用，否则构建会指出源文件。零篇课程仍可访问；无主题论文、研究或项目进入“未设置主题”。未知集合和越界分页为 404，各分页保留自身 canonical。
 
@@ -115,7 +118,7 @@ draft: false
 
 返回入口复用 `BackLink` 的“<”形图标；普通操作复用 `btn-plain` / `btn-regular`，卡片复用 `TopicGroups` / `topic-group`，侧栏和移动端目录复用 `toc-item sidebar-nav-item`。这些样式共用悬浮、按下和键盘焦点状态，`knowledge-action` 只负责布局。专题、主题、分类和辅助页使用 `KnowledgeLayout`；订阅页文章列表继续复用 `NoteList`。导航箭头使用内联 SVG，避免与持久导航及 Swup 替换区域中的同名图标引用冲突。
 
-`src/config/` 配置 Firefly 导航、侧栏、主题、首页背景视频、音乐、樱花和波浪。导航上的动效按钮保存用户选择；减少动态和省流量偏好默认阻止背景视频，后台标签暂停装饰。音乐失败后停止，点击播放可重试；音乐需用户点击播放，单实例跨 Swup 切页保持状态，刷新后不自动播放。后续替换 `backgroundWallpaper.ts` 的背景视频或 `musicConfig.ts` 的音频时，应重新测量媒体传输体积。主页人物头像使用共享 WebP 小图，原 PNG 保留。
+`src/config/` 配置 Firefly 导航、侧栏、主题、首页背景视频、音乐、樱花和波浪。手机首页先显示竖版静图，点播放才加载视频。桌面首页在首屏加载后开始播放。导航上的动效按钮保存用户选择；减少动态和省流量偏好默认阻止背景视频，后台标签暂停装饰。音乐失败后停止，点击播放可重试；音乐需用户点击播放，单实例跨 Swup 切页保持状态，刷新后不自动播放。后续替换 `backgroundWallpaper.ts` 的背景视频或 `musicConfig.ts` 的音频时，应重新测量媒体传输体积。主页人物头像使用共享 WebP 小图，原 PNG 保留。
 
 主题色由 `siteConfig.ts → themeColor.hue` 控制，目前为 OKLCH 蓝色 `250`。强调色、页面背景、目录和按钮共享这套变量。配色在服务器输出，无 JS 也生效；颜色选择器关闭时使用网站配置，浏览器里保存的旧颜色不覆盖它。开启颜色选择器后仍可使用访客保存的配色。
 
@@ -123,7 +126,7 @@ draft: false
 
 | 元素 | 当前内容与文件 | 替换时提供 |
 | --- | --- | --- |
-| 背景视频 | 上杉绘梨衣动态壁纸；`public/assets/videos/erii-background.mp4`，3840×2160，29.95 秒，87.3 MB；静音循环 | 一个 MP4，推荐 H.264、横屏、10–30 秒可循环片段，目标 5–10 MB；配一张静态封面 |
+| 背景视频 | 上杉绘梨衣动态壁纸，`public/assets/videos/erii-background-1080p.mp4`，1920×1080，30 fps，约 11 MB，静音循环。4K 原片保留 | 一个 MP4，推荐 H.264、横屏、10–30 秒可循环片段，目标 5–10 MB；配一张静态封面 |
 | 桌面静态横幅 | 晴天海边书屋；`src/assets/images/DesktopWallpaper/seaside-bookshop-desktop.jpg`，3840×2160 | 一张横向 JPG / PNG / WebP / AVIF，建议 1920×1080 或更大 |
 | 手机静态横幅 | 晴天海边书屋竖图；`src/assets/images/MobileWallpaper/seaside-bookshop-mobile.jpg`，1216×2160 | 一张竖向 JPG / PNG / WebP / AVIF，建议 1080×1920；可选，未提供时可裁切桌面图 |
 | 导航／个人资料头像 | 粉发角色 `public/avatars/MyGirl.png`；构建生成 350×348 的 `MyGirl.webp` | 一个正方形头像，建议至少 512×512；PNG 优先，其他常见格式也可适配 |
@@ -132,7 +135,7 @@ draft: false
 | 飘落樱花 | Canvas / Worker 绘制，10 片；贴图 `public/assets/images/effects/sakura.png` | 若替换花瓣形状，提供一张透明背景 PNG；数量、速度只需指定参数 |
 | 浏览器图标 | `public/favicon/firefly-32.png` | 一张方形 logo，建议 PNG 512×512 或 SVG |
 
-背景图／视频在 `backgroundWallpaper.ts` 配置；新背景图建议另取文件名，放入 `src/assets/images/`，视频放入 `public/assets/videos/`。视频静态封面由 `src/components/features/BackgroundPlayer.astro` 导入桌面书屋图片，再通过 Astro 生成 1920 像素宽的优化图；替换桌面图时同步更新此导入。三份新素材分别来自 `【哲风壁纸】上杉绘梨衣-动漫角色.mp4`、`【哲风壁纸】书屋-大海-晴天-电脑.jpg`、`【哲风壁纸】书屋-大海-晴天-手机.jpg`，原始字节保留，页面静态背景由 Astro 自动优化。头像在 `profileConfig.ts` 与 `siteConfig.ts → navbar.logo` 配置，原始图处理在 `scripts/optimize-avatar.ts`。音乐及封面在 `musicConfig.ts → local.playlist` 配置，歌词显示默认关闭。
+背景图／视频在 `backgroundWallpaper.ts` 配置；新背景图建议另取文件名，放入 `src/assets/images/`，视频放入 `public/assets/videos/`。静态封面复用 `WallpaperSection.astro` 已按设备选择的横幅图片。三份新素材分别来自 `【哲风壁纸】上杉绘梨衣-动漫角色.mp4`、`【哲风壁纸】书屋-大海-晴天-电脑.jpg`、`【哲风壁纸】书屋-大海-晴天-手机.jpg`，原始字节保留，页面静态背景由 Astro 自动优化。头像在 `profileConfig.ts` 与 `siteConfig.ts → navbar.logo` 配置，原始图处理在 `scripts/optimize-avatar.ts`。音乐及封面在 `musicConfig.ts → local.playlist` 配置，歌词显示默认关闭。
 
 波浪和打字机是程序效果，不需要额外媒体文件。Spine 流萤看板娘、Live2D 当前均未启用；如果需要替换并启用，提供完整模型资源文件夹或 ZIP（模型描述、骨骼／模型数据、贴图、动作等），然后按资源实际格式适配。仅替换当前背景动效时，提供 MP4 即可。
 

@@ -70,8 +70,7 @@ export function computeTocItems(
 			badgeKind = "dot-sm";
 		}
 
-		// 空文本回退成 slug；去掉 rehypeAutolinkHeadings 追加的尾部 "#"
-		const text = (h.text || "").replace(/#+\s*$/, "").trim() || h.slug;
+		const text = h.text.trim() || h.slug;
 
 		items.push({
 			headingId: h.slug,

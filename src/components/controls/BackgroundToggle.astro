@@ -1,0 +1,49 @@
+---
+import { Icon } from "astro-icon/components";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+const play = i18n(I18nKey.videoPlay);
+---
+<button
+	type="button"
+	id="bg-player-toggle"
+	hidden
+	aria-label={play}
+	aria-controls="bg-player-video"
+	title={play}
+	data-video-play={play}
+	data-video-pause={i18n(I18nKey.videoPause)}
+>
+	<span class="bg-player-icon-play"><Icon name="material-symbols:play-arrow-rounded" is:inline aria-hidden="true" /></span>
+	<span class="bg-player-icon-pause"><Icon name="material-symbols:pause-rounded" is:inline aria-hidden="true" /></span>
+</button>
+
+<style>
+	#bg-player-toggle {
+		position:absolute;
+		z-index:30;
+		bottom:14px;
+		right:14px;
+		border-radius:50%;
+		width:44px;
+		height:44px;
+		color:white;
+		background:#2b213bcf;
+		box-shadow:0 0 0 1px #fff8;
+		font-size:1.5rem;
+	}
+	#bg-player-toggle span { display:grid; place-items:center; }
+	#bg-player-toggle:hover { background:var(--blue); color:var(--paper); }
+	#bg-player-toggle:focus-visible { outline:3px solid white; outline-offset:2px; }
+	#bg-player-toggle:active { box-shadow:inset 0 0 0 2px var(--accent); }
+	:global(html[data-wallpaper-mode="none"]) #bg-player-toggle,
+	:global(html[data-firefly-effects="off"]) #bg-player-toggle,
+	:global(html[data-bg-video-playing]) #bg-player-toggle .bg-player-icon-play,
+	:global(html:not([data-bg-video-playing])) #bg-player-toggle .bg-player-icon-pause {
+		display:none;
+	}
+	@media(max-width:724px) {
+		#bg-player-toggle { right:8px; bottom:8px; }
+	}
+</style>

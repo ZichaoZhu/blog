@@ -1,114 +1,427 @@
-.expressive-code {
-  .ln {
-    font-size: var(--type-caption);
+:is(.expressive-code, .mcp-sample) {
+  --code-bg: #f9f7fe;
+  --code-head: #f1edfb;
+  --code-divider: #e3dcf3;
+  --code-hover: #f0ebfa;
+  --plain: #343146;
+  --keyword: #94316b;
+  --function: #3f53b1;
+  --string: #136958;
+  --number: #994514;
+  --param: #7040a5;
+  --operator: #544c6c;
+  --comment: #67637c;
+  --control: #6b3ca7;
+  --chip: #e4daf8;
+}
+[data-md="leaf"] :is(.expressive-code, .mcp-sample) {
+  --code-bg: #fbf5e9;
+  --code-head: #f5ebda;
+  --code-divider: #e5d9c2;
+  --code-hover: #f4ebd9;
+  --plain: #443934;
+  --keyword: #973556;
+  --function: #604795;
+  --string: #296044;
+  --number: #984109;
+  --param: #744982;
+  --operator: #63534b;
+  --comment: #70604e;
+  --control: #87451e;
+  --chip: #efdfc5;
+}
+[data-md="lab"] :is(.expressive-code, .mcp-sample) {
+  --code-bg: #f3f6fb;
+  --code-head: #eaf0fa;
+  --code-divider: #d9e2f2;
+  --code-hover: #e6edf9;
+  --plain: #28344a;
+  --keyword: #7c34a0;
+  --function: #174caa;
+  --string: #096250;
+  --number: #9b4015;
+  --param: #883859;
+  --operator: #485573;
+  --comment: #56647a;
+  --control: #314fa0;
+  --chip: #d5e3fb;
+}
+:root.dark :is(.expressive-code, .mcp-sample) {
+  --code-bg: #30293d;
+  --code-head: #3a314a;
+  --code-divider: #514563;
+  --code-hover: #3b324b;
+  --plain: #efe9fb;
+  --keyword: #ffabd2;
+  --function: #a9caff;
+  --string: #98e4c4;
+  --number: #ffbf8c;
+  --param: #d3b7ff;
+  --operator: #d6d2e8;
+  --comment: #bdb4ce;
+  --control: #e0cbff;
+  --chip: #56426d;
+}
+:root.dark[data-md="leaf"] :is(.expressive-code, .mcp-sample) {
+  --code-bg: #362f2c;
+  --code-head: #433935;
+  --code-divider: #5b4c41;
+  --code-hover: #403631;
+  --plain: #faefde;
+  --comment: #d3c0b1;
+  --control: #ffdbb3;
+  --chip: #614732;
+}
+:root.dark[data-md="lab"] :is(.expressive-code, .mcp-sample) {
+  --code-bg: #252e42;
+  --code-head: #2e3950;
+  --code-divider: #40506e;
+  --code-hover: #303b53;
+  --control: #cedfff;
+  --chip: #3e5074;
+}
+
+/* Use Expressive Code's line grid, gutter and native copy controls. */
+.custom-md .expressive-code,
+.mcp-sample {
+  min-width: 0;
+  margin: 1.35em 0;
+  --ec-collapse-bg-color: var(--code-bg);
+  --ec-collapse-accent-color: var(--control);
+  --code-radius: 12px;
+}
+
+:root[data-md="leaf"] :is(.expressive-code, .mcp-sample) {
+  --code-radius: 2px;
+}
+
+.custom-md .expressive-code .frame {
+  display: block;
+  margin: 0;
+  text-align: left;
+  color: var(--plain);
+  background: var(--code-bg);
+  border: 1px solid var(--code-divider);
+  border-radius: var(--code-radius);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.custom-md .expressive-code .frame pre,
+.custom-md .expressive-code .frame pre > code {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--plain);
+  background: var(--code-bg);
+  font: 400 clamp(14px, calc(var(--size) * 0.825px), 18px)/1.82 var(--mono);
+  letter-spacing: 0;
+  tab-size: 4;
+}
+
+.custom-md .expressive-code .frame pre {
+  padding: 14px 0;
+  overscroll-behavior-inline: contain;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.custom-md .expressive-code .frame pre > code {
+  padding: 0;
+}
+
+.custom-md .expressive-code pre.wrap .ec-line .code {
+  /* 限制续行缩进，避免手机上只剩几个字符的可读宽度。 */
+  --hang: min(var(--ecIndent, 0ch), clamp(7ch, 20vw, 23ch));
+  padding-inline-start: calc(
+    var(--hang) + var(--ec-codePadInl) - var(--ecGtrBrdWd)
+  );
+  text-indent: calc(-1 * var(--hang));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.custom-md .expressive-code pre.wrap .ec-line .code span.indent {
+  white-space: break-spaces;
+}
+
+.custom-md .expressive-code .ec-line .ln {
+  color: var(--comment);
+  padding-inline: 0.85em;
+  border-inline-end: 1px solid var(--code-divider);
+  font-size: 0.89em;
+  line-height: 2.045;
+}
+
+.custom-md .expressive-code .codebar,
+.custom-md .expressive-code .code-title,
+.custom-md .expressive-code .code-actions,
+.custom-md :is(.codebar, .code-modes) button {
+  display: flex;
+  align-items: center;
+}
+
+.custom-md .expressive-code .codebar {
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 49px;
+  margin: 0;
+  padding: 0 12px;
+  background: var(--code-head);
+  border-bottom: 1px solid var(--code-divider);
+  font: 500 14px/1.4 var(--sans);
+}
+
+.custom-md .expressive-code .code-title {
+  gap: 8px;
+  margin-left: 6px;
+  color: var(--control);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.custom-md .expressive-code .code-actions {
+  gap: 5px;
+  margin-inline-start: auto;
+}
+
+.custom-md .expressive-code .codebar .copy {
+  position: relative;
+  inset: auto;
+  gap: 0;
+}
+
+.custom-md .expressive-code .codebar .copy button::before,
+.custom-md .expressive-code .codebar .copy button::after,
+.custom-md .expressive-code .codebar .copy .feedback::after {
+  display: none;
+}
+
+.custom-md .expressive-code .codebar .copy .feedback {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  margin: 0;
+  background: var(--control);
+  color: var(--code-bg);
+  font: 500 13px/1.6 var(--sans);
+  white-space: nowrap;
+}
+
+.custom-md .expressive-code .frame .codebar .code-actions button,
+.custom-md .code-modes button {
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 10px;
+  font: 540 13px/1.4 var(--sans);
+  white-space: nowrap;
+  height: 34px;
+  width: auto;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--plain);
+  opacity: 1;
+  transition:
+    background var(--ease),
+    color var(--ease);
+}
+
+.custom-md
+  .expressive-code
+  .frame
+  .codebar
+  .code-actions
+  button[aria-pressed="true"],
+.custom-md .expressive-code .frame .codebar .copy:has(.feedback.show) button {
+  background: var(--chip);
+  color: var(--control);
+}
+
+.custom-md .expressive-code .ec-collapse .ec-collapse__toggle {
+  color: var(--control);
+  background: var(--code-head);
+  border-color: var(--code-divider);
+  min-height: 36px;
+  font: 500 14px/1.4 var(--sans);
+}
+
+.custom-md :is(.mcp-sample, .expressive-code) :is(button, pre):focus-visible {
+  outline: 2px solid var(--control);
+  outline-offset: -3px;
+}
+
+.custom-md .expressive-code .frame .codebar button:active,
+.custom-md .code-modes button:active {
+  box-shadow: inset 0 0 0 2px var(--control);
+}
+
+@media (hover: hover) {
+  .custom-md .expressive-code .frame .codebar .code-actions button:hover,
+  .custom-md .expressive-code .ec-collapse__toggle:hover,
+  .custom-md .code-modes button:hover {
+    background: var(--chip);
+    color: var(--control);
   }
 
-  .ec-collapse__text-expand,
-  .ec-collapse__text-collapse {
-    font-size: var(--type-small);
+  .custom-md
+    .expressive-code
+    .frame
+    .codebar
+    .code-actions
+    button[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--control) 10%, var(--chip));
   }
 
-  .frame {
-    @apply shadow-none!;
-  }
-
-  .title {
-    font-family: var(
-      --font-code,
-      ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      "Liberation Mono",
-      "Courier New",
-      monospace
-    );
-  }
-
-  /* Language Badge 样式适配主题色和亮暗色 */
-  /* 覆盖 expressive-code-language-badge 插件的默认样式 */
-  [data-language]::before {
-    color: var(--btn-content) !important;
-    background: var(--btn-regular-bg) !important;
-  }
-
-  /* 折叠渐变遮罩跟随站点亮暗色，而不是系统配色 */
-  /*
-   * expressive-code-collapsible 判断亮色的方式是 html.light / [data-theme='light'] /
-   * @media (prefers-color-scheme: light)，本站用的是 :root.dark 加
-   * data-theme='one-light' | 'one-dark-pro'，三种都命中不了；于是系统暗色 + 站点亮色时
-   * 只剩插件的暗色兜底值，遮罩就成了暗色。
-   *
-   * 插件所有渐变规则都优先读 --ec-collapse-bg-color，而遮罩层本身位于 .expressive-code
-   * 内部（div.expressive-code > .ec-collapse > .ec-collapse__content >
-   * figure.frame + div.ec-collapse__gradient），能继承到 expressive-code 按当前主题下发的
-   * --ec-frm-edBg，所以把这个变量指过去即可：颜色永远等于代码块自身背景，
-   * 既不用 !important，也不必硬编码主题色值。
-   */
-  .ec-collapse__gradient {
-    --ec-collapse-bg-color: var(--ec-frm-edBg);
-  }
-
-  /* 终端风格代码块的背景走另一个变量 */
-  .ec-collapse__content:has(> .frame.is-terminal) .ec-collapse__gradient {
-    --ec-collapse-bg-color: var(--ec-frm-trmBg);
-  }
-
-  /* 折叠按钮样式适配主题色和亮暗色 */
-  /* 只针对底部的toggle按钮，不改header-toggle */
-  .ec-collapse__toggle {
-    color: var(--btn-content) !important;
-    background-color: var(--btn-regular-bg) !important;
-    border-color: var(--line-color) !important;
-    opacity: var(--opacity-80) !important;
-
-    &:hover {
-      background-color: var(--btn-regular-bg-hover) !important;
-    }
-
-    &:active {
-      background-color: var(--btn-regular-bg-active) !important;
-    }
+  .custom-md .expressive-code .ec-line:hover {
+    background: var(--code-hover);
   }
 }
 
-/* ec-lang-logo 亮暗色适配 - 覆盖插件默认的 data-theme=light/dark 选择器 */
-/* 项目使用 data-theme='one-dark-pro' / data-theme='one-light' 作为主题标识 */
-html[data-theme='one-light'] {
-  --ec-lang-logo: #111;
-}
-html[data-theme='one-dark-pro'] {
-  --ec-lang-logo: #fff;
-}
-
-/* 透明模式下的代码块样式 */
-/*
- * 仅处理外层容器背景，避免清空 ANSI token 的背景色。
- * 之前的通配符规则会把行内背景也强制透明，导致 ANSI 背景色失效。
- */
-body.wallpaper-transparent .expressive-code {
-  background-color: transparent !important;
-  background: transparent !important;
+/* The plugin measures only the rows and padding. Include the toolbar as well. */
+.custom-md
+  .expressive-code
+  .ec-collapse--collapsed[data-height-init]
+  .ec-collapse__content {
+  max-height: calc(var(--ec-collapse-preview-height) + 49px);
 }
 
-body.wallpaper-transparent .expressive-code .frame pre,
-body.wallpaper-transparent .expressive-code .frame code,
-body.wallpaper-transparent .expressive-code .frame .code,
-body.wallpaper-transparent .expressive-code .frame .ec-code,
-body.wallpaper-transparent .expressive-code .frame .ec-code__inner {
-  background-color: transparent !important;
-  background: transparent !important;
+/* Without scripting, show both examples in full, with their own headings. */
+:root:not(.code-controls) .custom-md .expressive-code .code-actions,
+.custom-md .expressive-code .ec-collapse__toggle:not([data-init]),
+.custom-md
+  .expressive-code
+  .ec-collapse:not([data-height-init])
+  .ec-collapse__gradient,
+.custom-md .code-modes {
+  display: none;
 }
 
-body.wallpaper-transparent .expressive-code .frame {
-  background-color: var(--card-bg-transparent) !important;
-  background: var(--card-bg-transparent) !important;
+.custom-md
+  .expressive-code
+  .ec-collapse:not([data-height-init])
+  .ec-collapse__content {
+  max-height: none;
 }
 
-/* 透明模式下折叠遮罩改淡入半透明卡片背景，避免底部糊出一条不透明色块 */
-body.wallpaper-transparent .expressive-code .ec-collapse__gradient {
-  --ec-collapse-bg-color: var(--card-bg-transparent);
+.custom-md .mcp-sample {
+  position: relative;
+}
+
+:root.code-controls .custom-md .mcp-sample[data-view="text"] .python-example,
+:root.code-controls
+  .custom-md
+  .mcp-sample[data-view="python"]
+  > .expressive-code,
+:root.code-controls .custom-md .mcp-sample .code-title {
+  display: none;
+}
+
+:root.code-controls .custom-md .mcp-sample .expressive-code {
+  margin: 0;
+}
+
+:root.code-controls .custom-md .code-modes {
+  display: flex;
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  left: 12px;
+  gap: 4px;
+}
+
+.custom-md .code-modes button {
+  position: relative;
+  color: var(--comment);
+  border-radius: 0;
+  font-size: 14px;
+  height: 48px;
+}
+
+.custom-md .code-modes button[aria-pressed="true"] {
+  color: var(--control);
+  font-weight: 680;
+}
+
+.custom-md .code-modes button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 7px -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--control);
+}
+
+.custom-md .mcp-sample .python-example .frame {
+  margin: 0;
+  border-radius: var(--code-radius) var(--code-radius) 0 0;
+}
+
+.custom-md .python-example .expressive-code {
+  margin-bottom: 0;
+}
+
+.custom-md .code-origin {
+  border: 1px solid var(--code-divider);
+  border-top: 0;
+  border-radius: 0 0 var(--code-radius) var(--code-radius);
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--code-bg);
+  color: var(--comment);
+  font: 400 13px/1.65 var(--sans);
+}
+
+.custom-md .code-origin a {
+  color: var(--control);
+  text-decoration: none;
+  font-weight: 620;
+}
+
+.custom-md .code-origin a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 724px) {
+  .custom-md .expressive-code .codebar {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+
+  .custom-md .expressive-code .frame .codebar .code-actions button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  :root.code-controls .custom-md .code-modes,
+  .custom-md .expressive-code .code-actions {
+    gap: 0;
+    left: 5px;
+  }
+
+  .custom-md .code-modes button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  .custom-md .expressive-code .code-actions span {
+    display: none;
+  }
+
+  .custom-md .expressive-code .ec-line .ln {
+    padding-inline: 0.6em;
+  }
+
+  .custom-md .expressive-code .ec-line .code {
+    --ec-codePadInl: 0.65em;
+  }
+
+  .custom-md .code-origin {
+    padding-inline: 11px;
+  }
 }
 
 /* ===== Tab 代码块（rehype-code-group） ===== */
@@ -155,160 +468,4 @@ body.wallpaper-transparent .expressive-code .ec-collapse__gradient {
 /* 面板内的代码块贴合标签栏，去掉 markdown 默认的上下外边距 */
 .rehype-code-group .rcg-block > .expressive-code {
   margin: 0 !important;
-}
-
-
-/* ===== 代码块复制按钮 ===== */
-/*
- * 沿用 expressive-code 原生的复制按钮（@expressive-code/plugin-frames），
- * 只覆盖外观，让它适配主题色与亮暗色；复制逻辑、定位、无障碍属性全部走原生实现。
- *
- * 原生结构：
- *   figure.frame > div.copy > div[aria-live] (成功后插入 div.feedback) + button > div
- *   button 用 ::before 画边框、::after 用 mask-image 画图标、内层 div 做背景叠加层。
- *
- * 覆盖手段：
- *   - 用 `.expressive-code .frame .copy …` 提高一级特异性压过原生规则，避免堆 !important；
- *   - 图标直接改 ::after 的 mask-image，而不是覆盖 --ec-frm-copyIcon：
- *     后者由 expressive-code 声明在 `[data-theme=…] .expressive-code[data-theme=…]` 这类
- *     高特异性选择器上，普通 `.expressive-code` 压不过去；
- *   - 不碰 opacity，保留原生「默认隐藏 / 悬停代码块显形 / 触屏常驻」的显隐逻辑。
- */
-
-.expressive-code .frame .copy {
-  /* 主题色底上的前景色，沿用站点其他 bg-(--primary) 组件的约定 */
-  --ff-copy-on-accent: white;
-  /* 待复制状态的图标，线条比原生更粗、圆角更贴合主题 */
-  --ff-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2.5'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
-  /* 复制成功后替换的对勾图标 */
-  --ff-copy-done-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-  gap: var(--spacing-sm);
-}
-
-:root.dark .expressive-code .frame .copy {
-  --ff-copy-on-accent: rgba(0, 0, 0, 0.7);
-}
-
-/* ── 按钮本体 ── */
-
-.expressive-code .frame .copy button {
-  border: 1px solid var(--line-color);
-  border-radius: var(--radius-lg);
-  background: var(--btn-regular-bg);
-  backdrop-filter: blur(var(--blur-md));
-  transition-property: opacity, background-color, border-color, transform;
-  transition-duration: var(--duration-medium);
-  transition-timing-function: var(--ease-standard);
-}
-
-/* 原生用内层 div 做背景叠加、::before 做边框，这里都由 button 自身承担 */
-.expressive-code .frame .copy button > div,
-.expressive-code .frame .copy button::before {
-  display: none;
-}
-
-.expressive-code .frame .copy button::after {
-  background-color: var(--btn-content);
-  -webkit-mask-image: var(--ff-copy-icon);
-  mask-image: var(--ff-copy-icon);
-}
-
-.expressive-code .frame .copy button:hover {
-  background: var(--btn-regular-bg-hover);
-  transform: translateY(-1px);
-}
-
-.expressive-code .frame .copy button:active {
-  background: var(--btn-regular-bg-active);
-  transform: translateY(0) scale(var(--scale-98));
-}
-
-.expressive-code .frame .copy button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* ── 复制成功：按钮切到主题色并换成对勾 ── */
-/*
- * 原生只有 `.feedback.show ~ button` 这条兄弟选择器，而 .feedback 实际被插进
- * div[aria-live] 内部、并不是 button 的兄弟节点，所以那条规则不会命中；
- * 这里用 :has() 从 .copy 容器上判断，成功态才能稳定生效。
- */
-
-.expressive-code .frame .copy:has(.feedback.show) button {
-  opacity: 1;
-  border-color: transparent;
-  background: var(--primary);
-}
-
-.expressive-code .frame .copy:has(.feedback.show) button::after {
-  background-color: var(--ff-copy-on-accent);
-  -webkit-mask-image: var(--ff-copy-done-icon);
-  mask-image: var(--ff-copy-done-icon);
-}
-
-/* ── 成功提示气泡 ── */
-
-.expressive-code .frame .copy .feedback {
-  /* --tooltip-bg 同时供气泡背景和小三角使用，只改这一个变量即可 */
-  --tooltip-bg: var(--primary);
-  color: var(--ff-copy-on-accent);
-  border-radius: var(--radius-md);
-  font-size: var(--type-small);
-}
-
-/* ── 触屏设备：默认隐藏，点一下代码块才显形 ── */
-/*
- * 原生的 mobile-first 样式在无 hover 的设备上让按钮常驻显示，这里改成
- * 「点一次代码块才显形，再点一次才复制」，并让语言徽章的让位/淡出行为
- * 与桌面端一致。
- *
- * 之所以要靠 .ff-copy-revealed 这个类而不是 :focus-within：
- * expressive-code 没有给 <pre> 加 tabindex，点击代码区不会产生焦点，
- * 纯 CSS 拿不到「代码块被点过」这个状态。加类的委托脚本在
- * src/layouts/MainGridLayout.astro 里。
- *
- * 隐藏期间一并关掉 pointer-events，避免误触到看不见的按钮。
- */
-@media (hover: none) {
-  .expressive-code .frame .copy button {
-    opacity: var(--opacity-0);
-    pointer-events: none;
-  }
-
-  .expressive-code .frame.ff-copy-revealed .copy button,
-  .expressive-code .frame .copy:has(.feedback.show) button {
-    opacity: var(--opacity-100);
-    pointer-events: auto;
-  }
-
-  /*
-   * 语言徽章与复制按钮同处右上角，行为对齐桌面端：徽章不为按钮预留位置，
-   * 按钮显形时徽章淡出。
-   *
-   * expressive-code-language-badge 在触屏下给徽章加了 margin-right: 3rem
-   * 来给常驻的复制按钮让位，按钮改成点击显形后这段留白就没有意义了。
-   * 这里用 `figure.frame` 多带一个元素选择器压过插件的 `.frame`，
-   * 不必堆 !important。
-   */
-  .expressive-code figure.frame [data-language]::before {
-    margin-right: 0;
-  }
-
-  .expressive-code figure.frame.ff-copy-revealed [data-language]::before {
-    opacity: var(--opacity-0);
-  }
-}
-
-/* ── 尊重系统的减少动效偏好 ── */
-@media (prefers-reduced-motion: reduce) {
-  .expressive-code .frame .copy button,
-  .expressive-code .frame .copy .feedback {
-    transition-duration: 1ms;
-  }
-
-  .expressive-code .frame .copy button:hover,
-  .expressive-code .frame .copy button:active {
-    transform: none;
-  }
 }

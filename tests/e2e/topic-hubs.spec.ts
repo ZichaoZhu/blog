@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('long mobile titles and every subject link remain clear of the card arrow',async({page})=>{
- for(const width of [320,390]){await page.setViewportSize({width,height:900});await page.goto('/papers/topics/robotics/');const result=await page.locator('main .knowledge-list .post-card-wrapper').evaluateAll(cards=>cards.every(card=>{const title=card.querySelector('.post-card-title') as HTMLElement;const arrow=card.querySelector('.post-card-enter-btn') as HTMLElement;return title.getBoundingClientRect().right<=arrow.getBoundingClientRect().left-1&&title.scrollWidth<=title.clientWidth+1&&[...card.querySelectorAll('.note-subjects a')].every(a=>a.getBoundingClientRect().right<=arrow.getBoundingClientRect().left-1);}));expect(result,String(width)).toBe(true);}
+ for(const width of [320,390]){await page.setViewportSize({width,height:900});await page.goto('/papers/topics/robotics/');const result=await page.locator('main .knowledge-list .post-card-wrapper').evaluateAll(cards=>cards.every(card=>{const title=card.querySelector('.post-card-title') as HTMLElement;const arrow=card.querySelector('.topic-arrow') as HTMLElement;return title.getBoundingClientRect().right<=arrow.getBoundingClientRect().left-1&&title.scrollWidth<=title.clientWidth+1&&[...card.querySelectorAll('.note-subjects a')].every(a=>a.getBoundingClientRect().right<=arrow.getBoundingClientRect().left-1);}));expect(result,String(width)).toBe(true);}
 });
 test('papers and research group records by actual subjects and links reach the right members',async({page})=>{
  await page.goto('/papers/');const groups=page.locator('main .topic-groups');await expect(groups.getByRole('link',{name:/^机器人/})).toBeVisible();
@@ -12,7 +12,7 @@ test('papers and research group records by actual subjects and links reach the r
 });
 test('imported course and empty projects stay honest, and compatibility pagination is usable',async({page})=>{
  await page.goto('/courses/deep-learning-computer-vision/');await expect(page.locator('.post-card-title')).toHaveCount(15);await expect(page.getByText('暂无公开记录。',{exact:true})).toHaveCount(0);
- await page.goto('/projects/');await expect(page.getByText('暂无已整理的公开项目。',{exact:true})).toBeVisible();
+ await page.goto('/projects/');await expect(page.getByText('暂未发布项目。')).toBeVisible();
  await page.goto('/notes/');await expect(page.locator('.post-card-title')).toHaveCount(25);await page.getByRole('navigation',{name:'分页',exact:true}).getByRole('link',{name:/下一页/}).click();await expect(page.locator('.post-card-title')).toHaveCount(25);await page.reload();await expect(page.locator('.post-card-title')).toHaveCount(25);
 });
 test('hub and subject directories keep their records inside one surface with a direct introduction',async({page})=>{
@@ -35,7 +35,8 @@ test('compiler grading document is a peer lecture with neighbors, discovery and 
  await list.first().click();
  await expect(page).toHaveURL(introduction);
  await expect(page.locator('main .custom-md')).toContainText('分数构成');
- const lectures=page.locator('#left-sidebar-dynamic .course-nav ol a');
+ await page.locator('.knowledge-context-inline>summary').click();await page.locator('.inline-course-nav>summary').click();
+ const lectures=page.locator('.knowledge-context-inline .course-nav ol a');
  await expect(lectures).toHaveCount(15);
  await expect(lectures.first()).toHaveAttribute('aria-current','page');
  await expect(page.getByRole('navigation',{name:'上下讲'}).getByRole('link')).toHaveCount(1);
@@ -65,7 +66,7 @@ test('directory typography, theme surfaces and topic-card states form one system
  expect(styles.directory.background).toBe('rgb(255, 255, 255)');
  expect(styles.card.background).toBe('rgb(255, 255, 255)');
  expect(Number.parseFloat(styles.heading.size)).toBeGreaterThan(Number.parseFloat(styles.intro.size));
- expect(styles.title.size).toBe(styles.intro.size);
+ expect(Number.parseFloat(styles.title.size)).toBeGreaterThan(Number.parseFloat(styles.intro.size));
  expect(styles.title.weight).toBeGreaterThanOrEqual(700);
  expect(Number.parseFloat(styles.description.size)).toBeLessThan(Number.parseFloat(styles.title.size));
  expect(styles.description.color).not.toBe(styles.title.color);

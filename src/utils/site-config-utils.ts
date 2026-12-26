@@ -1,4 +1,32 @@
 import type { SiteConfig } from "@/types/siteConfig";
+import type { SidebarContext } from "./knowledge-model";
+
+// Only metadata needs the parent name. Keep banner, visible h1 and search titles unchanged.
+export function getPageMetadata(
+	page: {
+		title?: string;
+		description?: string;
+		sidebarContext?: SidebarContext;
+	},
+	site: Pick<SiteConfig, "title" | "subtitle" | "description">,
+): { pageTitle: string; pageDescription: string } {
+	const { title, description, sidebarContext: context } = page;
+	let pageTitle = title || site.title;
+	let pageDescription = description;
+	const current = context?.items.find((item) => item.state === "current");
+	if (context?.hub && current) {
+		const lecture = context.course?.currentSlug;
+		pageTitle += ` · ${lecture ? current.title : context.title}`;
+		if (!lecture)
+			pageDescription = `${context.title}「${current.title}」共 ${current.count} 篇公开记录。${description ?? ""}`;
+	}
+	if (!title && site.subtitle) pageTitle += ` - ${site.subtitle}`;
+	else if (pageTitle !== site.title) pageTitle += ` - ${site.title}`;
+	return {
+		pageTitle,
+		pageDescription: pageDescription || site.description || pageTitle,
+	};
+}
 
 // 站点语言的环境变量覆盖工具
 // 把「读取 PUBLIC_SITE_LANG 环境变量并规整为合法语言」的逻辑收敛在这里，

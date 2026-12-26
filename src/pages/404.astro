@@ -7,5 +7,5 @@ import { url } from "@/utils/url-utils";
 ---
 
 <KnowledgeLayout title={`${i18n(I18nKey.notFound)} · ${i18n(I18nKey.notFoundTitle)}`} description={i18n(I18nKey.notFoundDescription)} directory>
- <BackLink href={url('/')} label={i18n(I18nKey.backToHome)}/>
+ <nav class="flex flex-wrap gap-3"><BackLink href={url('/')} label={i18n(I18nKey.backToHome)}/><a class="knowledge-action btn-plain" href="/search/">搜索笔记</a><a class="knowledge-action btn-plain" href="/archive/">归档</a></nav>
 </KnowledgeLayout>

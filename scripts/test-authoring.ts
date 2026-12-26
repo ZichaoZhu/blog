@@ -123,10 +123,15 @@ async function liveChecks(dest: string): Promise<void> {
 			for (const query of ["PrivateProjectSentinel", "EmptyProjectSentinel"]) {
 				await page.getByLabel("关键词").fill(query);
 				await page.getByRole("button", { name: "搜索", exact: true }).click();
-				await page.waitForFunction(() =>
-					document
-						.querySelector('[role="status"]')
-						?.textContent?.includes("没有匹配"),
+				await page.waitForFunction(
+					(expected) =>
+						document.querySelector<HTMLInputElement>('main input[name="q"]')
+							?.value === expected &&
+						new URLSearchParams(location.search).get("q") === expected &&
+						document
+							.querySelector('main [role="status"]')
+							?.textContent?.includes("没有匹配"),
+					query,
 				);
 				assert.equal(await page.locator("[data-search-result]").count(), 0);
 			}
@@ -213,7 +218,10 @@ try {
 		},
 	});
 	await symlink(resolve("node_modules"), join(dest, "node_modules"), "dir");
-	await cp(".astro", join(dest, ".astro"), { recursive: true });
+	await cp(".astro", join(dest, ".astro"), {
+		recursive: true,
+		filter: (path) => resolve(path) !== resolve(".astro/cache"),
+	});
 	const manifest = await readCurrentManifest("src/content/posts");
 	const index = manifest.records.find((r) => r.slug === "coure-notebook");
 	const course = manifest.records.find(

@@ -2,7 +2,7 @@
 id: "infinidepth-reading"
 slug: "infinidepth-reading"
 title: "InfiniDepth 论文笔记"
-description: "InfiniDepth 阅读笔记 论文：InfiniDepth: Arbitrary-Resolution and Fine-Grained Depth Estimation with Neural Implicit Fields（arXiv 2601.03252v1，2026） 机构：浙江大学、理"
+description: "InfiniDepth 用连续的神经隐式场表示单目深度，支持在任意坐标查询深度。笔记梳理多尺度解码器如何保留几何细节，以及均匀采样如何减少新视角合成中的孔洞。"
 contentKind: "note"
 type: "paper"
 topics: ["3d-vision"]

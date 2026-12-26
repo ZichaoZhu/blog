@@ -17,8 +17,9 @@
 	// 主线程回退实现(不支持 OffscreenCanvas 时使用)
 	// 逻辑与原 is:inline 版本完全一致,仅改为 TS + 实现 SakuraManagerLike 接口
 	// ===========================================================================
-	let windowWidth = window.innerWidth;
-	let windowHeight = window.innerHeight;
+	const scene = document.getElementById("banner-images-container")!;
+	let windowWidth = scene.clientWidth;
+	let windowHeight = scene.clientHeight;
 
 	function getRandomMainThread(
 		option: "x" | "y" | "s" | "r" | "a",
@@ -247,10 +248,11 @@
 			this.canvas.width = windowWidth;
 			this.canvas.setAttribute(
 				"style",
-				`position: fixed; left: 0; top: 0; pointer-events: none; z-index: ${this.config.zIndex}; transform: translateZ(0);`,
+				`position: absolute; left: 0; top: 0; pointer-events: none; z-index: ${this.config.zIndex}; transform: translateZ(0);`,
 			);
 			this.canvas.setAttribute("id", "canvas_sakura");
-			document.body.appendChild(this.canvas);
+			this.canvas.setAttribute("aria-hidden","true");
+			scene.appendChild(this.canvas);
 			this.ctx = this.canvas.getContext("2d");
 
 			this.boundHandleResize = this.handleResize.bind(this);
@@ -308,8 +310,8 @@
 			if (this.resizeRafId !== null) return;
 			this.resizeRafId = requestAnimationFrame(() => {
 				this.resizeRafId = null;
-				windowWidth = window.innerWidth;
-				windowHeight = window.innerHeight;
+				windowWidth = scene.clientWidth;
+				windowHeight = scene.clientHeight;
 				if (this.canvas) {
 					this.canvas.width = windowWidth;
 					this.canvas.height = windowHeight;
@@ -329,7 +331,7 @@
 				this.animationId = null;
 			}
 			if (this.canvas) {
-				document.body.removeChild(this.canvas);
+				this.canvas.remove();
 				this.canvas = null;
 			}
 			if (this.boundHandleResize) {
@@ -377,10 +379,11 @@
 				this.canvas = document.createElement("canvas");
 				this.canvas.setAttribute(
 					"style",
-					`position: fixed; left: 0; top: 0; pointer-events: none; z-index: ${this.config.zIndex}; transform: translateZ(0);`,
+					`position: absolute; left: 0; top: 0; pointer-events: none; z-index: ${this.config.zIndex}; transform: translateZ(0);`,
 				);
 				this.canvas.setAttribute("id", "canvas_sakura");
-				document.body.appendChild(this.canvas);
+				this.canvas.setAttribute("aria-hidden","true");
+			scene.appendChild(this.canvas);
 
 				const offscreen = this.canvas.transferControlToOffscreen();
 
@@ -425,8 +428,8 @@
 						type: "init",
 						config: this.config,
 						canvas: offscreen,
-						width: window.innerWidth,
-						height: window.innerHeight,
+						width: scene.clientWidth,
+						height: scene.clientHeight,
 					},
 					[offscreen],
 				);
@@ -439,8 +442,8 @@
 						this.resizeRafId = null;
 						this.worker?.postMessage({
 							type: "resize",
-							width: window.innerWidth,
-							height: window.innerHeight,
+							width: scene.clientWidth,
+							height: scene.clientHeight,
 						});
 					});
 				};
@@ -483,7 +486,7 @@
 				this.boundHandleVisibility = null;
 			}
 			if (this.canvas) {
-				document.body.removeChild(this.canvas);
+				this.canvas.remove();
 				this.canvas = null;
 			}
 			this.workerReady = false;
@@ -507,68 +510,22 @@
 		);
 	}
 
-	let globalSakuraManager: SakuraManagerLike | null = null;
 
-	function initSakura(cfg: SakuraConfig) {
-		if (globalSakuraManager) {
-			// 已存在管理器,更新配置(先停再启)
-			const wasRunning = globalSakuraManager.isRunning;
-			if (wasRunning) {
-				globalSakuraManager.stop();
-			}
-			globalSakuraManager.config = cfg;
-			if (cfg.enable) {
-				void globalSakuraManager.init();
-			}
-		} else {
-			// 首次创建:根据特性检测选择实现
-			if (supportsWorkerSakura()) {
-				globalSakuraManager = new WorkerSakuraManager(cfg);
-			} else {
-				globalSakuraManager = new MainThreadSakuraManager(cfg);
-			}
-			window.sakuraManager = globalSakuraManager;
-			if (cfg.enable) {
-				void globalSakuraManager.init();
-			}
-		}
-	}
-
-	// ===========================================================================
-	// 入口:幂等初始化 + 监听设置面板切换
-	// 守卫确保 Swup 切页重跑模块化脚本时不会重复初始化或重复注册监听器
-	// ===========================================================================
-	(function setupSakura() {
-		if (window.sakuraInitialized) {
-			return;
-		}
-		window.sakuraInitialized = true;
-
-		// 读取用户设置(localStorage 优先,缺省回退到配置默认值)
-		const isEnabled = sakuraConfig.enable;
-		const cfg: SakuraConfig = Object.assign({}, sakuraConfig, {
-			enable: isEnabled && readEffectsState().enabled,
- sakuraNum: window.innerWidth < 768 ? 5 : sakuraConfig.sakuraNum,
-		});
-  initSakura(cfg);
-  window.addEventListener('firefly:effects-change',()=>{
-   const mgr=window.sakuraManager;if(!mgr)return;
-   mgr.config.enable=sakuraConfig.enable&&readEffectsState().enabled;
-   if(mgr.config.enable&&!mgr.getIsRunning())void mgr.init();else if(!mgr.config.enable)mgr.stop();
-  });
-
-		// 监听设置面板的樱花特效切换事件(放在守卫内,避免重复注册)
-		window.addEventListener("sakuraToggle", (e: Event) => {
-			const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
-			if (!detail) return;
-			const mgr = window.sakuraManager;
-			if (!mgr) return;
-			if (detail.enabled && !mgr.getIsRunning()) {
-				mgr.config.enable = true;
-				void mgr.init();
-			} else if (!detail.enabled && mgr.getIsRunning()) {
-				mgr.stop();
-			}
-		});
-	})();
+ if (!window.sakuraInitialized) {
+   window.sakuraInitialized = true;
+   const cfg = { ...sakuraConfig, zIndex: 2, sakuraNum: Math.min(6, sakuraConfig.sakuraNum) };
+   const manager = supportsWorkerSakura() ? new WorkerSakuraManager(cfg) : new MainThreadSakuraManager(cfg);
+   window.sakuraManager = manager;
+   const sync = () => {
+     manager.config.enable = sakuraConfig.enable && document.body.classList.contains("is-home") && readEffectsState().enabled;
+     if (manager.config.enable && !manager.getIsRunning()) {
+       windowWidth = scene.clientWidth;
+       windowHeight = scene.clientHeight;
+       void manager.init();
+     } else if (!manager.config.enable && manager.getIsRunning()) manager.stop();
+   };
+   window.addEventListener("firefly:effects-change", sync);
+   window.addEventListener("firefly:page-view", sync);
+   sync();
+ }
 </script>

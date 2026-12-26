@@ -19,6 +19,7 @@ import { pluginLanguageLogo } from "ec-lang-logo"; /* Language Logo */
 import { pluginCollapsible } from "expressive-code-collapsible"; /* Collapsible */
 import { pluginLanguageBadge } from "expressive-code-language-badge"; /* Language Badge */
 import "katex/dist/contrib/mhchem.mjs"; // 加载 mhchem 扩展
+import { toString as headingText } from "mdast-util-to-string";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeCallouts from "rehype-callouts";
 import rehypeCodeGroup from "rehype-code-group"; /* Tab 代码块 */
@@ -50,6 +51,9 @@ import rehypeImageReferrerPolicy from "./src/plugins/rehype-image-referrerpolicy
 import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
 import { rehypePlantuml } from "./src/plugins/rehype-plantuml.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
+import { compilerLanguages } from "./src/plugins/compiler-languages";
+import { homeFont } from "./src/plugins/home-font";
+import { readingCode, rehypeMcpSample } from "./src/plugins/reading-code";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkImageGrid } from "./src/plugins/remark-image-grid.js";
 import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
@@ -71,6 +75,8 @@ const adapter = process.env.CF_WORKERS
 // https://astro.build/config
 export default defineConfig({
 	site: siteConfig.site_url,
+	// Authoring previews share dependencies, but each project must own its content store.
+	cacheDir: "./.astro/cache/",
 
 	base: "/",
 	trailingSlash: "always",
@@ -165,9 +171,12 @@ export default defineConfig({
 			},
 		}),
 		expressiveCode({
-			themes: [expressiveCodeConfig.darkTheme, expressiveCodeConfig.lightTheme],
+			// Shiki 分词一次，亮暗及阅读主题通过 CSS 变量切换。
+			themes: [expressiveCodeConfig.darkTheme],
+			shiki: compilerLanguages,
+			minSyntaxHighlightingColorContrast: 0,
+			tabWidth: 0,
 			useDarkModeMediaQuery: false,
-			themeCssSelector: (theme) => `[data-theme='${theme.name}']`,
 			plugins: [
 				// pluginLanguageBadge 配置 - 从expressiveCodeConfig读取设置
 				...(expressiveCodeConfig.pluginLanguageBadge?.enable === true
@@ -185,6 +194,7 @@ export default defineConfig({
 					: []),
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),
+				readingCode,
 				// pluginCollapsible 配置 - 从expressiveCodeConfig读取设置，使用i18n文本
 				...(expressiveCodeConfig.pluginCollapsible?.enable === true
 					? [
@@ -205,8 +215,10 @@ export default defineConfig({
 					: []),
 			],
 			defaultProps: {
-				wrap: false,
+				wrap: true,
+				hangingIndent: 2,
 				overridesByLang: {
+					text: { showLineNumbers: false },
 					shellsession: {
 						showLineNumbers: false,
 					},
@@ -214,12 +226,11 @@ export default defineConfig({
 			},
 			styleOverrides: {
 				borderRadius: "0.75rem",
-				codeFontSize: "var(--type-small)",
+				codeFontSize: "clamp(14px, calc(var(--size, 17) * 0.825px), 18px)",
 				uiFontSize: "var(--type-small)",
 				uiFontFamily: "var(--font-sans)",
-				codeFontFamily:
-					"var(--font-code, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace)",
-				codeLineHeight: "1.5rem",
+				codeFontFamily: "var(--mono, ui-monospace, monospace)",
+				codeLineHeight: "1.82",
 				frames: {},
 				textMarkers: {
 					delHue: 0,
@@ -242,6 +253,7 @@ export default defineConfig({
 		}),
 		svelte(),
 		paperTreesIntegration(),
+		homeFont,
 
 		mdx(),
 	],
@@ -273,6 +285,7 @@ export default defineConfig({
 				rehypeSlug,
 				rehypeLegacyAnchors,
 				rehypeCodeGroup,
+				rehypeMcpSample,
 				[rehypeMermaid, mermaidConfig],
 				rehypePlantuml,
 				rehypeDiagramPanZoom,
@@ -295,22 +308,19 @@ export default defineConfig({
 					rehypeAutolinkHeadings,
 					{
 						behavior: "append",
-						properties: {
+						properties: (heading) => ({
 							className: ["anchor"],
-						},
+							ariaLabel: `链接到本节：${headingText(heading)}`,
+						}),
 						content: {
 							type: "element",
 							tagName: "span",
 							properties: {
 								className: ["anchor-icon"],
+								ariaHidden: "true",
 								"data-pagefind-ignore": true,
 							},
-							children: [
-								{
-									type: "text",
-									value: "#",
-								},
-							],
+							children: [],
 						},
 					},
 				],

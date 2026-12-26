@@ -7,6 +7,7 @@ import ProjectCard from "../pages/projects/ProjectCard.astro";
 import BackLink from "./BackLink.astro";
 import CollectionPagination from "./CollectionPagination.astro";
 import NoteList from "./NoteList.astro";
+import PaperFilters from "./PaperFilters.astro";
 
 interface Props {
 	route: CollectionRoute;
@@ -23,10 +24,19 @@ const notes = route.items.flatMap((item) =>
 const projects = route.items.flatMap((item) =>
 	item.kind === "project" ? [item.project] : [],
 );
+const paperSearch =
+	hub === "papers" && route.group.id !== "uncategorized"
+		? "/search/?" +
+			new URLSearchParams({ type: "paper", topic: route.group.id })
+		: null;
 ---
 <KnowledgeLayout title={`${route.group.title}${route.page>1?` · 第 ${route.page} 页`:''}`} description={route.group.description} directory={true}>
+ <div class="collection-head">
  <BackLink href={backUrl} label={backLabel} class="collection-back"/>
  <p class="collection-summary">{route.group.items.length} 篇公开记录</p>
+ {paperSearch && <a aria-label="组合筛选，按年份、来源和解析树筛选" class="btn-regular knowledge-action" href={paperSearch}>组合筛选</a>}
+ </div>
+ {paperSearch && <PaperFilters group={route.group} href={paperSearch}/>}
  {(notes.length>0||projects.length===0)&&<NoteList notes={notes} hub={hub}/>}
  {projects.length>0&&<ul class="collection-list">{projects.map(project=><li><ProjectCard {...project.data} id={removeFileExtension(project.entryId)} basePath={getFileDirFromPath(project.filePath||'')}/></li>)}</ul>}
  <CollectionPagination baseUrl={route.group.url} page={route.page} totalPages={route.totalPages}/>

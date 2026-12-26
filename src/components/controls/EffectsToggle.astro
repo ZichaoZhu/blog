@@ -1,14 +1,10 @@
-<button type="button" id="effects-toggle" class="btn-plain rounded-lg h-11 px-2 text-xs" aria-label="暂停动态效果" aria-pressed="false">暂停动态</button>
-<script>
- import {readEffectsState} from '../../utils/effects-state';
- const button=document.getElementById('effects-toggle');
- function sync():void {
-  const state=readEffectsState();document.documentElement.dataset.fireflyEffects=state.enabled?'on':'off';
-  button?.setAttribute('aria-label',state.enabled?'暂停动态效果':'启用动态效果');button?.setAttribute('aria-pressed',String(!state.enabled));
-  if(button)button.textContent=state.enabled?'暂停动态':'启用动态';
-  window.dispatchEvent(new CustomEvent('firefly:effects-change',{detail:state}));
- }
- button?.addEventListener('click',()=>{localStorage.setItem('firefly-effects',readEffectsState().enabled?'off':'on');sync();});
- matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',sync);
- document.addEventListener('visibilitychange',sync);window.addEventListener('storage',sync);sync();
-</script>
+---
+interface Props {
+	mobile?: boolean;
+}
+const { mobile } = Astro.props;
+---
+<button type="button" id={mobile?"mobile-effects-toggle":"effects-toggle"} class:list={[{"nav-tool":!mobile}]} data-effects-toggle aria-label="暂停动态效果" aria-pressed="false">
+ <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2.5-2.5M4 16h10a2.5 2.5 0 1 1-2.5 2.5"/></svg>
+ <span class:list={[{"sr-only":!mobile}]}>暂停动态</span>
+</button>

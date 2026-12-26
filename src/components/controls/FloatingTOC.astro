@@ -28,7 +28,7 @@ const hideSidebarOnPostPage =
     id="floating-toc-btn"
     icon="material-symbols:format-list-bulleted"
     toggleIcon="material-symbols:close"
-    ariaLabel="Table of Contents"
+    ariaLabel="文章目录"
     onclick="window.toggleFloatingTOC()"
     class="hide"
   />
@@ -36,8 +36,8 @@ const hideSidebarOnPostPage =
   <!-- 悬浮TOC面板 - 移到 Wrapper 内部以便相对定位 -->
   <div
     id="floating-toc-panel"
-    class="floating-toc-panel hide overflow-hidden rounded-2xl shadow-2xl backdrop-blur-lg border border-white/20 dark:border-white/10 md:w-80 w-[calc(100vw-2rem)] py-3"
-    style="background-color: var(--card-bg-transparent);"
+    class="floating-toc-panel hide overflow-hidden rounded-2xl shadow-2xl border md:w-80 w-[calc(100vw-2rem)] py-3"
+    style="background-color:var(--surface);border-color:var(--line);"
     >
     <div class="toc-scroll-container px-3">
         <div
@@ -102,8 +102,6 @@ const hideSidebarOnPostPage =
 	pointer-events: none
 	overflow: hidden
 	box-sizing: border-box
-	backdrop-filter: blur(20px)
-	-webkit-backdrop-filter: blur(20px)
 	z-index: 1001
 	max-height: var(--floating-toc-max-h)
 	
@@ -138,10 +136,6 @@ const hideSidebarOnPostPage =
 		max-width: 20rem
 		bottom: calc(100% + 1rem)
 
-/* 暗色主题半透明效果 */
-:global(.dark) .floating-toc-panel
-	backdrop-filter: blur(20px)
-	-webkit-backdrop-filter: blur(20px)
 </style>
 
 <script>
@@ -163,6 +157,7 @@ const hideSidebarOnPostPage =
     if (!panel) return;
 
     const isHidden = panel.classList.contains("hide");
+    btn?.querySelector("button")?.setAttribute("aria-expanded",String(isHidden));
     if (isHidden) {
       panel.classList.remove("hide");
       panel.classList.add("show");
@@ -183,6 +178,7 @@ const hideSidebarOnPostPage =
       panel.classList.remove("show");
     }
     btn?.classList.remove("toggled");
+    btn?.querySelector("button")?.setAttribute("aria-expanded","false");
   }
 
   // 设置自动关闭功能
@@ -190,13 +186,15 @@ const hideSidebarOnPostPage =
     // 防止 Swup 切页重跑脚本时重复注册监听器
     if (window.__floatingTOCAutoCloseInit) return;
     window.__floatingTOCAutoCloseInit = true;
-    // 监听页面卸载和隐藏
+    // 仅对真正的页面离开和用户操作关闭，历史记录的滚动位置更新不会关闭目录。
     window.addEventListener("beforeunload", closeTOC);
     window.addEventListener("pagehide", closeTOC);
     window.addEventListener("popstate", closeTOC);
     
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) closeTOC();
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !window.FloatingTOC.panel?.classList.contains("show")) return;
+      closeTOC();
+      window.FloatingTOC.btn?.querySelector("button")?.focus();
     });
 
     // 监听 Astro 页面切换
@@ -211,36 +209,9 @@ const hideSidebarOnPostPage =
       window.tocInternalNavigation = false;
     });
 
-    // 监听外部链接点击
-    document.addEventListener("click", (e) => {
-      const target = e.target as Element | null;
-      const link = target?.closest("a");
-      if (!link || !link.href) return;
-
-      const href = link.getAttribute("href");
-      const isExternalLink = href && !href.startsWith("#") && !href.startsWith("javascript:");
-      
-      if (isExternalLink && !window.tocInternalNavigation) {
-        const tocPanel = document.getElementById("floating-toc-panel");
-        if (!tocPanel || !tocPanel.contains(link)) {
-          closeTOC();
-        }
-      }
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Element && !event.target.closest("#floating-toc-wrapper")) closeTOC();
     });
-
-    // 拦截 history API
-    const originalPushState = history.pushState;
-    const originalReplaceState = history.replaceState;
-
-    history.pushState = function (...args) {
-      closeTOC();
-      return originalPushState.apply(this, args);
-    };
-
-    history.replaceState = function (...args) {
-      closeTOC();
-      return originalReplaceState.apply(this, args);
-    };
   }
 
   // 侧栏目录是否占据屏幕空间：折叠、组件级 hidden、组件关闭都会让它量到 0，
@@ -287,6 +258,9 @@ const hideSidebarOnPostPage =
     }
 
     // 更新显示状态
+    const control = window.FloatingTOC.btn.querySelector("button");
+    control?.setAttribute("aria-controls","floating-toc-panel");
+    control?.setAttribute("aria-expanded", String(window.FloatingTOC.panel.classList.contains("show")));
     updateFloatingTOCVisibility();
 
     try {

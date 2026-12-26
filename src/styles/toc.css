@@ -85,7 +85,7 @@
 }
 
 .toc-label-primary {
-	color: color-mix(in oklab, var(--content-meta) 78%, var(--primary));
+	color: color-mix(in oklab, var(--content-meta) 78%, var(--btn-content));
 }
 
 .toc-label-secondary {
@@ -123,7 +123,7 @@
 }
 
 .toc-item.visible .toc-label {
-	color: color-mix(in oklab, var(--content-meta) 58%, var(--primary));
+	color: color-mix(in oklab, var(--content-meta) 58%, var(--btn-content));
 	opacity: 1;
 }
 
@@ -148,7 +148,7 @@
 
 .sidebar-nav-item[aria-current="page"] .toc-label,
 .sidebar-nav-item[data-related] .toc-label {
-	color: var(--primary);
+	color: var(--btn-content);
 }
 
 /* 活动指示器基础样式 */

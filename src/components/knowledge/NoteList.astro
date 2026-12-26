@@ -1,23 +1,45 @@
 ---
-import { courses, topics } from "../../data/catalog";
-import { noteTypeLabels } from "../../utils/article-meta";
+import { Icon } from "astro-icon/components";
+import { getNoteSubjects, noteTypeLabels } from "../../utils/article-meta";
 import type { HubId } from "../../utils/knowledge-model";
 import type { NoteSummary } from "../../utils/note-model";
-import PostCard from "../layout/PostCard.astro";
+import { paperDirections } from "../../utils/paper-discovery";
 
 interface Props {
 	notes: NoteSummary[];
 	hub?: HubId;
+	showUpdated?: boolean;
 }
-const { notes, hub } = Astro.props;
+const { notes, hub, showUpdated = false } = Astro.props;
+const Heading = showUpdated ? "h3" : "h2";
 ---
-{notes.length ? <ul class="knowledge-list">{notes.map(note=>{const course=note.type==='course'?courses.find(c=>c.id===note.course?.id):undefined;return <li>
- <div class="note-context">{course ? <a class="btn-plain knowledge-action" href={`/courses/${course.id}/`}>{course.title}</a> : noteTypeLabels[note.type]}{note.date ? <time datetime={note.date}>{note.date}</time>:<span>日期未记录</span>}</div>
- <PostCard title={note.title} url={note.url} description={note.description} tags={[]} category={null} image="" draft={false} style="">
-  <div slot="metadata" class="note-subjects collection-links" data-pagefind-ignore>
-   {course&&<a class="btn-plain knowledge-action" href={`/courses/${course.id}/`}>{course.title}</a>}
-   {[...new Set(note.topics)].filter(id=>!course||topics.find(t=>t.id===id)?.name!==course.title).map(id=><a class="btn-plain knowledge-action" href={hub&&hub!=='courses'?`/${hub}/topics/${id}/`:`/topics/${id}/`}>{topics.find(t=>t.id===id)?.name}</a>)}
-   {!note.topics.length&&note.type!=='course'&&<span>未设置主题</span>}
-  </div>
- </PostCard>
-</li>})}</ul> : <p class="empty-state">暂无公开记录。</p>}
+{notes.length ? (
+ <ul class="knowledge-list">
+  {notes.map(note => {
+   const date = (showUpdated && note.updatedAt) || note.date;
+   const direction = paperDirections(note)[0];
+   const label = direction?.id === "vla" ? "VLA" : direction?.label ?? noteTypeLabels[note.type];
+   const {course, subjects} = getNoteSubjects(note);
+   const topicBase = hub && hub !== "courses" ? "/"+hub+"/topics/" : "/topics/";
+   const links = course ? [{url:"/courses/"+course.id+"/",label:course.title}] : subjects.map(topic => ({url:topicBase+topic.id+"/",label:topic.name}));
+   return <li>
+    <div class="note-row post-card-wrapper">
+     <div class="note-context">
+      {date ? <time datetime={date}>{date}</time> : <span>日期未记录</span>}
+      {!showUpdated && !hub && links.length ? <div class="note-subjects">
+       {links.map(link => <a class="note-pill" href={link.url}>{link.label}</a>)}
+      </div> : <span class:list={["note-pill",{rose:label==="仿真与迁移"||note.type==="log",amber:label==="奖励学习"||note.type==="course"}]}>
+       <Icon name={note.type==="course" ? "material-symbols:menu-book-rounded" : note.type==="paper" ? "material-symbols:deployed-code-outline" : "material-symbols:science-outline-rounded"} is:inline aria-hidden="true" />
+       {label}
+      </span>}
+     </div>
+     <div>
+      <Heading><a class="post-card-title" href={note.url}>{note.title}</a></Heading>
+      <p>{note.description}</p>
+     </div>
+     <Icon name="material-symbols:chevron-right-rounded" is:inline aria-hidden="true" class="topic-arrow" />
+    </div>
+   </li>;
+  })}
+ </ul>
+) : <p class="empty-state">暂无公开记录。</p>}

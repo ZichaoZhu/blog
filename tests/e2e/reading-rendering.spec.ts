@@ -15,6 +15,7 @@ for (const width of [1440, 390]) {
       test('multi-letter subscripts are smaller and lower than their base', async ({ page }) => {
         await page.goto(article);
         await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('.custom-md > blockquote').first()).toContainText('摘要：本讲义以方格世界(Grid-world)');
         const metrics = await page.locator('.custom-md .katex').evaluateAll(elements => {
           const formula = elements.find(e => e.querySelector('annotation')?.textContent === 'r_{bound} =-1')!;
           const base = formula.querySelector('.katex-html > .base > .mord > .mathnormal')!;
@@ -60,7 +61,7 @@ for (const width of [1440, 390]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       });
 
-      test('article images and captions are centered without stretching', async ({ page }) => {
+      test('article images are centered without stretching or generated filenames', async ({ page }) => {
         await page.goto(article);
         const image = page.locator('img[data-source-asset*="193227182"]');
         await image.scrollIntoViewIfNeeded();
@@ -70,7 +71,9 @@ for (const width of [1440, 390]) {
           return {
             imageCenter: imageRect.left + imageRect.width / 2,
             figureCenter: figureRect.left + figureRect.width / 2,
-            captionAlign: getComputedStyle(figure.querySelector('figcaption')!).textAlign,
+            alt: img.alt,
+            caption: figure.querySelector('figcaption')?.textContent,
+            original: img.closest('a')?.getAttribute('aria-label'),
             ratio: imageRect.width / imageRect.height,
             naturalRatio: img.naturalWidth / img.naturalHeight,
             width: imageRect.width,
@@ -78,9 +81,24 @@ for (const width of [1440, 390]) {
           };
         });
         expect(Math.abs(metrics.imageCenter - metrics.figureCenter)).toBeLessThan(1);
-        expect(metrics.captionAlign).toBe('center');
+        expect(metrics.alt).toBe('');
+        expect(metrics.caption).toBeUndefined();
+        expect(metrics.original).toBe('查看原图');
         expect(metrics.ratio).toBeCloseTo(metrics.naturalRatio, 2);
         expect(metrics.width).toBeLessThanOrEqual(metrics.availableWidth);
+      });
+
+      test('authored captions stay readable and empty paper headings stay out of every TOC', async ({ page }) => {
+        await page.goto('/notes/pi0-reading/');
+        const caption = page.locator('.custom-md figure figcaption').first();
+        await expect(caption).toHaveText('π0 的整体框架与训练流程');
+        await expect(caption).toHaveCSS('text-align', 'center');
+        await expect(page.locator('.inline-toc a').first()).toHaveText('介绍');
+        const anchor = page.locator('.custom-md h2 .anchor').first();
+        await expect(anchor).toHaveAttribute('aria-label', '链接到本节：介绍');
+        await expect(anchor).toHaveAttribute('href', '#介绍');
+        expect(await anchor.locator('.anchor-icon').evaluate(el => getComputedStyle(el, '::before').content)).toBe('"#"');
+        await expect(page.locator('.custom-md h2, .inline-toc a, .toc-item').filter({ hasText:'思考和讨论' })).toHaveCount(0);
       });
     });
   }

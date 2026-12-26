@@ -2,7 +2,7 @@
 id: "3d-common-corruptions-and-data-augmentation-reading"
 slug: "3d-common-corruptions-and-data-augmentation-reading"
 title: "3D Common Corruptions and Data Augmentation 论文笔记"
-description: "3D Common Corruptions and Data Augmentation 阅读笔记 论文：3D Common Corruptions and Data Augmentation（CVPR 2022 Oral，arXiv 2203.01441v3） 作者：Oğuzhan Fatih Ka"
+description: "3DCC 用深度和场景几何模拟雾、运动模糊等成像变化。笔记梳理基准中的 20 种图像退化，以及如何将其中一部分用于在线数据增强，提升模型的鲁棒性。"
 contentKind: "note"
 type: "paper"
 topics: ["3d-vision"]

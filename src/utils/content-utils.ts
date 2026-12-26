@@ -7,15 +7,15 @@ import { compareProjectData, isPublicProject } from "./knowledge-model";
 import {
 	assertCatalog,
 	compareNoteDates,
-	getCourseNeighbors,
 	getRoutableNotes,
 	isPublicNote,
 	type NoteRecord,
 } from "./note-model";
+import { uniqueTags } from "./search-utils";
 export function asNoteRecord(post: CollectionEntry<"posts">): NoteRecord {
 	return { entryId: post.id, data: post.data, hasBody: !!post.body?.trim() };
 }
-async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
+export async function getSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	const all = await getCollection("posts");
 	assertCatalog(all.map(asNoteRecord), { courses, topics });
 	return all
@@ -33,26 +33,12 @@ export async function getRoutablePosts(): Promise<CollectionEntry<"posts">[]> {
 	);
 	return all.filter((p) => ids.has(p.id));
 }
-export async function getSortedPosts(): Promise<CollectionEntry<"posts">[]> {
-	const sorted = await getRawSortedPosts();
-
-	const records = sorted.map(asNoteRecord);
-	for (const post of sorted) {
-		const { previous, next } = getCourseNeighbors(records, post.data.slug);
-		post.data.prevSlug = previous?.slug ?? "";
-		post.data.prevTitle = previous?.title ?? "";
-		post.data.nextSlug = next?.slug ?? "";
-		post.data.nextTitle = next?.title ?? "";
-	}
-
-	return sorted;
-}
 export type PostForList = {
 	id: string;
 	data: CollectionEntry<"posts">["data"];
 };
 export async function getSortedPostsList(): Promise<PostForList[]> {
-	const sortedFullPosts = await getRawSortedPosts();
+	const sortedFullPosts = await getSortedPosts();
 
 	// delete post.body
 	const sortedPostsList = sortedFullPosts.map((post) => ({
@@ -152,22 +138,16 @@ export type Tag = {
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getRawSortedPosts();
+	const allBlogPosts = await getSortedPosts();
 
-	const countMap: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
-		post.data.tags.forEach((tag: string) => {
-			if (!countMap[tag]) countMap[tag] = 0;
-			countMap[tag]++;
-		});
-	});
-
-	// sort tags
-	const keys: string[] = Object.keys(countMap).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	return keys.map((key) => ({ name: key, count: countMap[key] }));
+	const counts = new Map<string, number>();
+	for (const post of allBlogPosts) {
+		for (const tag of uniqueTags(post.data.tags))
+			counts.set(tag, (counts.get(tag) ?? 0) + 1);
+	}
+	return [...counts]
+		.sort(([a], [b]) => a.localeCompare(b, "zh-CN"))
+		.map(([name, count]) => ({ name, count }));
 }
 
 export type Category = {
@@ -177,7 +157,7 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getRawSortedPosts();
+	const allBlogPosts = await getSortedPosts();
 	const count: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
 		if (!post.data.category) {
@@ -251,7 +231,7 @@ export async function getRelatedPosts(
 	currentPost: CollectionEntry<"posts">,
 	maxCount = 5,
 ): Promise<PostForList[]> {
-	const allPosts = await getRawSortedPosts();
+	const allPosts = await getSortedPosts();
 
 	// 排除自身和加密文章
 	const candidates = allPosts.filter(

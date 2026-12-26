@@ -20,3 +20,23 @@ test('legacy bare display alignment and paper-code links render without changing
  const input='$$\nv_{\\pi}(s_1) &= -1 + \\gamma v(s_2) \\\\\nv(s_2) &= 0\n$$\n\n[代码](../code/3DCommonCorruptions/create_3dcc/create_3dcc.py)';
  const result=await renderer.render(input);assert.doesNotMatch(result.code,/katex-error/);assert.match(result.code,/katex-display/);assert.match(result.code,/github.com\/EPFL-VILAB\/3DCommonCorruptions\/blob\/4fc007b/);
 });
+test('an empty final discussion section disappears from the article and its table of contents only',async()=>{
+ const renderer=await createMarkdownProcessor({remarkPlugins:[remarkTyporaCompat]});
+ const source='## 方法\n\n实验方法\n\n## 思考和讨论\n\n';
+ const empty=await renderer.render(source);
+ assert.doesNotMatch(empty.code,/思考和讨论/);
+ assert.deepEqual(empty.metadata.headings.map(h=>h.text),['方法']);
+ for(const body of [source+'保留讨论内容。',source+'### 补充说明',source.replace('思考和讨论','结论')]){
+  const filled=await renderer.render(body);
+  assert.match(filled.code,/思考和讨论|结论/);
+  assert.ok(filled.metadata.headings.length>=2);
+ }
+});
+test('table of contents preserves literal hashes in headings',async()=>{
+ const {computeTocItems}=await import('../../src/utils/toc-shared');
+ const renderer=await createMarkdownProcessor({remarkPlugins:[remarkTyporaCompat]});
+ const {metadata}=await renderer.render('## C#\n\n### #标签与 F#\n\n###### 脚注');
+ const items=computeTocItems(metadata.headings,{maxLevel:6});
+ assert.deepEqual(items.map(item=>item.text),['C#','#标签与 F#','脚注']);
+ assert.deepEqual(items.map(item=>item.href),metadata.headings.map(heading=>'#'+heading.slug));
+});

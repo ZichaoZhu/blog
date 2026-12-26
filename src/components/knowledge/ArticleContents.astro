@@ -1,12 +1,62 @@
 ---
+import { Icon } from "astro-icon/components";
+import { computeTocItems, type TocInput } from "../../utils/toc-shared";
+
 interface Props {
-	headings: Array<{ depth: number; slug: string; text: string }>;
+	headings: TocInput[];
+	sidebar?: boolean;
 }
-const { headings } = Astro.props;
+const { headings, sidebar = false } = Astro.props;
+const items = computeTocItems(headings, { maxLevel: 6 });
+const Container = sidebar ? "section" : "details";
 ---
-{headings.length>0&&<details class="my-5 inline-toc" data-pagefind-ignore>
- <summary>文章目录</summary>
- <nav aria-label="文章目录"><ol class="toc-content p-3">{headings.map(h=><li>
-  <a class="toc-item sidebar-nav-item" style={`padding-left:${.62+Math.max(0,h.depth-2)*.75}rem`} href={`#${h.slug}`}><span class="toc-label toc-label-primary">{h.text}</span></a>
- </li>)}</ol></nav>
-</details>}
+{items.length > 0 &&
+<Container class={sidebar ? "article-directory" : "inline-toc"} id={sidebar ? "sidebar-toc" : undefined} data-pagefind-ignore>
+  {sidebar
+    ? <h2>文章目录</h2>
+    : <summary><Icon name="material-symbols:format-list-bulleted-rounded" is:inline aria-hidden="true"/>文章目录</summary>}
+  <nav aria-label="文章目录">
+    <article-outline id={sidebar ? "sidebar-toc-content" : undefined}>
+      <ol>{items.map(item =>
+        <li><a href={item.href} data-no-swup data-heading-id={item.headingId}
+          class={'toc-item toc-level-' + item.depthLevel}
+          data-number={item.badgeIndex} aria-label={item.text}>
+          <span>{item.text}</span>
+        </a></li>
+      )}</ol>
+    </article-outline>
+  </nav>
+</Container>}
+
+<style>
+  .article-directory { margin:26px 4px 0 }
+  h2 { font:670 1.06rem/1.6 var(--sans); color:var(--ink); margin:0 0 12px 8px }
+  article-outline { display:block; overflow:auto; max-height:clamp(190px,calc(100dvh - var(--bar) - 530px),58dvh); scrollbar-width:thin; padding:3px }
+  .inline-toc summary {
+    display:flex; align-items:center; gap:6px; font-size:.875rem; font-weight:500; color:var(--blue);
+    border-radius:9px; min-height:44px; padding:0 9px; cursor:pointer; width:max-content; margin-left:auto;
+  }
+  .inline-toc summary::-webkit-details-marker { display:none }
+  .inline-toc summary :global(svg) { font-size:1.125rem }
+  .inline-toc[open] { flex-basis:100% }
+  .inline-toc[open] summary, .inline-toc summary:hover { background:var(--soft) }
+  .inline-toc article-outline { max-height:55dvh; margin:8px 0; border:1px solid var(--line); border-radius:12px }
+  .toc-item {
+    display:flex; align-items:center; font-size:.875rem; font-weight:400; line-height:1.55; gap:9px; padding:8px 10px; border-radius:9px;
+    color:var(--sub); min-height:38px; overflow-wrap:anywhere; transition:background-color .16s,color .16s,transform .11s;
+  }
+  .toc-item::before { flex:none; content:""; border-radius:50%; width:5px; height:5px; margin-right:3px; background:var(--ocean) }
+  .toc-item[data-number]::before {
+    content:attr(data-number); font-size:.75rem; font-variant-numeric:tabular-nums; color:var(--blue);
+    width:22px; height:22px; margin-right:0; background:var(--soft); border-radius:7px; display:grid; place-items:center;
+  }
+  .toc-item.toc-level-1, .toc-item.toc-level-2 { padding-left:28px; font-size:.8125rem }
+  .toc-item.toc-level-2 { padding-left:44px }
+  .toc-item[aria-current] { background:var(--soft); color:var(--blue); font-weight:620 }
+  .toc-item:hover { background:var(--soft); color:var(--blue); transform:none }
+  .toc-item:is([aria-current],:hover)::before { color:var(--paper); background:var(--blue) }
+  .inline-toc .toc-item { min-height:44px }
+  @media(prefers-reduced-motion:no-preference) {
+    .toc-item:active { transform:translateY(1px) }
+  }
+</style>

@@ -27,6 +27,6 @@ const isFixedNavbar = navbarMode !== "static";
             navbarMode === "static" ? "sticky top-0" : "",
         ]}
     >
-        <Navbar></Navbar>
+        <Navbar section={Astro.url.pathname} />
     </div>
 </div>

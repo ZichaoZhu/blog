@@ -24,13 +24,13 @@ passwordHint: ""
 migrationSource: "Coure-Notebook/Reinforcement_learning/Lec1-Basic-Concepts.md"
 ---
 
-> 摘要:本讲义以方格世界(Grid-world)为例,系统构建了强化学习的基础数学框架。首先定义了智能体与环境交互的核心要素,包括描述环境状况的状态(State)空间、依赖于当前状态的动作(Action)空间,以及作为人机接口用于引导行为的标量奖励(Reward)。在此基础上,讲义阐述了概率性的状态转移(State transition)机制和智能体选择动作的策略(Policy),并引入轨迹(Trajectory)与回报(Return)来评估策略优劣。为了解决无限视界下的发散问题,进一步提出了引入折扣率 $\gamma$ 的折扣回报(Discount return)概念。最终,这些要素被统一形式化为马尔可夫决策过程(MDP),其核心特征在于具备无记忆性(Memoryless)的马尔可夫性质,即未来的演变仅取决于当前的状态与动作。
+> 摘要：本讲义以方格世界(Grid-world)为例,系统构建了强化学习的基础数学框架。首先定义了智能体与环境交互的核心要素,包括描述环境状况的状态(State)空间、依赖于当前状态的动作(Action)空间,以及作为人机接口用于引导行为的标量奖励(Reward)。在此基础上,讲义阐述了概率性的状态转移(State transition)机制和智能体选择动作的策略(Policy),并引入轨迹(Trajectory)与回报(Return)来评估策略优劣。为了解决无限视界下的发散问题,进一步提出了引入折扣率 $\gamma$ 的折扣回报(Discount return)概念。最终,这些要素被统一形式化为马尔可夫决策过程(MDP),其核心特征在于具备无记忆性(Memoryless)的马尔可夫性质,即未来的演变仅取决于当前的状态与动作。
 
 ## Grid-world example
 
 ​	假设我们有一个机器人在方格中行走，要从 start 到 target。如下图所示：
 
-![image-20260118145905860](./assets/image-20260118145905860.png)
+![3×3 方格世界中，机器人从左上角向右、向下两格再向右，绕开两处禁区到达右下角](./assets/image-20260118145905860.png)
 
 ​	其中，方块有三种类型：==Accessible/forbidden/target==，同时还有一个边界 ==boundary==。
 
@@ -123,7 +123,7 @@ $$
 
 ​	在每种状态下采取某种行为称为策略（policy）。Policy 也可以使用数学概率来表示，比如下面的例子：
 
-![image-20260118162832639](./assets/image-20260118162832639.png)
+![机器人在起点向右和向下的概率各为 0.5，两条路线在中心格汇合后通往右下角](./assets/image-20260118162832639.png)
 
 ​	在这个策略中，对于 $s_1$ 来说就是：
 $$

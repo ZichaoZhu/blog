@@ -12,15 +12,16 @@ interface Props {
 	style?: string;
 	widgetConfig?: WidgetComponentConfig;
 	stats?: SiteStatsData;
+	compact?: boolean;
 }
-const { class: className, style, widgetConfig } = Astro.props;
+const { class: className, style, widgetConfig, compact = false } = Astro.props;
 const stats = Astro.props.stats ?? (await getKnowledgeIndex()).stats;
 const startDay = siteConfig.siteStartDate || "2025-01-01";
 const dates = getStatDates(startDay, stats.lastActivityISO);
 const rows = [
 	{
 		id: "articles",
-		label: "文章",
+		label: compact ? "笔记" : "文章",
 		icon: "material-symbols:article-outline",
 		value: stats.articleCount,
 	},
@@ -50,33 +51,86 @@ const rows = [
 	},
 ];
 ---
-<WidgetLayout name="站点统计" showTitle={widgetConfig?.showTitle!==false} id="site-stats" class={className} style={style}>
- <dl data-site-stats data-start-day={startDay} data-last-activity={stats.lastActivityISO??''} data-pagefind-ignore class="site-stat-list">
- {rows.map(row=><div><dt><Icon name={row.icon}/>{row.label}</dt><dd><span data-stat-id={row.id}>{row.value.toLocaleString('en-US')}</span>{row.id==='running-days'&&' 天'}</dd></div>)}
- <div><dt><Icon name="mingcute:heartbeat-line"/>最后活动</dt><dd><time data-stat-id="last-update" datetime={stats.lastActivityISO??undefined}>{activityText(dates)}</time></dd></div>
- </dl>
+<WidgetLayout name="站点统计" showTitle={!compact && widgetConfig?.showTitle !== false} contentPadding={!compact} id="site-stats" class={className} style={style}>
+	<site-statistics data-site-stats data-start-day={startDay} data-last-activity={stats.lastActivityISO ?? ""} data-pagefind-ignore>
+		<dl class:list={["site-stat-list", { "compact-stats": compact }]}>
+			{rows.map(row => (
+				<div>
+					<dt>{!compact && <Icon name={row.icon} is:inline aria-hidden="true" />}{row.label}</dt>
+					<dd><span data-stat-id={row.id}>{row.value.toLocaleString("en-US")}</span>{row.id === "running-days" && " 天"}</dd>
+				</div>
+			))}
+			<div>
+				<dt>{!compact && <Icon name="mingcute:heartbeat-line" is:inline aria-hidden="true" />}最后活动</dt>
+				<dd><time data-stat-id="last-update" datetime={stats.lastActivityISO ?? undefined}>{activityText(dates)}</time></dd>
+			</div>
+		</dl>
+	</site-statistics>
 </WidgetLayout>
+
 <script>
- import {getStatDates,activityText} from '@/utils/site-stats';
- function updateDates(){
-  for(const root of document.querySelectorAll<HTMLElement>('[data-site-stats]')){
-   const dates=getStatDates(root.dataset.startDay||'2025-01-01',root.dataset.lastActivity||null);
-   const running=root.querySelector('[data-stat-id="running-days"]');
-   const last=root.querySelector('[data-stat-id="last-update"]');
-   if(running)running.textContent=dates.runningDays.toLocaleString('en-US');
-   if(last)last.textContent=activityText(dates);
-  }
- }
- updateDates();
- setInterval(updateDates,60000);
- document.addEventListener('swup:contentReplaced',updateDates);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDates();});
+	import { activityText, getStatDates } from "@/utils/site-stats";
+
+	// A Swup visit can replace the whole widget or remove it on reading pages.
+	class SiteStatistics extends HTMLElement {
+		private timer?: number;
+
+		connectedCallback(): void {
+			this.updateDates();
+			this.timer = window.setInterval(this.updateDates, 60_000);
+			document.addEventListener("visibilitychange", this.updateDates);
+		}
+
+		disconnectedCallback(): void {
+			clearInterval(this.timer);
+			document.removeEventListener("visibilitychange", this.updateDates);
+		}
+
+		private updateDates = (): void => {
+			if (document.hidden) return;
+			const dates = getStatDates(this.dataset.startDay!, this.dataset.lastActivity || null);
+			this.querySelector('[data-stat-id="running-days"]')!.textContent = dates.runningDays.toLocaleString("en-US");
+			this.querySelector('[data-stat-id="last-update"]')!.textContent = activityText(dates);
+		};
+	}
+	if (!customElements.get("site-statistics")) customElements.define("site-statistics", SiteStatistics);
 </script>
+
 <style>
- .site-stat-list{display:grid;gap:.9rem;font-size:var(--type-small);}
- .site-stat-list>div{display:flex;justify-content:space-between;gap:.5rem;}
- dt{display:flex;align-items:center;gap:.5rem;flex-shrink:0;}
- dt :global(svg){color:var(--primary);width:1.1rem;height:1.1rem;}
- dd{font-weight:600;font-size:var(--type-caption);text-align:right;overflow-wrap:anywhere;}
- time{font-weight:400;font-size:var(--type-caption);}
+	site-statistics { display:block; }
+	.site-stat-list { display:grid; gap:.9rem; font-size:var(--type-small); }
+	.site-stat-list > div { display:flex; justify-content:space-between; gap:.5rem; }
+	dt { display:flex; align-items:center; gap:.5rem; flex-shrink:0; }
+	dt :global(svg) { color:var(--primary); width:1.1rem; height:1.1rem; }
+	dd { font-weight:600; font-size:var(--type-caption); text-align:right; overflow-wrap:anywhere; }
+	time { font-weight:400; font-size:var(--type-caption); }
+	.compact-stats {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		color: var(--muted);
+		gap: 9px 4px;
+		padding: 16px 0;
+		font-size: .8125rem;
+	}
+	.compact-stats > div {
+		grid-column: span 3;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		gap: .125rem .5rem;
+	}
+	.compact-stats > div:last-child { grid-column: 1 / -1; }
+	.compact-stats dd, .compact-stats time { margin: 0; font-size: inherit; font-weight: 400; }
+	.compact-stats > div:nth-child(-n+3) {
+		grid-column: span 2;
+		flex-direction: column-reverse;
+		align-items: flex-start;
+		margin-bottom: 6px;
+	}
+	.compact-stats > div:nth-child(-n+3) dd {
+		color: var(--blue);
+		font-size: 1.375rem;
+		line-height: 1.4;
+		font-weight: 600;
+	}
+	.compact-stats > div:nth-child(2) dd { color: var(--pink); }
+	.compact-stats > div:nth-child(3) dd { color: var(--warm); }
 </style>

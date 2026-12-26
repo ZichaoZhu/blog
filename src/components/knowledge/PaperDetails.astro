@@ -1,0 +1,71 @@
+---
+import { Icon } from "astro-icon/components";
+import type { NoteData } from "../../utils/note-model";
+
+interface Props {
+	paper: NonNullable<NoteData["paper"]>;
+	analysisUrl?: string;
+}
+const { paper, analysisUrl } = Astro.props;
+const authors = paper.authors ?? [];
+const sources = [
+	["论文", paper.paperUrl],
+	["arXiv", paper.arxivUrl],
+	["DOI", paper.doiUrl],
+	["代码", paper.codeUrl],
+	["解析树", analysisUrl],
+].filter((s): s is [string, string] => !!s[1]);
+const hasCitation = paper.title || authors.length || paper.venue || paper.year;
+---
+{(hasCitation || sources.length > 0) && <section aria-label="论文资料" class="paper-details">
+  {sources.length > 0 && <div class="sources" data-pagefind-ignore>
+    {sources.map(([label, url]) =>
+      <a class:list={[{tree:label==="解析树"}]} aria-label={label==="解析树"?"查看论文解析树":label} href={url} target="_blank" rel="noopener noreferrer">
+        {label==="解析树" && <Icon name="material-symbols:account-tree-outline-rounded" is:inline aria-hidden="true"/>}
+        {label}<Icon name="material-symbols:arrow-outward-rounded" is:inline aria-hidden="true"/>
+      </a>
+    )}
+  </div>}
+  {hasCitation && <details>
+    <summary data-pagefind-ignore>论文资料{authors.length > 0 && " · " + authors.length + " 位作者"}<Icon name="material-symbols:expand-more-rounded" is:inline aria-hidden="true"/></summary>
+    <div class="citation">
+      {paper.title && <strong class="original-title" data-pagefind-weight="8">{paper.title}</strong>}
+      {authors.length > 0 && <p>{authors.join(", ")}</p>}
+      {(paper.venue || paper.year) && <div>{paper.venue} {paper.year}</div>}
+    </div>
+  </details>}
+</section>}
+<style>
+  .paper-details, .sources, summary, a { display:flex; align-items:center; flex-wrap:wrap }
+  .paper-details {
+    gap:10px; justify-content:space-between; padding:14px 0; margin-bottom:20px;
+    border-block:1px solid var(--line); color:var(--sub); line-height:1.7; font-size:.875rem;
+  }
+  .sources { gap:8px }
+  summary, a { gap:5px; min-height:40px; cursor:pointer; border-radius:9px; font-weight:500; transition:background .16s,border-color .16s,transform .11s }
+  a { flex-wrap:nowrap; padding:0 12px; color:var(--sub); border:1px solid var(--line); background:var(--surface) }
+  summary, a.tree { color:var(--blue); padding:0 10px }
+  a.tree { background:var(--soft); border-color:transparent }
+  summary::-webkit-details-marker { display:none }
+  .paper-details :global(svg) { color:var(--blue); font-size:1rem; transition:transform .16s }
+  details { margin-left:auto }
+  details[open] { width:100% }
+  details[open] summary :global(svg) { transform:rotate(180deg) }
+  summary { max-width:max-content; margin-left:auto }
+  .citation { margin-top:8px; border-radius:9px; padding:16px 18px; overflow-wrap:anywhere; background:var(--pale); display:grid; gap:6px }
+  strong { color:var(--ink); font-weight:650 }
+  a:hover,summary:hover { background:var(--soft); color:var(--blue); border-color:var(--ocean) }
+  a:active,summary:active { box-shadow:inset 0 0 0 2px var(--ocean) }
+  @media (prefers-reduced-motion:no-preference) {
+    a:hover :global(svg:last-child) { transform:translate(2px,-2px) }
+    a:active,summary:active { transform:scale(.97) }
+  }
+  @media(max-width:724px) {
+    .paper-details { padding:9px 0; margin-bottom:16px; gap:2px }
+    .sources { width:100%; gap:6px }
+    a, a.tree { flex:auto; justify-content:center; min-height:44px; padding:0 6px; gap:2px }
+    a :global(svg:first-child:not(:last-child)) { display:none }
+    details { margin-left:0 }
+    summary { margin-left:-10px; min-height:44px }
+  }
+</style>

@@ -20,12 +20,8 @@ function getPanelTriggers(panel: HTMLElement): HTMLElement[] {
 }
 
 function isVisible(element: HTMLElement): boolean {
-	const style = window.getComputedStyle(element);
-	return (
-		style.display !== "none" &&
-		style.visibility !== "hidden" &&
-		element.getClientRects().length > 0
-	);
+	// A control inside a collapsed details can keep a non-empty DOMRect.
+	return element.checkVisibility({ visibilityProperty: true });
 }
 
 function syncFloatingPanelState(panel: HTMLElement): void {
@@ -125,7 +121,12 @@ function handleEscape(event: KeyboardEvent): void {
 	setFloatingPanelOpen(activePanel, false);
 
 	const triggers = getPanelTriggers(activePanel);
-	const trigger = triggers.find(isVisible) ?? triggers[0];
+	// Mobile music opens from a menu that closes as soon as the panel opens.
+	const trigger =
+		triggers.find(isVisible) ??
+		(activePanel.dataset.focusReturn
+			? document.getElementById(activePanel.dataset.focusReturn)
+			: triggers[0]);
 	if (!trigger) return;
 
 	try {

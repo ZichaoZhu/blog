@@ -1,31 +1,204 @@
 ---
+import { Icon } from "astro-icon/components";
+import HomeLinks from "../components/knowledge/HomeLinks.astro";
+import HomeMark from "../components/knowledge/HomeMark.astro";
 import NoteList from "../components/knowledge/NoteList.astro";
-import TopicGroups from "../components/knowledge/TopicGroups.astro";
-import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
-import { asNoteRecord, getSortedPosts } from "../utils/content-utils";
+import SiteStats from "../components/widget/SiteStats.astro";
+import { siteConfig } from "../config";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { getNoteSubjects, noteTypeLabels } from "../utils/article-meta";
 import { getKnowledgeIndex } from "../utils/knowledge-index";
-import type { HubId } from "../utils/knowledge-model";
+import { resolveNavMenuLinks } from "../utils/nav-menu-utils";
 import { toSummary } from "../utils/note-model";
 
-const notes = (await getSortedPosts()).map((p) => toSummary(asNoteRecord(p)));
-const featured = notes.filter((n) =>
-	[
-		"infinidepth-reading",
-		"research-log-2026-07-07",
-		"reinforcement-learning-lec2-bellman-equation",
-	].includes(n.slug),
-);
 const index = await getKnowledgeIndex();
-const entries: Array<[HubId, string, string]> = [
-	["courses", "课程", "按课程与讲次系统阅读"],
-	["papers", "论文", "论文阅读与方法理解"],
-	["research", "研究", "日志、想法与实验"],
-	["projects", "项目", "公开代码与阶段性成果"],
-];
+const notes = index.publicItems
+	.filter((item) => item.kind === "post")
+	.map((item) => toSummary(item.post));
+const recent = notes
+	.toSorted((a, b) =>
+		(b.updatedAt ?? b.date ?? "").localeCompare(a.updatedAt ?? a.date ?? ""),
+	)
+	.slice(0, 8);
+const selections = [
+	["research-log-2026-07-07", "mountain"],
+	["reinforcement-learning-lec2-bellman-equation", "grid"],
+	["infinidepth-reading", "layers"],
+] as const;
+const featured = selections.flatMap(([slug, art]) => {
+	const note = notes.find((item) => item.slug === slug);
+	if (!note || recent.includes(note)) return [];
+	const { course, subjects } = getNoteSubjects(note);
+	const label = [noteTypeLabels[note.type], course?.title ?? subjects[0]?.name]
+		.filter(Boolean)
+		.join(" / ");
+	return [{ note, art, label }];
+});
+const entries = resolveNavMenuLinks().flatMap((link) => {
+	const hub = Object.values(index.hubs).find((item) => item.url === link.url);
+	return hub ? [{ ...link, count: hub.items.length }] : [];
+});
 ---
-<KnowledgeLayout title="Goongmly Research Notes" description="课程笔记、论文阅读与科研记录。">
- <nav class="card-base p-6" aria-label="知识入口"><TopicGroups groups={entries.map(([id,title,description])=>({...index.hubs[id],title,description}))} class="knowledge-entries"/></nav>
- {featured.length>0 && <section><h2>精选阅读</h2><NoteList notes={featured}/></section>}
- <section><div class="section-heading"><h2>最近记录</h2><a class="btn-plain knowledge-action" href="/search/">搜索记录</a></div><NoteList notes={notes.slice(0,8)} /></section>
- <nav class="card-base p-6 collection-links" aria-label="更多入口"><a class="btn-plain knowledge-action" href="/topics/">按主题探索</a><a class="btn-plain knowledge-action" href="/about/">关于与联系</a></nav>
-</KnowledgeLayout>
+<MainGridLayout title={siteConfig.title} description={siteConfig.description} hideHeading>
+	<div class="home-notes">
+		<nav class="home-entries" aria-label="知识入口">
+			{entries.map(({ url, icon, name, count }) => (
+				<a href={url}>
+					{icon && <Icon name={icon} is:inline aria-hidden="true" />}{name}
+					<small>{count}<span class="sr-only"> 篇</span></small>
+				</a>
+			))}
+		</nav>
+		<section class="home-recent" aria-labelledby="home-recent">
+			<div class="home-heading">
+				<h2 id="home-recent"><HomeMark name="clock"/>最近更新</h2>
+				<nav class="browse" aria-label="浏览笔记">
+					<a href="/topics/">按主题探索</a>
+					<a href="/search/">搜索记录</a>
+					<a href="/archive/">归档</a>
+				</nav>
+			</div>
+			<NoteList notes={recent} showUpdated />
+		</section>
+		<aside class="home-secondary" aria-label="精选阅读与站点统计">
+			{featured.length > 0 && (
+				<section class="featured">
+					<div class="home-heading"><h2><HomeMark name="save"/>精选阅读</h2></div>
+					{featured.map(({ note, art, label }) => (
+						<a href={note.url}>
+							<HomeMark name={art}/>
+							<div><strong>{note.title}</strong><span>{label}</span></div>
+						</a>
+					))}
+				</section>
+			)}
+			<div class="home-heading"><h2><HomeMark name="bars"/>站点统计</h2></div>
+			<SiteStats compact stats={index.stats} />
+			<HomeLinks mobile />
+		</aside>
+	</div>
+</MainGridLayout>
+
+<style>
+	.home-notes {
+		width:min(1160px, 100% - 64px);
+		margin:32px auto 0;
+		display:grid;
+		grid-template-columns:minmax(0, 1fr) 300px;
+		grid-template-areas:"recent extra" "recent hubs" "recent .";
+		grid-template-rows:auto auto 1fr;
+		column-gap:60px;
+	}
+	.home-recent { grid-area:recent; min-width:0; }
+	.home-secondary { grid-area:extra; min-width:0; }
+	.home-heading, h2, .browse, .featured a, .home-entries a {
+		display:flex;
+		align-items:center;
+		gap:9px;
+	}
+	.home-heading {
+		justify-content:space-between;
+		flex-wrap:wrap;
+		padding-bottom:11px;
+		border-bottom:1px solid var(--line);
+		position:relative;
+	}
+	.home-heading::after {
+		position:absolute;
+		content:"";
+		left:0; bottom:-1px;
+		height:2px; width:104px;
+		background:var(--ocean);
+	}
+	.home-secondary .home-heading::after { background:var(--accent); }
+	h2 { font-size:1.3125rem; font-weight:650; margin:0; }
+	.browse { gap:0; flex-wrap:wrap; }
+	.browse a, .home-entries a {
+		display:inline-flex;
+		align-items:center;
+		justify-content:center;
+		white-space:nowrap;
+		font-size:.875rem;
+		font-weight:550;
+		color:var(--blue);
+		border-radius:9px;
+		padding:0 10px;
+		min-height:36px;
+	}
+	.featured { margin-bottom:24px; }
+	.featured a {
+		border-bottom:1px solid var(--line);
+		padding:17px 7px;
+		gap:12px;
+		border-radius:6px;
+		font-size:.9375rem;
+		line-height:1.55;
+		overflow-wrap:anywhere;
+	}
+	.featured :global(svg) { flex-shrink:0; }
+	.featured strong { font-weight:610; }
+	.featured span { display:block; font-size:.8125rem; color:var(--muted); margin-top:3px; }
+	.home-entries {
+		grid-area:hubs;
+		display:grid;
+		grid-template-columns:1fr 1fr;
+		gap:2px 12px;
+		padding-top:9px;
+		border-top:1px solid var(--line);
+	}
+	.home-entries a { color:var(--ink); justify-content:start; min-height:40px; }
+	.home-entries :global(svg) { color:var(--blue); width:16px; height:16px; }
+	.home-entries small { color:var(--muted); font-size:.8125rem; margin-left:auto; font-variant-numeric:tabular-nums; }
+	.home-notes a:is(:hover,:focus-visible) { background:var(--soft); color:var(--blue); }
+	.home-notes a:active { color:var(--blue); background:var(--soft); box-shadow:inset 0 0 0 1px var(--ocean); }
+	@media(prefers-reduced-motion:no-preference) {
+		.featured a:active { transform:translateY(1px); }
+		.browse a:active,.home-entries a:active { transform:scale(.965); }
+	}
+	@media(max-width:1130px) {
+		.home-notes { column-gap:32px; grid-template-columns:minmax(0,1fr) 268px; }
+	}
+	@media(max-width:960px) {
+		.home-notes {
+			grid-template-columns:minmax(0,1fr);
+			grid-template-areas:"hubs" "recent" "extra";
+			grid-template-rows:auto;
+			margin-top:0;
+			row-gap:16px;
+		}
+		.home-secondary { margin-top:10px; }
+		.home-entries {
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			flex-wrap:wrap;
+			border:0;
+			gap:0;
+		}
+		.home-entries a { min-height:44px; }
+		.home-entries small { margin:0; }
+	}
+	@media(max-width:724px) {
+		.home-notes { --gutter:20px; width:calc(100% - 2 * var(--gutter)); row-gap:10px; }
+		.home-entries {
+			padding:5px var(--gutter) 4px;
+			margin-inline:calc(-1 * var(--gutter));
+			background:var(--pale);
+			border-bottom:1px solid var(--line);
+		}
+		.home-entries a { padding:0 1px; gap:4px; }
+		.home-entries small { font-size:.75rem; }
+		.home-heading { gap:3px; }
+		h2 { font-size:1.125rem; gap:6px; }
+		h2 :global(svg) { width:22px; height:22px; }
+		.browse a { font-size:.8125rem; padding:0 6px; min-height:44px; }
+		.home-heading::after { width:94px; }
+	}
+	@media(max-width:365px) {
+		.home-notes { --gutter:16px; }
+		.home-entries a { font-size:.8125rem; gap:3px; }
+		.home-entries :global(svg) { width:14px; }
+		.browse a { padding:0 4px; }
+		h2 { font-size:1.0625rem; }
+	}
+</style>

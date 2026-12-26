@@ -59,7 +59,7 @@ test('archive fits narrow screens and timeline rows reuse pointer and keyboard f
 test('static archive exposes real links without JavaScript and excludes nonexistent years and pages',async({browser,request})=>{
  const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();
  try{
-  await page.goto('http://127.0.0.1:4321/archive/2026/');
+  await page.goto('/archive/2026/');
   await expect(page.locator('main .archive-post')).toHaveCount(25);
   await page.getByRole('navigation',{name:'分页',exact:true}).getByRole('link',{name:'下一页'}).click();
   await expect(page.locator('main .archive-post')).toHaveCount(Math.min(25,archiveRecords.filter(r=>r.date?.startsWith('2026-')).length-25));
@@ -72,15 +72,15 @@ test('desktop navigation stays visible without collisions, including while searc
  const checkLayout=async(width:number)=>{
   const result=await page.locator('#navbar').evaluate(nav=>{
    const brand=nav.querySelector('a[href="/"]')!.getBoundingClientRect();
-   const controls=nav.querySelector('#search-bar')!.closest('.col-start-3')!.getBoundingClientRect();
-   const links=[...nav.querySelectorAll('[data-dropdown]>a')].filter(a=>a.getBoundingClientRect().width>0);
+   const controls=nav.querySelector('.nav-tools')!.getBoundingClientRect();
+   const links=[...nav.querySelectorAll('.nav-links a')].filter(a=>a.getBoundingClientRect().width>0);
    const measured=links.map(a=>{
     const bounds=a.getBoundingClientRect();
-    const label=[...a.querySelector('div')!.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent!.trim());
+    const label=[...a.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent!.trim());
     const range=document.createRange();range.selectNodeContents(label!);
     const rects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
     const height=Math.max(...rects.map(rect=>rect.bottom))-Math.min(...rects.map(rect=>rect.top));
-    const lineHeight=parseFloat(getComputedStyle(a.querySelector('div')!).lineHeight);
+    const lineHeight=parseFloat(getComputedStyle(a).lineHeight);
     return {label:label!.textContent!.trim(),height,lineHeight,left:bounds.left,right:bounds.right,brandRight:brand.right,controlsLeft:controls.left,safe:height<=lineHeight+1&&bounds.left>=brand.right&&bounds.right<=controls.left};
    });
    return {visible:links.length,safe:measured.every(link=>link.safe),measured};
@@ -95,24 +95,46 @@ test('desktop navigation stays visible without collisions, including while searc
  for(const width of [1024,1100,1279,1280,1360,1399,1400,1440,1920]){
   await page.setViewportSize({width,height:900});await page.goto('/archive/');
   await checkLayout(width);
-  const searchInput=page.locator('#search-input-desktop');
-  if(await searchInput.isVisible()){
-   await page.addStyleTag({content:'#navbar *{transition:none!important;}'});
-   await searchInput.focus();
-   await checkLayout(width);
-  }else{
-   await page.locator('#search-switch').click();
-   await expect(page.locator('#search-bar-inside input')).toBeVisible();
-   await page.keyboard.press('Escape');
-   await expect(page.locator('#search-switch')).toBeFocused();
-  }
+  await page.locator('#search-switch[data-search-ready]').click();
+  await expect(page.locator('#search-input')).toBeFocused();
+  await checkLayout(width);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search-switch')).toBeFocused();
  }
 });
 
 test('legacy archive filters still reach their subjects and generated archives appear in sitemap',async({page})=>{
- for(const [query,destination] of [['category=编译原理','/courses/compiler-principles/'],['tag=机器人','/topics/robotics/'],['page=2','/archive/page/2/']]){
+ for(const [query,destination] of [['category=编译原理','/courses/compiler-principles/'],['tag=机器人','/search/?tag='+encodeURIComponent('机器人')],['page=2','/archive/page/2/']]){
   await page.goto('/archive/?'+query);await expect(page).toHaveURL(destination);
  }
  const sitemap=await (await page.request.get('/sitemap.xml')).text();
  for(const path of ['/archive/','/archive/page/2/','/archive/2026/','/archive/2026/page/2/','/archive/2025/','/archive/undated/'])expect(sitemap).toContain(path+'</loc>');
+});
+
+test('archives display actual hashtags and collection page numbers work without JavaScript',async({browser})=>{
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:844}});
+ try{
+  const page=await context.newPage();
+  for(const [path,target] of [['/archive/',3],['/papers/topics/robotics/',2]] as const){
+   const root=path;
+   await page.goto(root);
+   if(path==='/archive/'){
+    const rows=await page.locator('main .archive-post').evaluateAll(items=>items.map(item=>({
+     href:item.getAttribute('href'),
+     tags:item.querySelector('.archive-subject')?.textContent??'',
+    })));
+    expect(rows).toEqual(archiveRecords.slice(0,25).map(record=>({
+     href:record.canonicalPath,
+     tags:[...new Set(record.tags?.map(tag=>tag.trim()).filter(Boolean))].map(tag=>'#'+tag).join(' '),
+    })));
+   }
+   const nav=page.getByRole('navigation',{name:'分页',exact:true});
+   await nav.getByRole('link',{name:'第 '+target+' 页'}).click();
+   await expect(page).toHaveURL(root+'page/'+target+'/');
+   await expect(nav.locator('[aria-current="page"]')).toHaveText(String(target));
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   await nav.getByRole('link',{name:'第 1 页'}).click();
+   await expect(page).toHaveURL(root);
+  }
+ }finally{await context.close();}
 });

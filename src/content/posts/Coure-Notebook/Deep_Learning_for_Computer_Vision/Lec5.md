@@ -36,7 +36,7 @@ CNN 思路：卷积 + 池化在保留 2D 结构下提特征，末端 FC 做 MLP 
 - 滑过所有位置得一张激活图（activation map）。
 - 滤波器个数 = 输出通道数；每个滤波器配一个偏置。
 
-![](assets/lec5_conv_six_filters.png)
+![6 个 3×5×5 卷积核处理 3×32×32 输入，各生成一张 28×28 激活图，堆叠为 6 个输出通道](assets/lec5_conv_six_filters.png)
 
 一般形式：输入 $N\times C_{in}\times H\times W$，权重 $C_{out}\times C_{in}\times K_H\times K_W$，输出 $N\times C_{out}\times H'\times W'$。
 
@@ -104,7 +104,7 @@ PyTorch：`torch.nn.Conv2d(in_channels, out_channels, kernel_size, stride, paddi
 
 逐通道对每个 $H\times W$ 平面下采样，通道数不变，无可学习参数。
 
-![](assets/lec5_max_pooling.png)
+![4×4 特征图按步长 2 做 2×2 最大池化，输出第一行为 6、8，第二行为 3、4](assets/lec5_max_pooling.png)
 
 最大池化最常用，$K=2,S=2$ 实现两倍下采样，提供对小幅位移的不变性。输出尺寸 $W'=(W-K)/S+1$（通常无填充）。
 

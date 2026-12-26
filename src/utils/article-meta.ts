@@ -1,5 +1,6 @@
 import { courses, topics } from "../data/catalog";
-import type { NoteData } from "./note-model";
+import type { CourseDefinition, NoteData, TopicDefinition } from "./note-model";
+import { uniqueTags } from "./search-utils";
 import { getTagUrl } from "./url-utils";
 
 export const noteTypeLabels = {
@@ -22,6 +23,20 @@ export interface ArticleMetaField {
 	icon: string;
 	values: ArticleMetaValue[];
 	caption?: boolean;
+}
+
+export function getNoteSubjects(
+	data: Pick<NoteData, "type" | "course" | "topics">,
+): { course?: CourseDefinition; subjects: TopicDefinition[] } {
+	const course =
+		data.type === "course"
+			? courses.find((item) => item.id === data.course?.id)
+			: undefined;
+	const subjects = [...new Set(data.topics)].flatMap((id) => {
+		const topic = topics.find((item) => item.id === id);
+		return topic && topic.name !== course?.title ? [topic] : [];
+	});
+	return { course, subjects };
 }
 
 export function getArticleMetadata(
@@ -63,9 +78,7 @@ export function getArticleMetadata(
 	});
 
 	const subjects: ArticleMetaField[] = [];
-	const course =
-		data.type === "course" &&
-		courses.find((item) => item.id === data.course?.id);
+	const { course, subjects: noteTopics } = getNoteSubjects(data);
 	if (course)
 		subjects.push({
 			key: "course",
@@ -78,23 +91,28 @@ export function getArticleMetadata(
 					: []),
 			],
 		});
-	const topicValues = data.topics.flatMap((id) => {
-		const topic = topics.find((item) => item.id === id);
-		return topic ? [{ text: topic.name, url: `/topics/${id}/` }] : [];
-	});
-	if (topicValues.length)
+	if (noteTopics.length)
 		subjects.push({
 			key: "topics",
 			label: "主题",
 			icon: "material-symbols:category-outline-rounded",
-			values: topicValues,
+			values: noteTopics.map(({ id, name }) => ({
+				text: name,
+				url: `/topics/${id}/`,
+			})),
 		});
-	if (data.tags?.length)
+	const shown = new Set([
+		noteTypeLabels[data.type],
+		course?.title,
+		...noteTopics.map(({ name }) => name),
+	]);
+	const tags = uniqueTags(data.tags).filter((tag) => !shown.has(tag));
+	if (tags.length)
 		subjects.push({
 			key: "tags",
 			label: "标签",
 			icon: "material-symbols:tag-rounded",
-			values: data.tags.map((tag) => ({ text: tag, url: getTagUrl(tag) })),
+			values: tags.map((tag) => ({ text: tag, url: getTagUrl(tag) })),
 		});
 
 	const reading: ArticleMetaField[] = [];

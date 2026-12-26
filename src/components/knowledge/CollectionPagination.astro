@@ -9,9 +9,35 @@ interface Props {
 	totalPages: number;
 }
 const { baseUrl, page, totalPages } = Astro.props;
+const numbers = Array.from({ length: totalPages }, (_, index) => index + 1);
+const collapsible = totalPages > 7;
+const Pages = collapsible ? "details" : "div";
 ---
-{totalPages>1 && <nav aria-label="分页" class="collection-pagination" data-pagefind-ignore>
- {page>1 && <BackLink href={collectionPageUrl(baseUrl,page-1)} label="上一页"/>}
- <span aria-current="page">{page} / {totalPages}</span>
- {page < totalPages && <a class="btn-plain knowledge-action" href={collectionPageUrl(baseUrl,page+1)}><span>下一页</span><Icon name="material-symbols:chevron-right-rounded" is:inline aria-hidden="true"/></a>}
+{totalPages > 1 && <nav aria-label="分页" class="collection-pagination" data-pagefind-ignore>
+ {page > 1 && <BackLink href={collectionPageUrl(baseUrl, page - 1)} label="上一页"/>}
+ <Pages class="collection-pages">
+  {collapsible && <summary>第 {page} / {totalPages} 页</summary>}
+  <div class="page-numbers">
+   {numbers.map(number => number === page
+    ? <span aria-current="page">{number}</span>
+    : <a class="btn-plain" aria-label={`第 ${number} 页`} href={collectionPageUrl(baseUrl, number)}>{number}</a>
+   )}
+  </div>
+ </Pages>
+ {page < totalPages && <a class="btn-plain knowledge-action" aria-label="下一页" href={collectionPageUrl(baseUrl, page + 1)}><span>下一页</span><Icon name="material-symbols:chevron-right-rounded" is:inline aria-hidden="true"/></a>}
 </nav>}
+
+<style>
+ .collection-pagination {display:flex;align-items:center;justify-content:center;gap:.5rem;padding-block:1rem;font-size:var(--type-small);font-variant-numeric:tabular-nums;}
+ .collection-pages {min-width:0;text-align:center;}
+ .collection-pages summary {cursor:pointer;line-height:2.75rem;color:var(--btn-content);}
+ .page-numbers {display:flex;flex-wrap:wrap;gap:.125rem;justify-content:center;}
+ .page-numbers>* {display:grid;place-items:center;min-width:2.5rem;min-height:2.75rem;border-radius:.875rem;}
+ .page-numbers [aria-current] {background:var(--toc-indicator-bg);color:var(--btn-content);font-weight:700;}
+ @media (max-width: 600px) {
+  .collection-pagination {gap:.25rem;}
+  .collection-pagination :global(.knowledge-action) {flex:none;min-width:2.25rem;padding:.25rem;}
+  .collection-pagination :global(.knowledge-action span) {display:none;}
+  .page-numbers>* {min-width:2.125rem;}
+ }
+</style>

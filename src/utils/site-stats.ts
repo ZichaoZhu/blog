@@ -11,7 +11,7 @@ export interface StatDates {
 	state: "missing" | "past" | "today" | "future";
 	daysSinceActivity: number | null;
 }
-function calendarDay(date: Date): string {
+export function calendarDay(date: Date): string {
 	const parts = shanghai.formatToParts(date);
 	return ["year", "month", "day"]
 		.map((type) => parts.find((part) => part.type === type)?.value)

@@ -1,8 +1,7 @@
 ---
-import { courses, topics } from "../../data/catalog";
 import { getArchiveDate } from "../../utils/archive-model";
-import { noteTypeLabels } from "../../utils/article-meta";
-import { itemTopics, type KnowledgeItem } from "../../utils/knowledge-model";
+import type { KnowledgeItem } from "../../utils/knowledge-model";
+import { uniqueTags } from "../../utils/search-utils";
 
 interface Props {
 	items: KnowledgeItem[];
@@ -23,14 +22,14 @@ for (const item of items) {
     {members.map(item => {
      const data = item.kind === "post" ? item.post.data : item.project.data;
      const date = getArchiveDate(item);
-     const course = item.kind === "post" && item.post.data.type === "course" ? courses.find(c => c.id === item.post.data.course?.id) : undefined;
-     const names = itemTopics(item).flatMap(id => topics.find(t => t.id === id)?.name ?? []);
-     const labels = course ? [course.title] : [item.kind === "post" ? noteTypeLabels[item.post.data.type] : "项目", ...names];
-     const subject = labels.map(label => `#${label}`).join(" ");
+     const subject = uniqueTags(data.tags).map(tag => `#${tag}`).join(" ");
      return <li><a href={item.url} class="toc-item sidebar-nav-item archive-post">
       {date ? <time class="archive-date" datetime={date} aria-label={date}>{date.slice(5)}</time> : <span class="archive-date">未记录</span>}
       <span class="archive-marker" aria-hidden="true"><span class="toc-badge toc-badge-dot"/></span>
-      <span class="archive-content"><span class="archive-title" title={data.title}>{data.title}</span><span class="archive-subject" title={subject}>{subject}</span></span>
+      <span class="archive-content">
+       <span class="archive-title" title={data.title}>{data.title}</span>
+       {subject && <span class="archive-subject" title={subject}>{subject}</span>}
+      </span>
      </a></li>;
     })}
    </ol>
@@ -54,7 +53,8 @@ for (const item of items) {
  .archive-title,.archive-subject {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
  .archive-title {font-size:var(--type-small);font-weight:700;line-height:1.6;}
  .archive-subject {font-size:var(--type-small);color:var(--content-meta);line-height:1.5;text-align:left;}
- .archive-post:hover .archive-title,.archive-post:focus-visible .archive-title {color:var(--primary);}
+ .archive-title:only-child {grid-column:1/-1;}
+ .archive-post:hover .archive-title,.archive-post:focus-visible .archive-title {color:var(--btn-content);}
  @media(max-width:767px) {
   .archive-post {grid-template-columns:2.75rem .75rem minmax(0,1fr);gap:.45rem;}
   .archive-content {grid-template-columns:minmax(0,1fr);gap:.25rem;}

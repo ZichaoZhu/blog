@@ -1,0 +1,162 @@
+---
+import { Icon } from "astro-icon/components";
+import { getKnowledgeIndex } from "@/utils/knowledge-index";
+
+interface Props {
+	dialog?: boolean;
+}
+const { dialog = false } = Astro.props;
+const Box = dialog ? "dialog" : "section";
+const themes = [
+	{ id: "bloom", label: "樱花", name: "樱花手记", font: "sans" },
+	{ id: "leaf", label: "书页", name: "纸本书页", font: "book" },
+	{ id: "lab", label: "手册", name: "技术手册", font: "system" },
+];
+const { publicItems } = await getKnowledgeIndex();
+const examples = [
+	{
+		type: "表格",
+		icon: "table-chart-outline-rounded",
+		slug: "rua-arena-reading",
+		anchor: "任务设置",
+	},
+	{
+		type: "公式",
+		icon: "functions-rounded",
+		slug: "reinforcement-learning-lec2-bellman-equation",
+		anchor: "why-return-is-important",
+	},
+	{
+		type: "代码",
+		icon: "code-rounded",
+		slug: "mcp",
+		anchor: "回到图书馆晚上-7-点该去哪家",
+	},
+].filter(({ slug }) =>
+	publicItems.some((item) => item.url === `/notes/${slug}/`),
+);
+---
+<Box class="reading-settings" id={dialog ? "reading-settings-dialog" : undefined} aria-label="阅读设置" data-pagefind-ignore>
+  <header>
+    <h2><Icon name="material-symbols:palette-outline-rounded" is:inline aria-hidden="true" />阅读设置</h2>
+    {dialog && <button type="button" data-setting="close" aria-label="关闭阅读设置"><Icon name="material-symbols:close-rounded" is:inline aria-hidden="true" /></button>}
+  </header>
+  <div class="reading-prefs">
+    <div class="theme-heading">
+      {dialog && <span>Markdown 主题</span>}
+      <button type="button" data-setting="reset"><Icon name="material-symbols:restart-alt-rounded" is:inline aria-hidden="true" />重置</button>
+    </div>
+    <div class="reading-swatches" role="group" aria-label="Markdown 主题">
+      {themes.map(theme =>
+        <button type="button" data-setting="theme" data-theme-id={theme.id} data-default-font={theme.font} aria-pressed={theme.id==="bloom"?"true":"false"} aria-label={theme.name} title={theme.name}>
+          <span class="sample" aria-hidden="true">
+            <b>Aa</b><i></i><i></i>
+            <span><Icon name="material-symbols:check-rounded" is:inline /></span>
+          </span>
+          {theme.label}
+        </button>
+      )}
+    </div>
+    <p class="reading-current" role="status"></p>
+    <label class="pref-field">正文字体
+      <select data-reading-font>
+        <option value="auto">跟随主题</option>
+        <option value="sans">Noto 黑体</option>
+        <option value="book">宋体</option>
+        <option value="system">系统黑体</option>
+      </select>
+    </label>
+    <div class="pref-field">字号
+      <div class="reading-stepper">
+        <button type="button" data-setting="minus" aria-label="减小字号">−</button>
+        <output aria-label="正文字号"></output>
+        <button type="button" data-setting="plus" aria-label="增大字号">+</button>
+      </div>
+    </div>
+    {examples.length > 0 && <nav aria-label="排版示例">
+      {examples.map(({ type, icon, slug, anchor }) =>
+        <a href={'/notes/' + slug + '/#' + anchor} data-example={slug} title={'查看' + type + '示例'}>
+          <Icon name={'material-symbols:' + icon} is:inline aria-hidden="true" />{type}
+        </a>
+      )}
+    </nav>}
+    {dialog && <button type="button" class="finish-reading" data-setting="close">完成<Icon name="material-symbols:check-rounded" is:inline aria-hidden="true" /></button>}
+  </div>
+</Box>
+
+<script>
+  import "@/utils/reading-settings";
+</script>
+
+<style>
+  :global(html:not([data-reading-ready]) [data-reading-open]),
+  :global(html:not([data-reading-ready])) .reading-settings { display:none }
+  .reading-settings {
+    flex-shrink:0; position:relative; padding:14px 15px 12px; border-radius:16px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink); font:500 .875rem/1.6 var(--sans);
+  }
+  .reading-settings:where(dialog) {
+    position:fixed; margin:auto; width:min(388px,94vw); max-height:88dvh;
+    padding:0; overflow:auto; overscroll-behavior:contain; box-shadow:0 15px 80px #21133320;
+  }
+  dialog::backdrop { background:#17102557 }
+  :global(html:has(#reading-settings-dialog[open])) { overflow:hidden }
+  header, .theme-heading, .pref-field, nav, .reading-stepper {
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  }
+  h2 { display:flex; align-items:center; gap:.5rem; font-size:1.06rem; font-weight:670 }
+  h2 :global(svg) { font-size:1.25rem; color:var(--blue) }
+  dialog header { padding:9px 13px 9px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--surface); z-index:1 }
+  dialog .reading-prefs { padding:18px 22px 22px }
+  section .theme-heading { position:absolute; top:11px; right:10px }
+  .theme-heading { color:var(--sub); font-weight:400 }
+  button, a {
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    min-height:34px; border-radius:8px; padding:0 6px; color:var(--blue);
+    font-size:.8125rem; cursor:pointer; transition:color .16s, background .16s, transform .11s;
+  }
+  button:disabled { opacity:.45; cursor:default }
+  button:not([data-setting=theme]):enabled:hover, nav a:hover, nav a[aria-current] { background:var(--soft); color:var(--blue) }
+  button:enabled:active, a:active { transform:scale(.96); box-shadow:inset 0 0 0 2px var(--ocean) }
+  [data-setting="reset"] { color:var(--muted) }
+  button :global(svg), nav :global(svg) { font-size:1rem; flex:none }
+  header button :global(svg) { font-size:1.25rem }
+  .reading-swatches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:12px 0 14px }
+  .reading-swatches button { flex-direction:column; gap:5px; padding:0; color:var(--sub) }
+  .sample {
+    display:block; width:100%; height:63px; text-align:left; border-radius:9px;
+    padding:6px 10px; position:relative; border:1px solid var(--line);
+    color:#764bb4; background:#f8f4ff; transition:box-shadow .16s, transform .16s;
+  }
+  .sample b { font:650 23px/1.3 var(--sans) }
+  .sample i { display:block; height:3px; margin-block:4px; background:#b8a7d9; border-radius:2px; width:94% }
+  .sample i:last-of-type { width:65%; background:#f297b9 }
+  [data-theme-id="leaf"] .sample { color:#7c462c; background:#fef3dc }
+  [data-theme-id="leaf"] .sample b { font:600 24px/1.25 var(--book) }
+  [data-theme-id="leaf"] .sample i { background:#cead82; height:2px; margin-block:5px }
+  [data-theme-id="lab"] .sample { background:#e9eefd; color:#3e549c }
+  [data-theme-id="lab"] .sample b { font:700 20px/1.5 var(--mono) }
+  [data-theme-id="lab"] .sample i { background:#819bd0; height:4px }
+  .sample span { display:none; position:absolute; top:-4px; right:-4px; width:18px; height:18px; place-items:center; background:var(--blue); color:var(--paper); border-radius:50% }
+  .reading-swatches [aria-pressed=true] { color:var(--blue); font-weight:650 }
+  [aria-pressed=true] .sample { box-shadow:0 0 0 2px var(--blue); border-color:var(--paper) }
+  [aria-pressed=true] .sample span { display:grid }
+  .reading-current { font-size:.8125rem; min-height:1.3rem; color:var(--muted); margin-bottom:6px; font-weight:400 }
+  .pref-field { padding:8px 0; min-height:52px; color:var(--sub); font-weight:400; border-top:1px solid var(--line) }
+  select { color:var(--ink); cursor:pointer; border-radius:8px; background-color:var(--pale); max-width:60%; min-height:36px; padding:4px 10px }
+  .reading-stepper { background:var(--pale); border-radius:9px; gap:0 }
+  .reading-stepper button { min-width:37px; min-height:36px; font-size:1.25rem }
+  output { text-align:center; min-width:3.6rem; font-variant-numeric:tabular-nums }
+  nav { border-top:1px solid var(--line); padding-top:11px; gap:2px; flex-wrap:wrap }
+  dialog button,dialog a,dialog select { min-height:44px }
+  dialog button { min-width:44px }
+  dialog .finish-reading { width:100%; min-height:44px; margin-top:12px; color:var(--paper); background:var(--blue); font-size:.875rem }
+  dialog button.finish-reading:enabled:hover { background:var(--focus); color:var(--paper) }
+  @media(hover:hover) and (prefers-reduced-motion:no-preference) {
+    .reading-swatches button:hover .sample { transform:translateY(-3px); box-shadow:0 4px 8px #4a357428,0 0 0 1px var(--ocean) }
+    .reading-swatches button[aria-pressed=true]:hover .sample { box-shadow:0 4px 8px #4a357428,0 0 0 2px var(--blue) }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    button:enabled:active, a:active { transform:none }
+  }
+</style>

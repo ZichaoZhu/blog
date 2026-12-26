@@ -92,7 +92,7 @@ Server 可以按需提供以下三类能力。
 
 **第一步，查余量。** 这是本地演示中查询西馆时收发的消息，只保留关键字段。
 
-~~~text
+~~~text source="/mcp-demo/library.py:23-36"
 请求  id = 4
 方法  tools/call
 工具  check_book

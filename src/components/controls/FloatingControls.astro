@@ -91,4 +91,32 @@ const immersiveReadingEnabled =
         bottom: 4rem;
     }
   }
+
+  @media (max-width: 1279px) {
+    :global(body:has(main[data-layout="collection"])) .floating-controls-container:not(.scrolling-up):not(:focus-within) {
+      visibility:hidden;
+    }
+  }
+
+  /* Keep the reading column clear. Scrolling back up reveals one row of tools. */
+  @media (max-width: 1279px) {
+    :global(body:has(main .article-position)) .floating-controls-container {
+      flex-direction: row;
+      right: .75rem;
+      bottom: calc(.75rem + env(safe-area-inset-bottom));
+    }
+    :global(body:has(main .article-position):not(.immersive-reading)) .floating-controls-container:not(.scrolling-up):not(:has(.floating-toc-panel.show, :focus-visible)) {
+      visibility: hidden;
+    }
+    :global(body:has(main .article-position)) .floating-controls-container :global(.floating-toc-wrapper) {
+      position: static;
+    }
+    :global(body:has(main .article-position)) .floating-controls-container :global(.floating-btn:not(.hide)) {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .floating-controls-container :global(.floating-btn.hide) {
+      display: none;
+    }
+  }
 </style>

@@ -11,11 +11,11 @@ export const LinkPresets: Record<string, NavBarLink> = {};
 export const navBarConfig: NavBarConfig = {
 	links: [
 		{ name: "首页", url: "/", icon: "material-symbols:home" },
-		{ name: "Courses", url: "/courses/", icon: "material-symbols:school" },
-		{ name: "Papers", url: "/papers/", icon: "material-symbols:description" },
-		{ name: "Research", url: "/research/", icon: "material-symbols:science" },
+		{ name: "课程", url: "/courses/", icon: "material-symbols:school" },
+		{ name: "论文", url: "/papers/", icon: "material-symbols:description" },
+		{ name: "研究", url: "/research/", icon: "material-symbols:science" },
 		{
-			name: "Projects",
+			name: "项目",
 			url: "/projects/",
 			icon: "material-symbols:rocket-launch",
 		},

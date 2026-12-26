@@ -53,6 +53,7 @@ export interface NoteRecord {
 	hasBody: boolean;
 }
 export interface NoteSummary {
+	tags?: string[];
 	id: string;
 	slug: string;
 	url: string;
@@ -112,6 +113,7 @@ export function toSummary(note: NoteRecord): NoteSummary {
 		topics,
 		date,
 		updatedAt,
+		tags,
 		course,
 	} = note.data;
 	return {
@@ -124,6 +126,7 @@ export function toSummary(note: NoteRecord): NoteSummary {
 		topics,
 		date,
 		updatedAt,
+		tags,
 		course,
 	};
 }

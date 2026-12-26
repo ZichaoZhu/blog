@@ -84,9 +84,7 @@ export class TOCManager {
 	private domHeadingsToInputs(headings: HTMLElement[]): TocInput[] {
 		return headings.map((heading) => {
 			const depth = Number.parseInt(heading.tagName.charAt(1), 10);
-			let text = this.getCleanTextContent(heading)
-				.replace(/#+\s*$/, "")
-				.trim();
+			let text = this.getCleanTextContent(heading).trim();
 
 			// 空文本回退（例如动态副标题）
 			if (!text) {

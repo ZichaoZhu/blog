@@ -5,6 +5,16 @@ import sourceLinks from "../../migration/source-links.json" with {
 };
 export function remarkTyporaCompat(): (tree: Root) => void {
 	return (tree) => {
+		// Drop the unused paper template heading before Astro builds the TOC.
+		const last = tree.children.at(-1);
+		if (
+			last?.type === "heading" &&
+			last.depth === 2 &&
+			last.children.length === 1 &&
+			last.children[0].type === "text" &&
+			last.children[0].value === "思考和讨论"
+		)
+			tree.children.pop();
 		visit(tree, "paragraph", (node, index, parent) => {
 			if (
 				parent &&

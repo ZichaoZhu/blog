@@ -4,7 +4,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, extname, relative, resolve } from "node:path";
 import type { Element, Properties } from "hast";
 import { fromHtml } from "hast-util-from-html";
-import type { Image, PhrasingContent, Root, RootContent } from "mdast";
+import type {
+	Image,
+	Paragraph,
+	PhrasingContent,
+	Root,
+	RootContent,
+} from "mdast";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
@@ -36,6 +42,19 @@ export function resolveLocalImage(
 		throw new Error(`image symlink escapes content root: ${src}`);
 	return candidate;
 }
+// Typora accepts standalone image destinations with unescaped spaces/parentheses.
+// CommonMark leaves these as text. Share the same recognition with authoring checks.
+export function parseTyporaImage(node: Paragraph): Image | undefined {
+	if (node.children.length !== 1 || node.children[0].type !== "text") return;
+	const match = /^!\[([^\]\n]*)\]\((.+)\)$/.exec(node.children[0].value.trim());
+	if (
+		!match ||
+		/^(https?:|data:|\/\/)/i.test(match[2]) ||
+		!/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(match[2])
+	)
+		return;
+	return { type: "image", url: match[2], alt: match[1] };
+}
 export function remarkLocalImages(options: {
 	contentRoot: string;
 	collectionRoots?: string[];
@@ -51,22 +70,11 @@ export function remarkLocalImages(options: {
 		if (!contentRoot)
 			throw new Error(`Unsupported Markdown collection: ${sourceFile}`);
 
-		// Typora accepts standalone image destinations with unescaped spaces/parentheses.
-		// CommonMark leaves these as text; recover only verified local image paragraphs.
 		visit(tree, "paragraph", (node) => {
-			if (node.children.length !== 1 || node.children[0].type !== "text")
-				return;
-			const match = /^!\[([^\]\n]*)\]\((.+)\)$/.exec(
-				node.children[0].value.trim(),
-			);
-			if (
-				!match ||
-				/^(https?:|data:|\/\/)/i.test(match[2]) ||
-				!/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(match[2])
-			)
-				return;
-			resolveLocalImage(match[2], sourceFile, contentRoot);
-			node.children = [{ type: "image", url: match[2], alt: match[1] }];
+			const image = parseTyporaImage(node);
+			if (!image) return;
+			resolveLocalImage(image.url, sourceFile, contentRoot);
+			node.children = [image];
 		});
 		visit(tree, "html", (node, index, parent) => {
 			if (!parent || typeof index !== "number" || !/<img\b/i.test(node.value))

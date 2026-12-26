@@ -26,7 +26,7 @@ migrationSource: "Language/JP_learning/Lec1-Gojuon.md"
 
 ## 五十音图以及元音
 
-<img src="./assets/image-20260130114631286.png" alt="image-20260130114631286" style="zoom:50%;" />
+<img src="./assets/image-20260130114631286.png" alt="平假名五十音图按あ、い、う、え、お五段分列，从あ行排到わ行，末尾另列拨音ん" style="zoom:50%;" />
 
 ​	重点是第一行的“aiueo”以及第一列的“akstnhmyrw”
 

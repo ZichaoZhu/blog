@@ -1,0 +1,47 @@
+---
+import { Icon } from "astro-icon/components";
+import { profileConfig } from "@/config";
+
+interface Props {
+	mobile?: boolean;
+}
+---
+<nav class:list={["home-links", { mobile: Astro.props.mobile }]} aria-label="关于与订阅">
+	<a href="/about/"><Icon name="material-symbols:person-outline-rounded" is:inline aria-hidden="true"/>关于我</a>
+	{profileConfig.links.map(link => (
+		<a href={link.url} target="_blank" rel="noreferrer">
+			{link.name === "GitHub"
+				? <>{link.name}<Icon name="material-symbols:arrow-outward-rounded" is:inline aria-hidden="true"/></>
+				: <><Icon name={link.icon} is:inline aria-hidden="true"/>{link.name}</>}
+		</a>
+	))}
+</nav>
+
+<style>
+	.home-links { display:flex; gap:8px; margin:14px 0 0 -12px; flex-wrap:wrap; }
+	.home-links.mobile { display:none; }
+	a {
+		display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 12px;
+		color:var(--sub); border-radius:9px; font-size:.875rem; font-weight:550;
+	}
+	a :global(svg) { color:var(--blue); width:17px; height:17px; }
+	a:is(:hover,:focus-visible,:active) { color:var(--blue); background:var(--soft); }
+	a:active { box-shadow:inset 0 0 0 1px var(--ocean); }
+	@media(prefers-reduced-motion:no-preference) {
+		a:active { transform:scale(.965); }
+	}
+	@media(max-width:960px) {
+		.home-links { gap:2px; margin-left:-8px; }
+		a { padding:0 8px; }
+	}
+	@media(max-width:724px) {
+		.home-links { display:none; }
+		.home-links.mobile {
+			display:flex;
+			margin:0;
+			padding-top:12px;
+			border-top:1px solid var(--line);
+			justify-content:space-around;
+		}
+	}
+</style>

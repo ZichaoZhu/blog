@@ -39,4 +39,4 @@ migrationSource: "Language/JP_learning/Lec2-Pitch-Accent.md"
 
 ​	需要注意的是，对于0型和2型，在长度是2的时候，还是有一点区别的：
 
-![image-20260201150903989](./assets/image-20260201150903989.png)
+![くつ和いす都先低后高。接です时，2 型くつ在つ后降调，0 型いす的高音延续到で](./assets/image-20260201150903989.png)

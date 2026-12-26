@@ -56,19 +56,20 @@ export const siteConfig: SiteConfig = {
 
 	// 站点关键词
 	keywords: [
-		"Firefly",
-		"Fuwari",
-		"Astro",
-		"ACGN",
-		"博客",
-		"技术博客",
-		"静态博客",
+		"Goongmly",
+		"课程笔记",
+		"论文阅读",
+		"科研记录",
+		"机器人",
+		"计算机视觉",
+		"机器学习",
+		"强化学习",
 	],
 
 	// 主题色
 	themeColor: {
-		// OKLCH 主题色相，范围 0–360；250 为蓝色。
-		hue: 250,
+		// OKLCH 主题色相，范围 0–360；298 为藤紫色。
+		hue: 298,
 		// 默认模式："light" 亮色，"dark" 暗色，"system" 跟随系统
 		defaultMode: "system",
 	},
@@ -114,7 +115,7 @@ export const siteConfig: SiteConfig = {
 			type: "image",
 			value: "/avatars/MyGirl.webp",
 			valueDark: "/avatars/MyGirl.webp",
-			alt: "🍀",
+			alt: "Goongmly 头像",
 		},
 		// 导航栏标题
 		title: "Goongmly Notes",

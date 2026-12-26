@@ -16,6 +16,11 @@ import {
 	type MigrationRecord,
 	sha256,
 } from "./migration/convert";
+import {
+	checkNoteQuality,
+	formatNoteWarnings,
+	type NoteWarning,
+} from "./note-quality";
 import { resolveSiteRoot } from "./site-root";
 
 async function walk(root: string): Promise<string[]> {
@@ -35,6 +40,7 @@ function outputFile(root: string, url: string): string {
 /** Live verification follows current content; the migration snapshot remains immutable. */
 export async function readCurrentManifest(
 	contentRoot: string,
+	warnings?: NoteWarning[],
 ): Promise<MigrationManifest> {
 	const records: MigrationRecord[] = [];
 	const assets: AssetRecord[] = [];
@@ -44,6 +50,15 @@ export async function readCurrentManifest(
 			const raw = await readFile(path, "utf8");
 			const data = noteDataSchema.parse(matter(raw).data);
 			const body = bodyOf(raw);
+			const hasBody = !!body.trim();
+			if (warnings)
+				warnings.push(
+					...(await checkNoteQuality(
+						{ entryId: sourcePath, data, hasBody },
+						raw,
+						body,
+					)),
+				);
 			const collectionPath = data.course
 				? `/courses/${data.course.id}/`
 				: {
@@ -58,7 +73,7 @@ export async function readCurrentManifest(
 				...data,
 				sourcePath,
 				targetPath: sourcePath,
-				hasBody: !!body.trim(),
+				hasBody,
 				bodySha256: sha256(body),
 				legacyPath: "",
 				canonicalPath:
@@ -259,19 +274,39 @@ export async function verifyRenderedSite(
 				errors.push(`${a.sourcePath}: published original hash differs`);
 	return { errors };
 }
-if (
-	process.argv[1] &&
-	import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
-	const args = process.argv.slice(2);
+/** Catch stale or foreign build data even when every expected article exists. */
+export function verifyPublicNoteIndex(
+	index: unknown,
+	expected: string[],
+): string[] {
+	if (!Array.isArray(index)) return ["Invalid public article index"];
+	const missing = new Set(expected);
+	const errors: string[] = [];
+	for (const entry of index) {
+		if (typeof entry?.url !== "string")
+			errors.push("Missing public article URL");
+		else if (!missing.delete(entry.url))
+			errors.push(`Unexpected or duplicate public article: ${entry.url}`);
+	}
+	for (const url of missing) errors.push(`Missing public article: ${url}`);
+	return errors;
+}
+async function main(args: string[]): Promise<void> {
 	const value = (key: string, fallback: string): string =>
 		args.includes(key) ? args[args.indexOf(key) + 1] : fallback;
 	const path = value("--manifest", "migration/manifest.json");
 	const audit = args.includes("--audit-migration");
+	const notesOnly = args.includes("--notes-only");
 	const contentRoot = value("--content-root", "src/content/posts");
+	const warnings: NoteWarning[] = [];
 	const manifest: MigrationManifest = audit
 		? JSON.parse(await readFile(path, "utf8"))
-		: await readCurrentManifest(contentRoot);
+		: await readCurrentManifest(contentRoot, warnings);
+	if (notesOnly) {
+		console.log(formatNoteWarnings(warnings, true));
+		return;
+	}
+	if (warnings.length) console.warn(formatNoteWarnings(warnings, false));
 	const content = audit
 		? await verifyMigration(manifest, contentRoot)
 		: {
@@ -282,10 +317,19 @@ if (
 				assets: manifest.assets.length,
 				errors: [] as string[],
 			};
-	const rendered = await verifyRenderedSite(
-		value("--site-root", resolveSiteRoot()),
-		manifest,
-	);
+	const root = value("--site-root", resolveSiteRoot());
+	const rendered = await verifyRenderedSite(root, manifest);
+	if (!audit) {
+		const index = JSON.parse(
+			await readFile(resolve(root, "api/allPostMeta.json"), "utf8"),
+		);
+		const urls = manifest.records.flatMap((r) =>
+			isPublicNote({ entryId: r.sourcePath, data: r, hasBody: r.hasBody })
+				? [r.canonicalPath]
+				: [],
+		);
+		rendered.errors.push(...verifyPublicNoteIndex(index, urls));
+	}
 	if (args.includes("--update-variants") && !audit)
 		throw new Error("Updating historical variants requires --audit-migration");
 	if (args.includes("--update-variants"))
@@ -305,3 +349,8 @@ if (
 	);
 	if (content.errors.length || rendered.errors.length) process.exitCode = 1;
 }
+if (
+	process.argv[1] &&
+	import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+)
+	await main(process.argv.slice(2));

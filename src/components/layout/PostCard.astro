@@ -118,8 +118,9 @@ const minutes = remarkPluginFrontmatter?.minutes;
   <div
     class:list={[
       "post-card-content",
-      "pl-4 md:pl-9 pr-4 md:pr-2 pt-4 md:pt-7 pb-4 md:pb-7 relative flex flex-col h-full",
+      "pl-4 md:pl-9 pr-4 md:pr-2 pt-4 md:pt-7 pb-4 md:pb-7 flex flex-col h-full",
       {
+        relative: hasCover,
         "w-full md:w-[calc(100%-52px-12px)]": !hasCover,
         "w-full md:w-[calc(100%-var(--coverWidth)-1.5rem)]": hasCover,
       },
@@ -128,7 +129,7 @@ const minutes = remarkPluginFrontmatter?.minutes;
     <a
       href={url}
       class="post-card-title transition group w-full block font-bold mb-3 text-3xl text-90
-        hover:text-(--primary) dark:hover:text-(--primary)
+        hover:text-(--btn-content) focus-visible:text-(--btn-content)
         active:text-(--title-active) dark:active:text-(--title-active)
         before:w-1 before:h-5 before:rounded-md before:bg-(--primary)
         before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block"
@@ -143,6 +144,15 @@ const minutes = remarkPluginFrontmatter?.minutes;
           />
         )
       }
+      {!hasCover && (
+        <span
+          aria-hidden="true"
+          class="post-card-enter-btn flex btn-regular w-13 absolute right-3 top-3 bottom-3 rounded-xl bg-(--enter-btn-bg)
+            group-hover:bg-(--enter-btn-bg-hover) group-focus-visible:bg-(--enter-btn-bg-hover) group-active:bg-(--enter-btn-bg-active) group-active:scale-95"
+        >
+          <Icon name="material-symbols:chevron-right-rounded" is:inline class="transition text-(--primary) text-4xl mx-auto" />
+        </span>
+      )}
     </a>
 
     <!-- metadata -->
@@ -192,7 +202,7 @@ const minutes = remarkPluginFrontmatter?.minutes;
             class:list={[
               "transition text-xs font-medium",
               bottomTagsAsText
-                ? "text-50 hover:text-(--primary)"
+                ? "text-50 hover:text-(--btn-content)"
                 : "tag-item px-2.5 py-1",
             ]}
           >
@@ -234,6 +244,7 @@ const minutes = remarkPluginFrontmatter?.minutes;
       <a
         href={url}
         aria-label={title}
+        tabindex="-1"
         class:list={[
           "post-card-image",
           "group",
@@ -264,26 +275,6 @@ const minutes = remarkPluginFrontmatter?.minutes;
     )
   }
 
-  {
-    !hasCover && (
-      <a
-        href={url}
-        aria-label={title}
-        class:list={[
-          "post-card-enter-btn",
-          "flex btn-regular w-13",
-          "absolute right-3 top-3 bottom-3 rounded-xl bg-(--enter-btn-bg)",
-          "hover:bg-(--enter-btn-bg-hover) active:bg-(--enter-btn-bg-active) active:scale-95",
-        ]}
-      >
-        <Icon
-          name="material-symbols:chevron-right-rounded"
-          is:inline
-          class="transition text-(--primary) text-4xl mx-auto"
-        />
-      </a>
-    )
-  }
 </div>
 
 <style define:vars={{ coverWidth, descriptionClampLines }}>

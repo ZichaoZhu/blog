@@ -1,0 +1,29 @@
+---
+import type { CollectionGroup } from "../../utils/knowledge-model";
+import { directions, paperDirections } from "../../utils/paper-discovery";
+
+interface Props {
+	group: CollectionGroup;
+	href: string;
+}
+const { group, href } = Astro.props;
+const counts = new Map<string, number>();
+for (const item of group.items) {
+	if (item.kind !== "post") continue;
+	for (const { id } of paperDirections(item.post.data))
+		counts.set(id, (counts.get(id) ?? 0) + 1);
+}
+---
+{counts.size>0 && <nav class="paper-filters" aria-label="筛选本主题的论文">
+	{directions.filter(d => counts.has(d.id)).map(({ id, label }) => (
+		<a class="btn-plain knowledge-action" aria-label={label+" · "+counts.get(id)+" 篇"} href={href + "&direction=" + id}>{id==="vla"?"VLA":label}<span>{counts.get(id)}</span></a>
+	))}
+</nav>}
+<style>
+	.paper-filters {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding-bottom:.65rem;border-bottom:1px solid var(--line);}
+	.paper-filters a {font-size:var(--type-small);border-radius:.65rem;min-height:2.5rem;padding:.4rem .5rem;gap:.35rem;}
+	.paper-filters .btn-plain {border:1px solid var(--line-divider);}
+	.paper-filters span {font-variant-numeric:tabular-nums;color:var(--btn-content);}
+ .paper-filters a:hover{border-color:var(--blue);background:var(--soft)}
+ @media(max-width:724px){.paper-filters a{font-size:.8125rem;padding:.3rem .5rem;gap:.3rem;}}
+</style>
