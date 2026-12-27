@@ -4,8 +4,10 @@
 
 <script>
   let Fancybox: any;
-  const IMG_SELECTOR = ".custom-md img:not(.card-wiki-link img), #post-cover img, .moment-images img";
-  const LINK_SELECTOR = ".moment-images a[data-fancybox], [data-fancybox]:not(.moment-images a)";
+  // A linked image is handled by its anchor, including links written by the author.
+  const IMG_SELECTOR = ".custom-md img:not(.card-wiki-link img, a[href] img), #post-cover img, .moment-images img";
+  const ALL_LINKS = "[data-fancybox]";
+  const LINK_SELECTOR = `${ALL_LINKS}:not(dynamic-gallery [data-gallery-lightbox])`;
   const svgBlobUrlCache = new Map<string, string>();
 
   function isSvgSrc(src: string): boolean {
@@ -145,7 +147,7 @@
       );
     });
 
-    document.querySelectorAll<HTMLElement>(LINK_SELECTOR).forEach((el) => {
+    document.querySelectorAll<HTMLElement>(ALL_LINKS).forEach((el) => {
       if (el.dataset.svgFixed) return;
       const attr = el.hasAttribute("data-src") ? "data-src" : "href";
       const svgSrc = el.getAttribute(attr) || "";
@@ -164,8 +166,14 @@
     await Promise.allSettled(promises);
   }
 
+  function unbindImages() {
+    // Fancybox keys handlers by the exact selector, including :not(...).
+    Fancybox.unbind(IMG_SELECTOR);
+    Fancybox.unbind(LINK_SELECTOR);
+  }
+
   async function setup() {
-    if (!document.querySelector(IMG_SELECTOR) && !document.querySelector(LINK_SELECTOR)) return;
+    if (!document.querySelector(IMG_SELECTOR) && !document.querySelector(ALL_LINKS)) return;
 
     await injectFancyboxCss();
 
@@ -180,8 +188,7 @@
 
     // Dynamic galleries expose their images through the toolbar button. Remove
     // previous bindings before re-binding after client-rendered content appears.
-    Fancybox.unbind(IMG_SELECTOR);
-    Fancybox.unbind(LINK_SELECTOR);
+    unbindImages();
 
     Fancybox.bind(IMG_SELECTOR, {
       ...commonOptions,
@@ -192,7 +199,7 @@
       },
     });
 
-    Fancybox.bind(`${LINK_SELECTOR}:not(dynamic-gallery [data-gallery-lightbox])`, {
+    Fancybox.bind(LINK_SELECTOR, {
       ...commonOptions,
       source: (el: any) => el.getAttribute("data-src") || el.getAttribute("href"),
     });
@@ -202,7 +209,7 @@
   function cleanupFancybox() {
     if (Fancybox) {
       Fancybox.close();
-      Fancybox.unbind(document.body);
+      unbindImages();
     }
     // 恢复原始 URL 并清除标记，避免 blob URL 被 revoke 后图片损坏
     document.querySelectorAll<HTMLElement>("[data-svg-fixed]").forEach((el) => {

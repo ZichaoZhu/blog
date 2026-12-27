@@ -130,9 +130,8 @@ export default defineConfig({
 	integrations: [
 		swup({
 			theme: false,
-			animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
-			// the default value `transition-` cause transition delay
-			// when the Tailwind class `transition-all` is used
+			// CSS handles the page fade. Do not wait on nonexistent Swup transitions.
+			animationClass: false,
 			containers: [
 				"#banner-overlay-container",
 				"#banner-dim-container",
