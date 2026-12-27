@@ -4,8 +4,8 @@ import {
 	isPublicProject,
 	type KnowledgeIndex,
 	type PostInput,
-	prepareKnowledgeIndex,
 	type ProjectInput,
+	prepareKnowledgeIndex,
 } from "./knowledge-model";
 import { isPublicNote } from "./note-model";
 import { removeFileExtension } from "./url-utils";
