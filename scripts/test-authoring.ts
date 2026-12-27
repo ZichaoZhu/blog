@@ -6,12 +6,55 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
+import { glob } from "glob";
 import matter from "gray-matter";
 import { copyTestWorkspace } from "./copy-test-workspace";
 import { readCurrentManifest } from "./verify-site";
 
 // This test owns only its freshly created temporary app, never authored content.
 const source = process.cwd();
+const noteSamples = [
+	["public", "published", "PublicNoteSentinel"],
+	["direct", "unlisted", "DirectNoteSentinel"],
+	["draft", "draft", "DraftNoteSentinel"],
+	["empty", "published", "EmptyNoteSentinel"],
+] as const;
+
+async function checkNoteScope(dest: string): Promise<void> {
+	const root = join(dest, "dist");
+	const read = (file: string) => readFile(join(root, file), "utf8");
+	const outputs = new Set(
+		await glob("**/*.{html,json,xml,txt}", { cwd: root, nodir: true }),
+	);
+	for (const [kind, , marker] of noteSamples) {
+		const slug = `authoring-scope-${kind}`;
+		const article = `notes/${slug}/index.html`;
+		const passages = `api/passages/${slug}.json`;
+		const direct = kind === "public" || kind === "direct";
+		assert.equal(outputs.has(article), direct, article);
+		if (direct) assert.ok((await read(article)).includes(marker), article);
+		assert.equal(outputs.has(passages), kind === "public", passages);
+		if (kind !== "public") continue;
+		assert.ok((await read(passages)).includes(marker), passages);
+		for (const path of ["api/allPostMeta.json", "api/paper-library.json"])
+			assert.ok((await read(path)).includes(slug), path);
+		for (const path of ["sitemap.xml", "rss.xml", "atom.xml"])
+			assert.ok((await read(path)).includes(`/notes/${slug}/`), path);
+	}
+	// Only the unlisted article itself may contain its URL or marker.
+	for (const file of outputs) {
+		const text = await read(file);
+		for (const [kind, , marker] of noteSamples) {
+			if (kind === "public") continue;
+			const slug = `authoring-scope-${kind}`;
+			if (kind === "direct" && file === `notes/${slug}/index.html`) continue;
+			assert.ok(
+				!text.includes(slug) && !text.includes(marker),
+				`${slug} in ${file}`,
+			);
+		}
+	}
+}
 async function freePort(): Promise<number> {
 	const server = createServer();
 	await new Promise<void>((resolve, reject) => {
@@ -128,6 +171,14 @@ async function liveChecks(dest: string): Promise<void> {
 				);
 				assert.equal(await page.locator("[data-search-result]").count(), 0);
 			}
+			// Search the full index without the project page's type and topic filters.
+			for (const [kind, , marker] of noteSamples) {
+				const count = await page.evaluate(async (query) => {
+					const result = await window.pagefind.search(`"${query}"`);
+					return result.results.length;
+				}, marker);
+				assert.equal(count, kind === "public" ? 1 : 0, marker);
+			}
 		} finally {
 			await browser.close();
 		}
@@ -214,6 +265,22 @@ try {
 	}
 	const fixtureId = `authoring-fixture-${randomUUID()}`;
 	await mkdir(join(dest, "src/content/posts", fixtureId));
+	for (const [kind, visibility, marker] of noteSamples) {
+		const slug = `authoring-scope-${kind}`;
+		await writeFile(
+			join(dest, "src/content/posts", fixtureId, `${kind}.md`),
+			matter.stringify(kind === "empty" ? "" : marker, {
+				id: slug,
+				slug,
+				title: marker,
+				type: "paper",
+				paper: { title: marker },
+				topics: ["robotics"],
+				date: "2026-10-03",
+				visibility,
+			}),
+		);
+	}
 	await writeFile(
 		join(dest, "src/content/posts", fixtureId, "index.md"),
 		`---\nid: ${fixtureId}\nslug: ${fixtureId}\ntitle: Authoring fixture\nvisibility: published\nupdatedAt: "2026-10-03"\ntopics: []\n---\nUpdated Native Body Sentinel`,
@@ -256,6 +323,7 @@ try {
 		);
 		if (result.status !== 0) throw new Error(`Authoring ${command} failed`);
 	}
+	await checkNoteScope(dest);
 	const result = spawnSync(
 		process.execPath,
 		[
