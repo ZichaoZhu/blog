@@ -12,6 +12,7 @@
     "check": "astro check",
     "build": "astro sync --force && node --import tsx scripts/optimize-avatar.ts && node --import tsx scripts/generate-lqips.ts && astro build && node --import tsx scripts/prune-pio-assets.ts && node --import tsx scripts/minify-inline-scripts.ts && node --import tsx scripts/run-pagefind.ts",
     "preview": "astro preview",
+    "preview:study": "node --import tsx scripts/preview-study.ts",
     "astro": "astro",
     "type-check": "tsc --noEmit --isolatedDeclarations",
     "new-dynamic": "tsx scripts/new-dynamic.js",

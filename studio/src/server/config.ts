@@ -1,3 +1,5 @@
+import { productionSites } from "../../../src/config/production-sites";
+
 export interface AuthorConfig {
 	appId: string;
 	clientId: string;
@@ -11,6 +13,7 @@ export interface AuthorConfig {
 	dataBranch: string;
 	blogRepo: string;
 	blogBranch: string;
+	studyBlogOrigin?: string;
 }
 export function isLoopback(origin: string): boolean {
 	const url = new URL(origin);
@@ -60,6 +63,8 @@ export function readAuthorConfig(
 	)
 		throw new Error("AUTHOR_ORIGIN must be an HTTPS origin");
 	config.origin = origin.origin;
+	if (config.origin === productionSites.studio)
+		config.studyBlogOrigin = productionSites.blog;
 	if (
 		![config.appId, config.installationId, config.ownerUserId].every((id) =>
 			/^[1-9]\d*$/.test(id),

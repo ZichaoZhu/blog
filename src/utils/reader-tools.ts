@@ -141,7 +141,8 @@ class ReadingTools extends HTMLElement {
 	connectedCallback() {
 		const article = this.closest("article");
 		const slug = this.dataset.slug;
-		if (!article || !slug) return;
+		const title = this.dataset.title;
+		if (!article || !slug || !title) return;
 		const body = part<HTMLElement>(article, ".note-body");
 
 		const controller = new AbortController();
@@ -154,7 +155,7 @@ class ReadingTools extends HTMLElement {
 		if (window.frameElement?.hasAttribute("data-note-frame"))
 			compactArticle(this, article, signal);
 		else attachPdf(this, signal, error);
-		attachAnnotations(this, body, slug, signal, preserveProgress);
+		attachAnnotations(this, body, slug, title, signal, preserveProgress);
 		attachFind(this, body, signal);
 		this.querySelector("[data-print]")?.addEventListener(
 			"click",

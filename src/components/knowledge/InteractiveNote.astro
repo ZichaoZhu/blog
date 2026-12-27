@@ -1,0 +1,85 @@
+---
+import type { Lesson } from "../../data/interactive-lessons";
+import { filters, goal, pixels, wall } from "../../utils/lesson-math";
+
+interface Props {
+	lesson: Lesson;
+}
+const { lesson } = Astro.props;
+const { kind } = lesson;
+const ranges = {
+	temperature: ["温度 T", 0.5, 10, 1],
+	attention: ["查询分量 x", -3, 3, 0],
+	gradient: ["学习率 α", 0.1, 2.2, 0.5],
+	grid: ["折扣因子 γ", 0.1, 1, 0.9],
+} as const;
+const range = kind === "kana" || kind === "convolution" ? null : ranges[kind];
+const nine = Array.from({ length: 9 }, (_, i) => i);
+---
+<note-experiment data-kind={kind} data-anchor={lesson.anchor} data-pagefind-ignore="all" hidden>
+ <template>
+  <section aria-label={lesson.title}>
+   <header>
+    <span>动手试试</span>
+    <strong>{lesson.title}</strong>
+    <button type="button" data-reset>{kind === "kana"?"重新开始":"重置"}</button>
+   </header>
+   {kind==="temperature"&&<p>沿用文中的示例。T = 1 时猫、狗、汽车的概率分别为 80%、19%、1%。固定这三个概率的自然对数作为 logits，观察 softmax(z / T)。</p>}
+   {kind==="attention"&&<p>教学示例。查询 q = (x, 1)，三个键在下方，值依次为 1、2、4。将点积除以 √2 后做 softmax。</p>}
+   {kind==="gradient"&&<p>教学示例。令损失 L = x² / 2，从 x = 3 出发。每次更新 x ← x − αx。试着将 α 调到 1、2 和 2.2。</p>}
+   {kind==="grid"&&<p>教学示例。可向上下左右移动，绕开中心障碍。进入终点得 1 分并结束，其余步得 0 分。每轮同时更新所有格子，取「即时奖励 + γ × 上轮邻格价值」的最大值。</p>}
+   {range&&<div class="slider">
+    <label for="parameter">{range[0]}</label><b data-value></b>
+    <input id="parameter" type="range" min={range[1]} max={range[2]} step="0.1" value={range[3]}/>
+    <small>{range[1]}</small><small>{range[2]}</small>
+   </div>}
+   {(kind==="temperature"||kind==="attention")&&
+    <div class="bars">
+     {(kind==="temperature"?["猫","狗","汽车"]:["(−2, 0)","(0, 2)","(2, 0)"]).map(name=><div class="bar">
+      <span>{name}</span><span class="track"><i></i></span><b></b>
+     </div>)}
+    </div>}
+   {kind==="gradient"&&<svg viewBox="0 0 340 150" role="img" aria-label="损失曲线与梯度下降轨迹">
+    <path d="M10 138H330 M170 8V138" stroke="var(--line)" fill="none"/>
+    <path d="M14 12 Q170 264 326 12" stroke="var(--ocean)" stroke-width="2.5" fill="none"/>
+    <polyline stroke="var(--pink)" stroke-width="1.75" stroke-dasharray="4 3" fill="none"/>
+    <circle r="5" fill="var(--pink)"/>
+    <text x="180" y="18">L</text><text x="320" y="133">x</text>
+   </svg>}
+   {kind==="grid"&&<div class="world">
+    {nine.map(i=><div class:list={{wall:i===wall,goal:i===goal}}>
+     <small>{i===0?"起点":i===wall?"障碍":i===goal?"终点":""}</small>
+     {i!==wall&&<b data-cell={i}></b>}
+    </div>)}
+   </div>}
+   {(kind==="grid"||kind==="gradient")&&<div class="actions">
+    <button data-back type="button">上一步</button>
+    <b data-step></b>
+    <button data-next type="button">下一步</button>
+   </div>}
+   {kind==="convolution"&&<>
+    <p>教学示例。点击输出格，查看 3 × 3 窗口与卷积核的逐项乘积之和。步长为 1，不填充，偏置为 0。</p>
+    <div class="actions">{filters.map(({label})=><button type="button" data-filter>{label}</button>)}</div>
+    <div class="matrices">
+     <div><small>输入</small><div class="pixels">{pixels.map(pixel=><span>{pixel}</span>)}</div></div>
+     <div><small>卷积核</small><div class="kernel">{nine.map(()=><span></span>)}</div></div>
+     <div><small>输出 · 选择位置</small><div class="result">{nine.map(()=><button type="button"></button>)}</div></div>
+    </div>
+   </>}
+   {kind==="kana"&&<>
+    <div class="actions">
+     <button type="button" data-alphabet>平假名</button>
+     <button type="button" data-alphabet>片假名</button>
+    </div>
+    <p>选择对应的罗马音。共 46 题，答错可以再试。练习只保留在当前页面。</p>
+    <div class="kana" lang="ja"></div>
+    <div class="choices">{[1,2,3,4].map(()=><button type="button"></button>)}</div>
+    <div class="actions"><b data-score></b><button type="button" data-next>下一题</button></div>
+   </>}
+   <p role="status" aria-atomic="true"></p>
+  </section>
+ </template>
+</note-experiment>
+<script>
+ import "../../utils/interactive-note";
+</script>

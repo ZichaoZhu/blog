@@ -12,15 +12,15 @@ interface Props {
 const { title, slug, paper } = Astro.props;
 const source = paper?.paperUrl || paper?.arxivUrl || paper?.doiUrl;
 ---
-<reading-tools data-slug={slug} hidden data-pagefind-ignore>
+<reading-tools data-slug={slug} data-title={title} hidden data-pagefind-ignore>
   <div class="reader-actions" role="group" aria-label="阅读工具">
-    <button type="button" data-bookmark aria-pressed="false" title="仅收藏在本机浏览器">
+    <button type="button" data-bookmark aria-pressed="false" title="收藏到本机浏览器">
       <Icon name="material-symbols:bookmark-outline-rounded" is:inline aria-hidden="true"/><span>收藏</span>
     </button>
     <button type="button" data-resume hidden>
       <Icon name="material-symbols:history-rounded" is:inline aria-hidden="true"/>继续阅读 <span></span>
     </button>
-    <button type="button" data-notes aria-haspopup="dialog" title="管理划线与批注，仅保存在本机浏览器">
+    <button type="button" data-notes aria-haspopup="dialog" title="管理划线与批注，默认保存在本机浏览器">
       <Icon name="material-symbols:edit-note-rounded" is:inline aria-hidden="true"/>批注<span></span>
     </button>
     <a data-open-compare href={`/compare/?left=${slug}`} title="与另一篇公开笔记并排阅读">
@@ -56,6 +56,7 @@ const source = paper?.paperUrl || paper?.arxivUrl || paper?.doiUrl;
   <div class="reader-selection" hidden role="group" aria-label="选中文字">
     <button type="button" data-highlight>划线</button>
     <button type="button" data-annotate aria-haspopup="dialog">写批注</button>
+    <button type="button" data-make-card aria-haspopup="dialog">制作卡片</button>
     <button type="button" data-clear-note hidden title="删除批注，保留划线">取消批注</button>
     <button type="button" data-delete hidden>删除整条</button>
     <button type="button" data-dismiss-selection title="取消选择 (Esc)">取消</button>

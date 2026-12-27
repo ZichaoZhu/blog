@@ -1,0 +1,17 @@
+---
+import { renderToString } from "katex";
+import KnowledgeAnswers from "../components/knowledge/KnowledgeAnswers.svelte";
+import { glossary } from "../data/glossary";
+import ResearchWorkspace from "../layouts/ResearchWorkspace.astro";
+
+const formulas = Object.fromEntries(
+	glossary.flatMap((term) =>
+		term.formula
+			? [[term.id, renderToString(term.formula, { output: "mathml" })]]
+			: [],
+	),
+);
+---
+<ResearchWorkspace group="learning" title="知识问答" description="从公开笔记中查找依据，核对公式、比较论文，或整理成复习题。" >
+ <KnowledgeAnswers {formulas} client:load/>
+</ResearchWorkspace>

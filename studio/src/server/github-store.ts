@@ -25,6 +25,7 @@ function safePath(path: string): void {
 	if (
 		!(
 			path === "control.json" ||
+			path === "reading/owner.json" ||
 			/^drafts\/[a-f\d]{64}\.json$/.test(path) ||
 			new RegExp(`^(?:snapshots|releases|jobs)/${uuidPattern}\\.json$`).test(
 				path,
@@ -39,6 +40,7 @@ function sha(value: unknown): string {
 	return value;
 }
 interface GitResponse {
+	private?: boolean;
 	token?: string;
 	expires_at?: string;
 	object?: { sha?: string };
@@ -185,6 +187,10 @@ export class GitHubTreeStore {
 		this.checkStatus(response);
 		return boundedJson(response);
 	}
+	async assertPrivate(): Promise<void> {
+		if ((await this.json("")).private !== true)
+			throw new ApiError(403, "PRIVATE_STORAGE_REQUIRED");
+	}
 	async getHead(): Promise<GitHead> {
 		const ref = await this.json(
 			`/git/ref/heads/${encodeURIComponent(this.config.dataBranch)}`,
@@ -242,7 +248,7 @@ export class GitHubTreeStore {
 			})),
 		});
 		const commit = await this.json("/git/commits", "POST", {
-			message: "Update paper tree data",
+			message: files["reading/owner.json"] ? "Sync reading data" : "Update paper tree data",
 			tree: sha(tree.sha),
 			parents: [base.sha],
 		});

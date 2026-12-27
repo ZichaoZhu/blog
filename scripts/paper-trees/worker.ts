@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { productionSites } from "../../src/config/production-sites";
 import { ApiError } from "../../studio/src/server/auth";
 import { GitHubTreeStore } from "../../studio/src/server/github-store";
 import { buildPaperCatalog, readNoteRecords } from "./catalog";
@@ -65,7 +66,7 @@ export async function workerDependencies(): Promise<PublishDependencies> {
 				teamId: required("VERCEL_ORG_ID"),
 				token: required("VERCEL_TOKEN"),
 				bypass: required("VERCEL_STUDIO_AUTOMATION_BYPASS_SECRET"),
-				origin: "https://studio.blessingworld.cn",
+				origin: productionSites.studio,
 			})
 		: undefined;
 	return {
@@ -85,7 +86,7 @@ export async function workerDependencies(): Promise<PublishDependencies> {
 			teamId: required("VERCEL_ORG_ID"),
 			token: required("VERCEL_TOKEN"),
 			bypass: required("VERCEL_AUTOMATION_BYPASS_SECRET"),
-			origin: "https://blog.blessingworld.cn",
+			origin: productionSites.blog,
 		}),
 		workflowRuns: async () => {
 			const response = await fetch(

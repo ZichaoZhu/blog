@@ -7,12 +7,14 @@ import "../styles/research-desk.css";
 interface Props {
 	title: string;
 	description: string;
+	group?: "learning" | "research";
 }
+const { group = "research", ...page } = Astro.props;
 ---
-<KnowledgeLayout {...Astro.props} showInlineContext={false}>
+<KnowledgeLayout {...page} showInlineContext={false}>
  <Fragment slot="head">{!siteContext.noindex&&<meta name="robots" content="noindex,follow"/>}</Fragment>
  <div data-pagefind-ignore>
-  <StudyNav group="research"/>
+  <StudyNav group={group}/>
   <div class="research-desk"><slot/></div>
   <noscript>请启用 JavaScript 后使用本机研究工具。</noscript>
  </div>

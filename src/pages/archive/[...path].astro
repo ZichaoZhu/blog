@@ -1,8 +1,10 @@
 ---
 import ArchivePanel from "../../components/controls/ArchivePanel.astro";
+import ActivityChart from "../../components/knowledge/ActivityChart.svelte";
 import BackLink from "../../components/knowledge/BackLink.astro";
 import CollectionPagination from "../../components/knowledge/CollectionPagination.astro";
 import KnowledgeLayout from "../../layouts/KnowledgeLayout.astro";
+import { activitySources } from "../../utils/activity-chart";
 import { getKnowledgeIndex } from "../../utils/knowledge-index";
 import {
 	buildCollectionRoutes,
@@ -29,6 +31,9 @@ const description = `${route.group.items.length} 篇公开文章；${route.group
 ---
 <KnowledgeLayout title={title} description={description} directory={true}>
  {route.group.id !== "archive" && <BackLink href="/archive/" label="全部归档" class="collection-back"/>}
+ {route.group.id === "archive" && route.page === 1 && <div id="activity" style="min-width:0" data-pagefind-ignore>
+   <ActivityChart client:only="svelte" items={activitySources(route.group.items)}/>
+ </div>}
  <ArchivePanel items={route.items}/>
  <CollectionPagination baseUrl={route.group.url} page={route.page} totalPages={route.totalPages}/>
 </KnowledgeLayout>

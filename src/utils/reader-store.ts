@@ -1,3 +1,4 @@
+import { isVisit, recordVisit, visitsKey } from "./daily-reading";
 import { noteSlugPattern } from "./note-model";
 
 /** Keep annotations separate from the small list used on the home page. */
@@ -94,8 +95,18 @@ async function update(
 			record = { slug, progress: 0, lastRead: 0, bookmarkedAt: 0 };
 			items.push(record);
 		}
+		const previous = record.lastRead;
 		Object.assign(record, fields);
-		return saveShelf(items);
+		if (!saveShelf(items)) return false;
+		if (fields.lastRead)
+			recordVisit(
+				slug,
+				previous,
+				fields.lastRead,
+				() => readList(visitsKey, isVisit),
+				(days) => saveList(visitsKey, days),
+			);
+		return true;
 	}).catch(() => false);
 }
 export const setFolder = (slug: string, name: string): Promise<boolean> =>

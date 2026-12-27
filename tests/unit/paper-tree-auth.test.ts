@@ -66,5 +66,7 @@ test('configuration rejects incomplete credentials, arbitrary origins and unsafe
  assert.throws(()=>readAuthorConfig({}));
  const env={GITHUB_APP_ID:'1',GITHUB_APP_CLIENT_ID:'client',GITHUB_APP_CLIENT_SECRET:'secret',GITHUB_APP_PRIVATE_KEY:'-----BEGIN PRIVATE KEY-----\ntest\n-----END PRIVATE KEY-----',GITHUB_APP_INSTALLATION_ID:'2',AUTHOR_GITHUB_USER_ID:'12345',AUTHOR_SESSION_SECRET:'x'.repeat(64),AUTHOR_ORIGIN:config.origin,PAPER_TREE_DATA_REPO:config.dataRepo,PAPER_TREE_DATA_BRANCH:'main',BLOG_SOURCE_REPO:config.blogRepo,BLOG_SOURCE_BRANCH:config.blogBranch};
  assert.equal(readAuthorConfig(env).ownerUserId,'12345');
+ assert.equal(readAuthorConfig(env).studyBlogOrigin,undefined);
+ assert.equal(readAuthorConfig({...env,AUTHOR_ORIGIN:'https://studio.blessingworld.cn'}).studyBlogOrigin,'https://blog.blessingworld.cn');
  for(const patch of [{AUTHOR_ORIGIN:'http://evil.example'},{AUTHOR_ORIGIN:'https://studio.example.com/path'},{PAPER_TREE_DATA_REPO:'../private'},{PAPER_TREE_DATA_BRANCH:'../main'},{AUTHOR_GITHUB_USER_ID:'owner-name'}])assert.throws(()=>readAuthorConfig({...env,...patch}));
 });

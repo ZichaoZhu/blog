@@ -13,5 +13,12 @@ export function remarkExcerpt() {
 			break;
 		}
 		data.astro.frontmatter.excerpt = excerpt;
+		// Preserve inline formula text that is absent from the full-text index.
+		data.astro.frontmatter.passages = tree.children
+			.filter((node) => node.type === "paragraph")
+			.map((node) =>
+				toString(node, { includeHtml: false, includeImageAlt: false }).trim(),
+			)
+			.filter(Boolean);
 	};
 }

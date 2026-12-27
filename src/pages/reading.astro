@@ -4,7 +4,7 @@ import StudyNav from "../components/knowledge/StudyNav.astro";
 import { siteContext } from "../config/siteContext";
 import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
 ---
-<KnowledgeLayout title="我的阅读" description="批注、收藏和进度只保存在当前浏览器。换设备或清除站点数据前，请先下载备份。" showInlineContext={false}>
+<KnowledgeLayout title="我的阅读" description="批注、收藏和进度默认保存在当前浏览器。换设备或清除站点数据前，请先下载备份或手动同步。" showInlineContext={false}>
  <Fragment slot="head">{!siteContext.noindex && <meta name="robots" content="noindex,follow"/>}</Fragment>
  <div data-pagefind-ignore>
   <StudyNav group="reading"/>

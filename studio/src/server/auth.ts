@@ -87,12 +87,13 @@ export function requireAuthor(
 	request: Request,
 	config: AuthorConfig,
 	write: boolean,
+	writeOrigin: string = config.origin,
 ): AuthorSession {
 	const session = readSession(request, config);
 	if (!session) throw new ApiError(401, "UNAUTHENTICATED");
 	if (
 		write &&
-		(request.headers.get("origin") !== config.origin ||
+		(request.headers.get("origin") !== writeOrigin ||
 			request.headers.get("X-CSRF-Token") !== session.csrfToken)
 	)
 		throw new ApiError(403, "CSRF_REJECTED");
@@ -100,6 +101,7 @@ export function requireAuthor(
 }
 export function safeReturnTo(input: string | null): string {
 	if (input === null || input === "") return "/studio/paper-trees/";
+	if (input === "/studio/reading/") return input;
 	if (!/^\/studio\/paper-trees\/(?:[a-f\d]{64}\/)?$/.test(input))
 		throw new ApiError(400, "INVALID_RETURN_PATH");
 	return input;

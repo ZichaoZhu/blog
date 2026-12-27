@@ -1,0 +1,54 @@
+---
+import { Icon } from "astro-icon/components";
+import StudyNav from "../components/knowledge/StudyNav.astro";
+import { courses } from "../data/catalog";
+import { lessons } from "../data/interactive-lessons";
+import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
+import { getKnowledgeIndex } from "../utils/knowledge-index";
+
+const { publicItems } = await getKnowledgeIndex();
+const entries = lessons.flatMap((lesson) => {
+	const item = publicItems.find(
+		(item) => item.kind === "post" && item.post.data.slug === lesson.slug,
+	);
+	if (item?.kind !== "post") return [];
+	const { course, title } = item.post.data;
+	const name = courses.find((c) => c.id === course?.id)?.title;
+	return [
+		{ lesson, url: item.url, source: name ? `${name} · ${title}` : title },
+	];
+});
+---
+<KnowledgeLayout title="交互笔记" description="从一个问题开始，回到笔记对应章节，动手试一试。" showInlineContext={false}>
+ <StudyNav group="learning"/>
+ <noscript><p>链接可直接阅读原文。启用 JavaScript 后可以操作演示。</p></noscript>
+ <ul class="lessons">
+  {entries.map(({lesson,url,source},i)=><li>
+   <a href={url+"#"+lesson.anchor} class="btn-plain">
+    <span class="number" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+    <span class="text">
+     <small>{source}</small>
+     <strong>{lesson.title}</strong>
+     <span>{lesson.description}</span>
+    </span>
+    <Icon name="material-symbols:chevron-right-rounded" is:inline aria-hidden="true"/>
+   </a>
+  </li>)}
+ </ul>
+</KnowledgeLayout>
+<style>
+ .lessons{margin:0;padding:0;list-style:none}
+ li+li{border-top:1px solid var(--line)}
+ a{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;min-width:0;padding:1.25rem .85rem;white-space:normal;border-radius:10px;color:var(--sub)}
+ a:is(:hover,:focus-visible){background:var(--pale)}
+ a:active{background:var(--soft)}
+ a:is(:hover,:focus-visible) strong,a :global(svg){color:var(--blue)}
+ a :global(svg){font-size:1.35rem}
+ .number{align-self:start;padding:.45rem;font:600 .875rem/1.1 var(--mono);background:var(--soft);border-radius:9px;color:var(--blue)}
+ li:nth-child(3n+2) .number{background:var(--blush);color:var(--pink)}
+ li:nth-child(3n) .number{background:var(--honey);color:var(--warm)}
+ .text{display:grid;gap:4px;min-width:0;text-align:left;font-size:.94rem;overflow-wrap:anywhere}
+ strong{font-size:1.125rem;color:var(--ink)}
+ small{font-size:.86rem;color:var(--muted)}
+ @media(max-width:550px){a{gap:.6rem;padding:1rem .25rem}.number{font-size:.78rem;padding:.35rem}strong{font-size:1.05rem}}
+</style>

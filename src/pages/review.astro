@@ -1,0 +1,13 @@
+---
+import ReviewDesk from "../components/knowledge/ReviewDesk.svelte";
+import ResearchWorkspace from "../layouts/ResearchWorkspace.astro";
+import { getKnowledgeIndex } from "../utils/knowledge-index";
+
+const sources = (await getKnowledgeIndex()).publicItems
+	.filter((item) => item.kind === "post")
+	.map(({ post }) => ({ slug: post.data.slug, title: post.data.title }))
+	.sort((a, b) => a.title.localeCompare(b.title, "zh-CN"));
+---
+<ResearchWorkspace title="间隔复习" description="在笔记中选中文字制作卡片，或在这里自己出题。先回想，再翻面，根据记忆程度安排下次复习。" group="learning">
+ <ReviewDesk {sources} client:load/>
+</ResearchWorkspace>

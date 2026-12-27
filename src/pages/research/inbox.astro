@@ -1,0 +1,25 @@
+---
+import ResearchInbox from "../../components/knowledge/ResearchInbox.svelte";
+import ResearchWorkspace from "../../layouts/ResearchWorkspace.astro";
+import { getSortedPosts } from "../../utils/content-utils";
+import { getKnowledgeIndex } from "../../utils/knowledge-index";
+import { paperAnalysisUrl } from "../../utils/paper-discovery";
+import { researchCatalog } from "../../utils/research-workspace";
+import { paperIdentifier } from "../../utils/search-utils";
+
+const { sources } = researchCatalog(await getKnowledgeIndex());
+const papers = (await getSortedPosts()).flatMap(({ data, body }) => {
+	if (data.type !== "paper" || !data.paper) return [];
+	const { slug, paper } = data;
+	const identifiers = [paper.arxivUrl, paper.doiUrl, paper.paperUrl].flatMap(
+		(link) => {
+			const id = link && paperIdentifier(link);
+			return id ? [id] : [];
+		},
+	);
+	return [{ slug, identifiers, tree: paperAnalysisUrl(data, body ?? "") }];
+});
+---
+<ResearchWorkspace title="科研收件箱" description="先存下论文、资料和灵感，再逐步整理。收件箱只保存在当前浏览器，进度不会改写公开笔记。">
+ <ResearchInbox {sources} {papers} client:load/>
+</ResearchWorkspace>

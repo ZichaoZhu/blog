@@ -10,6 +10,7 @@ export async function GET(): Promise<Response> {
 		"/about/",
 		"/paths/",
 		"/glossary/",
+		"/interactive/",
 		"/papers/evolution/",
 		"/research/lab/",
 		"/search/",

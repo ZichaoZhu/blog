@@ -1,3 +1,5 @@
+import { privateResponse, requestJson } from "./http";
+import { studyApi } from "./study";
 import { randomBytes } from "node:crypto";
 import type { PaperCatalog } from "../../../scripts/paper-trees/catalog";
 import { validateDraft } from "../../../src/features/paper-trees/model";
@@ -43,52 +45,6 @@ export function errorMessage(code: string): string {
 	};
 	return messages[code] ?? "请求未完成，请稍后重试。";
 }
-async function requestJson(request: Request): Promise<Record<string, unknown>> {
-	if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
-		throw new ApiError(415, "JSON_REQUIRED");
-	const limit = 1024 * 1024 + 4096;
-	const reader = request.body?.getReader();
-	if (!reader) throw new ApiError(400, "INVALID_REQUEST");
-	const chunks: Uint8Array[] = [];
-	let bytes = 0;
-	try {
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			bytes += value.byteLength;
-			if (bytes > limit) {
-				await reader.cancel();
-				throw new ApiError(413, "REQUEST_TOO_LARGE");
-			}
-			chunks.push(value);
-		}
-	} finally {
-		reader.releaseLock();
-	}
-	try {
-		const value = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-		if (!value || typeof value !== "object" || Array.isArray(value))
-			throw new Error();
-		return value;
-	} catch {
-		throw new ApiError(400, "INVALID_REQUEST");
-	}
-}
-export function privateResponse(
-	body: unknown,
-	status = 200,
-	extra: HeadersInit = {},
-): Response {
-	return new Response(JSON.stringify(body), {
-		status,
-		headers: {
-			"content-type": "application/json; charset=utf-8",
-			"cache-control": "private, no-store",
-			"x-robots-tag": "noindex, nofollow",
-			...Object.fromEntries(new Headers(extra)),
-		},
-	});
-}
 function redirect(path: string, cookies: string[]): Response {
 	const headers = new Headers({
 		location: path,
@@ -118,6 +74,9 @@ export async function handleApi(
 	try {
 		const url = new URL(request.url);
 		const path = url.pathname.replace(/\/$/, "");
+		if (path === "/api/study") {
+			return studyApi(request, config, dependencies.store ?? new GitHubTreeStore(config, dependencies.fetchImpl));
+		}
 		if (path === "/api/session") {
 			if (request.method !== "GET")
 				throw new ApiError(405, "METHOD_NOT_ALLOWED");
@@ -226,7 +185,8 @@ export async function handleApi(
 				String(user.id) !== config.ownerUserId
 			)
 				throw new ApiError(403, "OWNER_ONLY");
-			return redirect(returnTo, [
+			return redirect(returnTo === "/studio/reading/" && config.studyBlogOrigin
+				? config.studyBlogOrigin + "/sync/" : returnTo, [
 				authCookie(config, "state", "", 0),
 				authCookie(
 					config,

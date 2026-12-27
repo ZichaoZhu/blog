@@ -1,0 +1,15 @@
+---
+import StudySync from "../components/knowledge/StudySync.svelte";
+import { productionSites } from "../config/production-sites";
+import { siteContext } from "../config/siteContext";
+import ResearchWorkspace from "../layouts/ResearchWorkspace.astro";
+
+const studio =
+	siteContext.mode === "production" &&
+	siteContext.origin.origin === productionSites.blog
+		? productionSites.studio
+		: null;
+---
+<ResearchWorkspace title="跨设备同步" description="手动合并收藏、阅读进度、划线与批注、复习卡片。预览后再决定是否写入。" group="learning">
+ <StudySync {studio} preview={siteContext.noindex} client:load/>
+</ResearchWorkspace>

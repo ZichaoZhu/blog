@@ -11,7 +11,7 @@ import {
 function findRange(
 	body: HTMLElement,
 	text: string,
-	mark: ReaderMark,
+	mark: Pick<ReaderMark, "start" | "quote">,
 ): Range | null {
 	let { start, quote } = mark;
 	if (!text.startsWith(quote, start)) {
@@ -40,6 +40,7 @@ export function attachAnnotations(
 	root: HTMLElement,
 	body: HTMLElement,
 	slug: string,
+	title: string,
 	signal: AbortSignal,
 	preserveProgress: () => void,
 ): void {
@@ -307,6 +308,35 @@ export function attachAnnotations(
 		},
 		{ signal },
 	);
+	const makeCard = part<HTMLButtonElement>(popup, "[data-make-card]");
+	makeCard.addEventListener(
+		"click",
+		async () => {
+			if (!selection) return;
+			const { start, quote } = selection.mark;
+			dismissSelection();
+			// Keep the editor and its styles off the initial article load.
+			const [{ mount, unmount }, { default: Editor }] = await Promise.all([
+				import("svelte"),
+				import("../components/knowledge/ReviewCardEditor.svelte"),
+			]);
+			if (signal.aborted) return;
+			function close() {
+				signal.removeEventListener("abort", close);
+				void unmount(editor);
+			}
+			const editor = mount(Editor, {
+				target: root,
+				props: {
+					source: { slug, anchor: { start, quote } },
+					titles: new Map([[slug, title]]),
+					onClose: close,
+				},
+			});
+			signal.addEventListener("abort", close, { once: true });
+		},
+		{ signal },
+	);
 	part(popup, "[data-dismiss-selection]").addEventListener(
 		"click",
 		dismissSelection,
@@ -399,7 +429,22 @@ export function attachAnnotations(
 		{ once: true },
 	);
 	paint();
-	// Only offsets travel in the fragment. No quotes or private text in URLs.
+	// Only offsets or a random card id travel in the fragment. Never private text.
+	const cardTarget = location.hash.match(/^#review-([a-z0-9-]+)$/);
+	if (cardTarget) {
+		void import("./review-cards").then(({ readCards }) => {
+			if (signal.aborted) return;
+			const card = readCards()?.find(
+				(c) => c.id === cardTarget[1] && c.slug === slug,
+			);
+			const range =
+				card?.anchor && findRange(body, body.textContent, card.anchor);
+			if (range) locate(range);
+			else
+				part(root, ".reader-error").textContent =
+					"找不到这张卡片的原句，卡片或原文可能已变动。";
+		});
+	}
 	const target = location.hash.match(/^#annotation-(\d+)-(\d+)$/);
 	if (target) {
 		requestAnimationFrame(() => {

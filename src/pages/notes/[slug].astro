@@ -7,6 +7,7 @@ import ArticleContents from "../../components/knowledge/ArticleContents.astro";
 import ArticleMetadata from "../../components/knowledge/ArticleMetadata.astro";
 import BackLink from "../../components/knowledge/BackLink.astro";
 import GlossaryHints from "../../components/knowledge/GlossaryHints.astro";
+import InteractiveNote from "../../components/knowledge/InteractiveNote.astro";
 import KnowledgeContext from "../../components/knowledge/KnowledgeContext.astro";
 import KnowledgeLinks from "../../components/knowledge/KnowledgeLinks.astro";
 import PaperDetails from "../../components/knowledge/PaperDetails.astro";
@@ -17,6 +18,7 @@ import "../../styles/article-reader.css";
 import { siteConfig } from "../../config";
 import { siteContext } from "../../config/siteContext";
 import { courses } from "../../data/catalog";
+import { lessons } from "../../data/interactive-lessons";
 import PaperTreeSection from "../../features/paper-trees/PaperTreeSection.astro";
 import {
 	getPublishedTree,
@@ -97,6 +99,13 @@ const analysisUrl =
 		: undefined;
 const filters = noteFilters(entry.data, !!(snapshot || analysisUrl));
 const published = entry.data.visibility === "published";
+const lesson =
+	published && lessons.find((item) => item.slug === entry.data.slug);
+if (lesson && !headings.some((heading) => heading.slug === lesson.anchor)) {
+	throw new Error(
+		`Missing interactive chapter: ${lesson.slug}#${lesson.anchor}`,
+	);
+}
 const canonical = new URL(`/notes/${entry.data.slug}/`, siteConfig.site_url)
 	.href;
 const schema = {
@@ -139,7 +148,9 @@ const schema = {
   {editorUrl&&<a href={editorUrl} class="btn-plain knowledge-action" data-pagefind-ignore rel="noopener noreferrer"><Icon name="material-symbols:edit-outline-rounded" is:inline aria-hidden="true"/><span>编辑解析树</span></a>}
   {course && <KnowledgeContext context={sidebarContext} location="inline"/>}
   {snapshot&&analysisHeading&&<PaperTreeSection snapshot={snapshot} anchor={analysisHeading.slug}/>}
+  {lesson && <a hidden data-lesson-jump data-pagefind-ignore href={"#"+lesson.anchor} class="knowledge-action btn-plain print:hidden!"><Icon name="material-symbols:science-outline-rounded" is:inline aria-hidden="true"/>动手试试 · {lesson.title}</a>}
   <Markdown class="note-body"><Content/></Markdown>
+  {lesson && <InteractiveNote {lesson}/>}
   {published && <GlossaryHints ids={remarkPluginFrontmatter.glossaryIds ?? []} {index}/>}
  </article>
  {published && <KnowledgeLinks {index} research={researchNote} slug={entry.data.slug}/>}

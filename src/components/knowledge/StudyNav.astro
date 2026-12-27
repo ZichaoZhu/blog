@@ -12,13 +12,37 @@ const links = {
 	questions: ["/research/questions/", "研究问题", "lightbulb-outline-rounded"],
 	lab: ["/research/lab/", "实验看板", "monitoring-rounded"],
 	weekly: ["/research/weekly/", "科研周报", "edit-calendar-outline-rounded"],
+	interactive: ["/interactive/", "交互笔记", "touch-app-outline-rounded"],
+	review: ["/review/", "间隔复习", "quiz-outline-rounded"],
+	activity: [
+		"/archive/#activity",
+		"学习热力图",
+		"calendar-month-outline-rounded",
+	],
+	inbox: ["/research/inbox/", "科研收件箱", "inbox-outline-rounded"],
+	ask: ["/ask/", "知识问答", "forum-outline-rounded"],
+	sync: ["/sync/", "跨设备同步", "sync-rounded"],
 } as const;
 const groups = {
-	home: ["compare", "glossary", "evolution", "questions", "lab", "weekly"],
-	reading: ["reading", "compare", "glossary", "weekly"],
-	papers: ["papers", "evolution", "compare"],
-	research: ["research", "questions", "lab", "weekly"],
-	paths: ["paths", "glossary", "evolution"],
+	home: [
+		"compare",
+		"glossary",
+		"interactive",
+		"review",
+		"ask",
+		"activity",
+		"inbox",
+		"evolution",
+		"questions",
+		"lab",
+		"weekly",
+		"sync",
+	],
+	reading: ["reading", "compare", "glossary", "review", "weekly", "sync"],
+	learning: ["reading", "interactive", "review", "ask", "activity", "sync"],
+	papers: ["papers", "evolution", "compare", "inbox", "ask"],
+	research: ["research", "inbox", "questions", "lab", "weekly"],
+	paths: ["paths", "glossary", "interactive", "evolution"],
 } as const;
 interface Props {
 	group: keyof typeof groups;
