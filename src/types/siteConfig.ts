@@ -123,7 +123,7 @@ export type SiteConfig = {
 		tagsPosition?: "meta" | "bottom";
 		// 底部标签样式："chip"=按钮样式，跟随 tagStyle 的胶囊/矩形（默认），"text"=无底色，只有文字
 		tagsBottomStyle?: "chip" | "text";
-		// PostMeta 元数据显示控制
+		// 文章元数据显示控制
 		meta?: {
 			showPublished?: boolean; // 是否显示发布日期
 			showCategory?: boolean; // 是否显示分类
@@ -132,7 +132,7 @@ export type SiteConfig = {
 			showWords?: boolean; // 是否显示字数
 			showReadingTime?: boolean; // 是否显示阅读时间
 		};
-		// PostStats 统计信息显示控制
+		// 统计信息显示控制
 		stats?: {
 			showPublished?: boolean; // 是否显示发布日期
 			showWords?: boolean; // 是否显示字数

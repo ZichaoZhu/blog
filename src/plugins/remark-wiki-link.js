@@ -183,7 +183,7 @@ function createCoverNode(meta, resolvedPath, context) {
 	}
 
 	// 随机封面图 API：复用 CoverImage 的 data-api-urls 客户端重试机制
-	// seed 与 PostCard / 文章页保持一致（Astro 的 entry.id 会去掉末尾的 /index）
+	// 使用与 Astro 的 entry.id 一致的种子，去掉末尾的 /index。
 	if (image === "api") {
 		const seed = resolvedPath.replace(/\/index$/i, "");
 		const firstUrl = processCoverImageSync(image, seed);

@@ -6,12 +6,20 @@
 - `pages/dynamic/DynamicFeed.svelte`：负责动态 JSON 加载、搜索、年份筛选和分页。
 - `pages/dynamic/DynamicGallery.astro`：动态图片网格、轮播和灯箱。
 - `pages/dynamic/DynamicInlineComments.astro`：单条动态的按需评论区。
-- `pages/dynamic/DynamicItem.astro`：动态条目的服务端渲染组件。
 - `pages/dynamic/DynamicItemTemplate.astro`：动态条目的客户端渲染模板。
 
-Firefly 项目中所有可复用组件的集中管理。组件按照功能和职责进行分类，提供清晰的架构和易于维护的代码组织。
+页面入口在 `src/pages/`。查看当前页面使用的导航栏、侧栏和阅读设置时，从 `src/layouts/MainGridLayout.astro` 的导入开始。此目录也保留了一些未挂载的 Firefly 模板组件。
 
 ## 📁 目录结构
+
+### knowledge/ - 科研笔记与阅读工具
+
+- `CollectionPage.astro`、`NoteList.astro`、`CollectionPagination.astro` 负责专题目录、笔记列表和静态分页。
+- `ArticleMetadata.astro`、`ArticleContents.astro` 负责笔记元数据和文章目录。
+- `KnowledgeContext.astro`、`SidebarControls.astro` 提供侧栏内容和收放控件。
+- `ReadingSettings.astro`、`ReadingTools.astro` 提供阅读偏好和批注工具。
+- `ResearchInbox.svelte`、`ResearchQuestions.svelte`、`WeeklyReport.svelte` 和 `ReviewDesk.svelte` 提供科研工作区界面。
+- `FeedPage.astro` 提供 RSS 和 Atom 订阅说明。
 
 ### 🏗️ layout/ - 页面布局组件
 
@@ -19,13 +27,9 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 
 - `CategoryBar.astro` - 分类栏组件
 - `ConfigCarrier.astro` - 配置载体组件
-- `DropdownMenu.astro` - 下拉菜单组件
 - `Footer.astro` - 页脚组件
 - `Navbar.astro` - 导航栏组件
 - `NavMenuPanel.astro` - 导航菜单面板
-- `PostCard.astro` - 文章卡片组件
-- `PostMeta.astro` - 文章元数据组件
-- `PostPage.astro` - 文章页面布局组件
 - `SideBar.astro` - 侧边栏组件
 
 ### 🎮 controls/ - 导航和交互控件
@@ -42,12 +46,10 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 - `ArchivePanel.astro` - 归档面板组件（服务端渲染 + 客户端筛选/折叠）
 
 **交互组件**
-- `DisplaySettings.svelte` - 显示设置组件
-- `DisplaySettingsIntegrated.svelte` - 集成显示设置组件
-- `LayoutSwitchButton.svelte` - 布局切换按钮
+- `EffectsToggle.astro` - 动态效果开关
 - `LightDarkSwitch.svelte` - 主题切换组件
 - `Search.svelte` - 搜索功能组件
-- `WallpaperSwitch.svelte` - 壁纸模式切换组件
+- `BackgroundToggle.astro` - 视频背景播放开关
 
 ### 🔧 common/ - 公共可复用组件
 
@@ -56,8 +58,7 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 **基础 UI 组件**
 - `ButtonLink.astro` - 链接按钮
 - `ButtonTag.astro` - 标签按钮
-- `DropdownItem.astro` / `.svelte` - 下拉选项
-- `DropdownPanel.astro` / `.svelte` - 下拉面板容器
+- `DropdownItem.svelte` - 明暗主题菜单选项
 - `FloatingButton.astro` - 悬浮按钮基础组件
 - `Icon.svelte` - 图标组件（带加载状态和错误处理）
 - `WidgetLayout.astro` - 小部件布局容器
@@ -66,13 +67,12 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 - `CoverImage.astro` - 封面图组件（支持本地图片和随机图API）
 - `ImageWrapper.astro` - 图片包装器（支持本地和远程图片）
 - `Markdown.astro` - Markdown 内容样式包装器
-- `PioMessageBox.astro` - 消息框组件（Live2D/Spine 消息显示）
 - `Timeline.astro` / `TimelineItem.astro` - MDX 时间线组件（左侧竖线节点，条目支持日期/标题/正文 Markdown、节点换色和内置图标）
 - `Steps.astro` / `StepItem.astro` / `Badge.astro`  - MDX 内容组件（编号步骤条、内联徽章）
 
 **分页组件**
 - `ClientPagination.svelte` - 客户端分页（JavaScript 控制）
-- `Pagination.astro` - 静态路由分页（Astro 原生）
+- `PageJump.svelte` - 页码跳转
 
 **列表与筛选组件**
 - `FilterControls.svelte` - 筛选控制组件（胶囊筛选按钮，bangumi/vndb/mal 共用）
@@ -92,7 +92,6 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 - `SidebarTOC.astro` - 侧边栏目录组件
 - `SiteInfo.astro` - 站点信息组件
 - `SiteStats.astro` - 站点统计组件
-- `SpineModel.astro` - Spine 看板娘组件
 - `Tags.astro` - 标签组件
 
 ### ✨ features/ - 全局功能特效组件
@@ -107,11 +106,9 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 
 **功能组件**
 - `EncryptedContent.astro` - 加密内容组件
-- `EncryptedPost.astro` - 加密文章组件
 - `Live2DWidget.astro` - Live2D 看板娘组件
-- `MusicPlayer.astro` - 音乐播放器 UI 视图控制器（纯 UI，委托 MusicManager 进行播放控制）
+- `MusicPlayer.astro`、`MusicPlayerView.astro` - 播放器界面与挂载逻辑
 - `SakuraEffect.astro` - 樱花飘落特效
-- `SpineModel.astro` - Spine 看板娘组件
 - `TypewriterText.astro` - 打字机动画效果
 
 ### 📃 pages/ - 页面特定组件
@@ -163,6 +160,7 @@ Firefly 项目中所有可复用组件的集中管理。组件按照功能和职
 
 | 分类 | 用途 | 特点 |
 |------|------|------|
+| **knowledge/** | 科研笔记与工作区 | 专题目录、文章、阅读和个人研究工具 |
 | **layout/** | 页面布局和结构 | 决定整体页面框架 |
 | **controls/** | 导航和交互 | 用户交互功能 |
 | **common/** | 通用可复用组件 | 跨多个页面/组件使用 |

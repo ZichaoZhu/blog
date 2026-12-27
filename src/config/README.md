@@ -13,7 +13,7 @@ src/config/
 ├── backgroundWallpaper.ts    # 背景壁纸配置
 ├── commentConfig.ts          # 评论系统配置
 ├── coverImageConfig.ts       # 封面图配置
-├── displaySettingsConfig.ts  # 设置面板配置
+├── displaySettingsConfig.ts  # 显示设置开关
 ├── dynamicConfig.ts          # 动态页面配置
 ├── effectsConfig.ts          # 动画特效配置（樱花等）
 ├── expressiveCodeConfig.ts   # 代码高亮配置
@@ -55,7 +55,7 @@ import { profileConfig } from "@/config/profileConfig";
 | `backgroundWallpaper.ts` | 背景壁纸配置（壁纸模式、图片、横幅文字、水波纹等） |
 | `commentConfig.ts` | 评论系统配置（Twikoo、Waline、Artalk、Giscus、Disqus） |
 | `coverImageConfig.ts` | 封面图配置（文章封面图、随机封面图 API） |
-| `displaySettingsConfig.ts` | 视图设置面板配置（面板总开关、各设置项开关） |
+| `displaySettingsConfig.ts` | 主题、壁纸等显示设置的总开关和子项 |
 | `dynamicConfig.ts` | 动态页面配置（页面标题、描述、评论开关和每页显示数量） |
 | `effectsConfig.ts` | 动画特效配置（樱花数量、速度、尺寸等） |
 | `expressiveCodeConfig.ts` | 代码高亮配置（亮色/暗色主题、折叠、语言徽章） |
@@ -77,4 +77,5 @@ import { profileConfig } from "@/config/profileConfig";
 - 每个配置文件对应 `types/` 目录下的独立类型定义文件
 - `siteConfig.ts` 只保留站点核心信息，不聚合其他模块配置
 - `navBarConfig.ts` 底部的 `LinkPresets` 可自由自定义导航栏链接的名称、图标和 URL
-- `displaySettingsConfig.ts` 的视图设置面板默认关闭，除了修改配置里的 `enable`，也可以在部署平台（Vercel / Cloudflare 等）设置环境变量 `PUBLIC_DISPLAY_SETTINGS=true` 开启，无需改动配置文件；环境变量优先级更高，取值 `true/1/on/yes` 开启、`false/0/off/no` 关闭
+- `displaySettingsConfig.ts` 的总开关默认关闭。`PUBLIC_DISPLAY_SETTINGS` 可覆盖 `enable`。开启后，布局与主题逻辑按子项读取配置。导航栏的阅读设置由 `knowledge/ReadingSettings.astro` 独立提供。
+- `pioConfig.ts` 中的开关供构建脚本裁剪模型资源。当前页面没有挂载看板娘，单独开启资源开关不会显示模型。

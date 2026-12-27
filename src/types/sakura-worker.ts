@@ -40,7 +40,7 @@ export type SakuraWorkerOutboundMessage =
  * 主线程侧的 sakuraManager 接口契约
  *
  * Worker 模式与主线程回退模式都需实现该接口,
- * 确保 setting-utils.ts 和 DisplaySettingsIntegrated.svelte 无需感知底层实现。
+ * 确保 setting-utils.ts 无需感知底层实现。
  */
 export interface SakuraManagerLike {
 	config: SakuraConfig;

@@ -179,7 +179,7 @@ export const siteConfig: SiteConfig = {
 		// "chip"：按钮样式，形状跟随上方的 tagStyle 配置
 		// "text"：无底色，只有文字
 		tagsBottomStyle: "chip",
-		// PostMeta 元数据显示控制
+		// 文章元数据显示控制
 		meta: {
 			// 是否显示发布日期
 			showPublished: true,
@@ -194,7 +194,7 @@ export const siteConfig: SiteConfig = {
 			// 是否显示阅读时间
 			showReadingTime: false,
 		},
-		// 底部 PostStats 统计信息显示控制
+		// 底部 统计信息显示控制
 		// 如果tagsPosition设置为"bottom"，则stats将不显示
 		stats: {
 			// 是否显示发布日期
