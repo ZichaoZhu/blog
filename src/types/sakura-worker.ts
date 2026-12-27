@@ -39,8 +39,7 @@ export type SakuraWorkerOutboundMessage =
 /**
  * 主线程侧的 sakuraManager 接口契约
  *
- * Worker 模式与主线程回退模式都需实现该接口,
- * 确保 setting-utils.ts 无需感知底层实现。
+ * Worker 和主线程共用同一套启停接口。
  */
 export interface SakuraManagerLike {
 	config: SakuraConfig;
