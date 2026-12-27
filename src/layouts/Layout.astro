@@ -22,7 +22,7 @@ import {
 	profileConfig,
 	siteConfig,
 } from "@/config";
-import { PAGE_WIDTH } from "@/constants/constants";
+import { DEFAULT_THEME, PAGE_WIDTH } from "@/constants/constants";
 import { defaultFavicons } from "@/constants/icon";
 import type { Favicon } from "@/types/config";
 import type { SidebarContext } from "@/utils/knowledge-model";
@@ -30,6 +30,7 @@ import { isHomePage } from "@/utils/layout-utils";
 import { getAuthorAvatarUrl, getSiteLogo } from "@/utils/schema-image";
 import { buildSiteGraph, toAbsoluteUrl } from "@/utils/schema-utils";
 import { getOgLocale, getPageMetadata } from "@/utils/site-config-utils";
+import { themeBootScript } from "@/utils/theme";
 import { url } from "@/utils/url-utils";
 import LegacyQueryCompat from "../components/common/LegacyQueryCompat.astro";
 import { siteContext } from "../config/siteContext";
@@ -324,62 +325,27 @@ const ogImageAlt = hasCover
     <!-- Set the theme before the page is rendered to avoid a flash -->
     <script
       is:inline
+      data-default-mode={siteConfig.themeColor.defaultMode ?? DEFAULT_THEME}
+      data-dark-theme={expressiveCodeConfig.darkTheme}
+      data-light-theme={expressiveCodeConfig.lightTheme}
+      set:html={themeBootScript()}
+    ></script>
+    <script
+      is:inline
       define:vars={{
         PAGE_WIDTH,
         configHue,
         isThemeColorSwitchable: displaySettingsConfig.themeColorSwitchable,
-        defaultMode: siteConfig.themeColor.defaultMode ?? "light",
         defaultWallpaperMode: backgroundWallpaper.mode,
         isWallpaperSwitchable:
           displaySettingsConfig.wallpaperModeSwitchable,
         isFullscreenLayoutSwitchable:
           displaySettingsConfig.fullscreenLayoutSwitchable,
-        darkTheme: expressiveCodeConfig.darkTheme,
-        lightTheme: expressiveCodeConfig.lightTheme,
         baseUrl: import.meta.env.BASE_URL,
         cardTransparentOpacity: backgroundWallpaper.overlay?.cardOpacity ?? 0.6,
         fullscreenLayout,
       }}
     >
-      // 主题初始化 - 与setting-utils.ts保持一致
-      const LIGHT_MODE = "light";
-      const DARK_MODE = "dark";
-      const SYSTEM_MODE = "system";
-
-      // 获取存储的主题，如果没有则使用默认值
-      const theme = localStorage.getItem("theme") || defaultMode;
-
-      // 获取系统主题
-      function getSystemTheme() {
-        return window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? DARK_MODE
-          : LIGHT_MODE;
-      }
-
-      // 解析主题（如果是system模式，则获取系统主题）
-      function resolveTheme(themeValue) {
-        if (themeValue === SYSTEM_MODE) {
-          return getSystemTheme();
-        }
-        return themeValue;
-      }
-
-      const resolvedTheme = resolveTheme(theme);
-      const isDark = resolvedTheme === DARK_MODE;
-
-      // 应用主题
-      if (isDark) {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
-
-      // Set the theme for Expressive Code
-      document.documentElement.setAttribute(
-        "data-theme",
-        isDark ? darkTheme : lightTheme
-      );
-
       // Saved colors apply only when the site's color picker is enabled.
       const hue = (isThemeColorSwitchable && localStorage.getItem("hue")) || configHue;
       document.documentElement.style.setProperty("--hue", hue);

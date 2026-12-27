@@ -65,3 +65,43 @@ test("violet reading palette is available without JavaScript", async ({
 		await context.close();
 	}
 });
+
+test("system theme tracks the OS until a manual choice, including after navigation", async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: "dark" });
+	await page.addInitScript(() => localStorage.setItem("theme", "system"));
+	await page.goto(article);
+	const root = page.locator("html");
+	await expect(root).toHaveClass(/\bdark\b/);
+	const codeDark = await root.getAttribute("data-theme");
+	await page.waitForFunction(
+		() =>
+			!document
+				.querySelector("#scheme-switch")
+				?.closest("astro-island")
+				?.hasAttribute("ssr"),
+	);
+	await page.emulateMedia({ colorScheme: "light" });
+	await expect(root).not.toHaveClass(/\bdark\b/);
+	const codeLight = await root.getAttribute("data-theme");
+	expect(codeLight).not.toBe(codeDark);
+	await page.locator("#scheme-switch").click();
+	await page.getByRole("menuitem", { name: "亮色" }).click();
+	await page.emulateMedia({ colorScheme: "dark" });
+	// Let the media query change reach any stale listeners before navigation.
+	await page.evaluate(
+		() =>
+			new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+			),
+	);
+	await expect(root).not.toHaveClass(/\bdark\b/);
+	await page.locator('#navbar .nav-links a[href="/courses/"]').click();
+	await expect(page.locator("main h1")).toHaveText("课程");
+	await expect(root).not.toHaveClass(/\bdark\b/);
+	expect(await root.getAttribute("data-theme")).toBe(codeLight);
+	await expect(page.locator("#theme-mode-panel .current-theme-btn")).toHaveText(
+		"亮色",
+	);
+});
