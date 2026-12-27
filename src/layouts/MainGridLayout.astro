@@ -23,7 +23,7 @@ interface Props {
 	description?: string;
 	lang?: string;
 	setOGTypeArticle?: boolean;
-	postSlug?: string;
+	note?: { slug: string; published: boolean };
 	postCoverImage?: string;
 	ogImageWidth?: number;
 	ogImageHeight?: number;
@@ -50,7 +50,7 @@ const {
 	description,
 	lang,
 	setOGTypeArticle,
-	postSlug,
+	note,
 	postCoverImage,
 	ogImageWidth,
 	ogImageHeight,
@@ -75,7 +75,8 @@ const banner = getBannerVisibilityState({
 	bannerPostMeta,
 });
 const { hasWallpaper } = banner;
-const reading = Boolean(postSlug);
+const reading = Boolean(note);
+const postSlug = note?.published ? note.slug : undefined;
 const home = isHomePageCheck;
 const collection = !home && !reading && !isPostPage;
 const layout = home
