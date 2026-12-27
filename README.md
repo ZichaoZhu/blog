@@ -2,7 +2,7 @@
 
 个人科研知识主页，采用 Astro 静态构建、Markdown Content Collections、Svelte 交互和 Pagefind 搜索。基于真实 [Firefly](https://github.com/CuteLeaf/Firefly/tree/6d82554bfe1cb3d4b43adb0969dad1d43ac6dee3) 模板 6.16.8，锁定提交 `6d82554bfe1cb3d4b43adb0969dad1d43ac6dee3`；保留上游 MIT 许可与致谢。
 
-迁移在 `feat/astro-firefly` 分支实施，原 Next 工作区保留。内容与验收证据见 [ACCEPTANCE](docs/migration/ACCEPTANCE.md)，专题与统计验收见 [TOPIC-HUBS-ACCEPTANCE](docs/migration/TOPIC-HUBS-ACCEPTANCE.md)，恢复步骤见 [ROLLBACK](docs/migration/ROLLBACK.md)。正式站点为 [blog.blessingworld.cn](https://blog.blessingworld.cn)，沿用 Vercel 的 `zichaozhus-projects/blog` 项目；本地预览使用已替换的个人媒体。
+迁移在 `feat/astro-firefly` 分支实施，原 Next 工作区保留。内容与验收证据见 [ACCEPTANCE](docs/migration/ACCEPTANCE.md)，专题与统计验收见 [TOPIC-HUBS-ACCEPTANCE](docs/migration/TOPIC-HUBS-ACCEPTANCE.md)，现行发布和回退见 [联合发布手册](docs/paper-trees/SETUP.md)。正式站点为 [blog.blessingworld.cn](https://blog.blessingworld.cn)，沿用 Vercel 的 `zichaozhus-projects/blog` 项目；本地预览使用已替换的个人媒体。
 
 ## 运行与检查
 
@@ -15,6 +15,8 @@ pnpm test
 pnpm lint:check                 # 只读；主动格式化使用 pnpm format
 pnpm check
 pnpm type-check
+pnpm check:studio
+pnpm build:studio
 pnpm check:notes                # 列出公开笔记中需人工复核的文件与行号，无需先构建
 pnpm build                     # 默认 preview，全站 noindex
 pnpm verify:site                # 当前内容、渲染与本地链接检查
@@ -22,10 +24,20 @@ pnpm audit:migration            # 单独核对不可变的迁移快照
 pnpm exec playwright install chromium
 pnpm test:e2e
 pnpm test:authoring             # 隔离副本中验证合集隐私与真实项目图片/发现范围
+pnpm test:paper-trees           # 本地模拟身份、草稿与发布，需要 4322–4324 端口
 pnpm preview --host 127.0.0.1 --port 4321
 ```
 
 Astro 7 的 preview 会启动后台服务；可用 `pnpm preview stop` 停止。搜索验收必须使用 build 后的 preview。CI 验证相同步骤，**不会自动发布**。
+
+需要验收同步时，构建后用 `pnpm preview:study` 启动回环预览。默认端口 4330，可通过 `BLOG_PREVIEW_PORT` 指定其它端口。每个端口对应独立的浏览器存储空间。测试同步服务只在内存里保存数据。
+
+## 维护入口
+
+- [内容模型](src/utils/note-model.ts) 区分公开、直链和草稿。[目录索引](src/utils/knowledge-index.ts) 先校验，再读取正文统计。课程、专题和归档使用 [同一套分页规则](src/utils/knowledge-model.ts)。
+- [阅读工作区](src/features/reading/) 处理本地记录写入和未保存表单。各功能保留自己的业务规则。更改个人数据前先查 [存储键和读写](src/utils/reader-store.ts) 与 [同步范围](src/utils/study-sync.ts)。
+- [主题](src/utils/theme.ts) 同时用于首屏和手动切换。[图片预览](src/components/features/FancyboxManager.astro) 负责绑定和释放事件。改动后应在同一标签页重复访问文章并验证后退。
+- [测试副本](scripts/copy-test-workspace.ts) 统一排除私有配置和生成目录。压测与写作测试的夹具只写入临时目录。重构前后对照与回退点见 [验收报告](docs/REFACTOR_REPORT.md)。
 
 ## 写作
 
@@ -253,18 +265,10 @@ node --import tsx scripts/benchmark-content.ts --count 500 --output-dir /tmp/fir
 
 ## 发布
 
-默认 `pnpm build` 生成 `dist/` 静态预览，全站 noindex。正式版使用 `SITE_MODE=production SITE_ORIGIN=https://blog.blessingworld.cn pnpm build`；缺少有效 HTTPS origin 时直接失败。
+默认 `pnpm build` 生成 `dist/` 静态预览，全站 noindex。本地核对正式 SEO 时使用 `PUBLIC_SITE_MODE=production PUBLIC_SITE_ORIGIN=https://blog.blessingworld.cn pnpm build`；缺少有效 HTTPS origin 时直接失败。
 
 `vercel.json` 指定 Astro、`dist/` 和锁文件安装，并按 `VERCEL_ENV` 区分生产与预览 SEO。配置由 `node scripts/generate-vercel-config.mjs` 从 `src/data/legacy-routes.json` 生成，覆盖旧文章（含末尾斜杠）与图片的 HTTP 308；更新迁移映射后重新生成并提交，单元测试会检查规则是否齐全。使用静态配置保证 Git 部署在构建前读取完整路由。Node 版本限定在已验证的 22 系列。
 
-当前图片与视频产物超过 Hobby 的 CLI 源文件上传额度，正式发布使用现有 Git 连接进行远端构建，不删减媒体。先提交并推送迁移分支，再通过 Vercel 创建指定提交的生产部署，设置 `autoAssignCustomDomains: false` 暂缓域名分配。验证新部署后使用 CLI 切换：
+正式更新须按 [博客与 Studio 联合发布手册](docs/paper-trees/SETUP.md) 操作。仅在已获发布授权、允许分支的目标提交已推送并通过检查后，登记一次代码发布任务。保存任务 ID，核对两站部署 ID、版本回执和成功记录。若状态未知，先按该任务对账，避免重复发布。
 
-```bash
-pnpm dlx vercel@62.2.0 link --yes --project blog --scope zichaozhus-projects
-pnpm dlx vercel@62.2.0 pull --yes --environment production
-pnpm dlx vercel@62.2.0 build --prod # 本地检查正式产物，不上传
-# 在 Vercel 创建指定 Git 提交的生产部署并验证后：
-pnpm dlx vercel@62.2.0 promote <新部署地址> --yes
-```
-
-发布前记录当前部署 ID 和项目配置，按 [回滚步骤](docs/migration/ROLLBACK.md) 保留原部署。2026-10-06 的实际发布版本、验收结果与旧部署 ID 见 [发布记录](docs/migration/DEPLOYMENT.md)。`.vercel/` 与 CLI 下载的环境文件不提交。生产域名的 DNS 不需要更改。
+全站回退也通过同一个流程，选用同时保留博客和 Studio 两份部署的成功代码任务。回退会改变公开笔记和资源，操作前先核对新增内容。早期的[迁移发布记录](docs/migration/DEPLOYMENT.md)和[单站回退记录](docs/migration/ROLLBACK.md)仅供查阅历史。私有凭据、`.paper-trees/` 和 `.vercel/` 不进入源码仓库。
