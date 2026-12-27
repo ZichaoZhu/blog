@@ -6,6 +6,7 @@ import {
 	toPublicSnapshot,
 	validateDraft,
 } from "../../../src/features/paper-trees/model";
+import { isPublicNoteData } from "../../../src/utils/note-model";
 import { ApiError } from "./auth";
 import type { GitHead, GitHubTreeStore } from "./github-store";
 
@@ -222,12 +223,7 @@ export class PaperTreeReleases {
 	private publicEntries(entries: Record<string, string>): Map<string, string> {
 		const publicIds = new Set(
 			this.catalog.papers
-				.filter(
-					(paper) =>
-						paper.visibility === "published" &&
-						paper.contentKind === "note" &&
-						paper.hasBody,
-				)
+				.filter((paper) => isPublicNoteData(paper, paper.hasBody))
 				.map((paper) => paper.id),
 		);
 		return new Map(Object.entries(entries).filter(([id]) => publicIds.has(id)));
@@ -305,11 +301,7 @@ export class PaperTreeReleases {
 			? this.catalog.papers.find((item) => item.paperKey === paperKey)
 			: undefined;
 		if (!paper) throw new ApiError(404, "PAPER_NOT_FOUND");
-		if (
-			paper.visibility !== "published" ||
-			paper.contentKind !== "note" ||
-			!paper.hasBody
-		)
+		if (!isPublicNoteData(paper, paper.hasBody))
 			throw new ApiError(400, "PAPER_NOT_PUBLIC");
 		if (!sha.test(draftSha)) throw new ApiError(400, "INVALID_DRAFT_VERSION");
 		const head = await this.store.getHead();

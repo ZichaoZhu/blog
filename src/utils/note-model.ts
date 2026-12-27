@@ -91,12 +91,16 @@ export interface Catalog {
 	courses: CourseDefinition[];
 	topics: TopicDefinition[];
 }
-export function isPublicNote(note: NoteRecord): boolean {
+export function isPublicNoteData(
+	data: Pick<NoteData, "contentKind" | "visibility">,
+	hasBody: boolean,
+): boolean {
 	return (
-		note.hasBody &&
-		note.data.contentKind === "note" &&
-		note.data.visibility === "published"
+		hasBody && data.contentKind === "note" && data.visibility === "published"
 	);
+}
+export function isPublicNote(note: NoteRecord): boolean {
+	return isPublicNoteData(note.data, note.hasBody);
 }
 export function isPublicCollection(note: NoteRecord): boolean {
 	return (

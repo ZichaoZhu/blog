@@ -73,8 +73,24 @@ test('uncertain workflow dispatch retains the queued lock; definitive rejection 
   assert.equal((await releases.getJob(job.jobId)).state,job.state);
  }
 });
+const nonPublicFields = [{visibility:'unlisted'},{visibility:'draft'},{contentKind:'collection'},{hasBody:false}] as const;
+test('code releases omit historical entries that are no longer public',async()=>{
+ const {github,store}=setup();
+ const hidden=nonPublicFields.map((fields,i)=>({...paper,...fields,id:'hidden-'+i,paperKey:createHash('sha256').update('hidden-'+i).digest('hex')}));
+ const papers=[paper,...hidden];
+ const entries=Object.fromEntries(papers.map(({id})=>[id,randomUUID()]));
+ github.files().set(`releases/${priorId}.json`,JSON.stringify({...prior,entries}));
+ const job=await new PaperTreeReleases(store,{...catalog,papers}).requestCodeRelease();
+ const candidate=JSON.parse(github.files().get(`releases/${job.releaseId}.json`)!);
+ assert.deepEqual(candidate.entries,{[paper.id]:entries[paper.id]});
+});
 test('private and bodyless papers cannot publish and untrusted release input is rejected',async()=>{
- const {github,store}=setup();const service=new PaperTreeReleases(store,{...catalog,papers:[{...paper,visibility:'unlisted'}]});await assert.rejects(service.requestPublish(paper.paperKey,'a'.repeat(40)),{code:'PAPER_NOT_PUBLIC'});assert.equal(github.requests.length,0);
+ const {github,store}=setup();
+ for(const fields of nonPublicFields){
+  const service=new PaperTreeReleases(store,{...catalog,papers:[{...paper,...fields}]});
+  await assert.rejects(service.requestPublish(paper.paperKey,'a'.repeat(40)),{code:'PAPER_NOT_PUBLIC'});
+ }
+ assert.equal(github.requests.length,0);
  const service2=new PaperTreeReleases(store,catalog);for(const id of ['../private','%2e%2e','not-a-uuid']){await assert.rejects(service2.getJob(id));await assert.rejects(service2.requestRollback(id));}
 });
 test('release APIs enforce owner, CSRF and immutable source inputs, return the active job and successful history only',async()=>{
