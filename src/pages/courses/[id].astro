@@ -7,15 +7,20 @@ import { getKnowledgeIndex } from "../../utils/knowledge-index";
 import { getCollectionPage } from "../../utils/knowledge-model";
 import { isPublicCollection } from "../../utils/note-model";
 export async function getStaticPaths() {
-	return (await getKnowledgeIndex()).hubs.courses.groups.map((group) => ({
+	const { hubs } = await getKnowledgeIndex();
+	const intros = await getCollection("posts", (post) =>
+		isPublicCollection(asNoteRecord(post)),
+	);
+	return hubs.courses.groups.map((group) => ({
 		params: { id: group.id },
-		props: { route: getCollectionPage(group, 1) },
+		props: {
+			route: getCollectionPage(group, 1),
+			intro: intros.find((post) => post.data.course?.id === group.id),
+		},
 	}));
 }
-const { route } = Astro.props;
-const intro = (await getCollection("posts")).find(
-	(p) =>
-		isPublicCollection(asNoteRecord(p)) && p.data.course?.id === route.group.id,
-);
+const { route, intro } = Astro.props;
 ---
-<CollectionPage route={route} backUrl='/courses/' backLabel='全部课程'>{intro&&<CollectionIntro slot='intro' slug={intro.data.slug}/>}</CollectionPage>
+<CollectionPage route={route} backUrl="/courses/" backLabel="全部课程">
+ {intro && <CollectionIntro slot="intro" entry={intro} />}
+</CollectionPage>

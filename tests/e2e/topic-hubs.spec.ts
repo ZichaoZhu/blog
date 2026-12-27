@@ -12,6 +12,10 @@ test('papers and research group records by actual subjects and links reach the r
 });
 test('imported course and empty projects stay honest, and compatibility pagination is usable',async({page})=>{
  await page.goto('/courses/deep-learning-computer-vision/');await expect(page.locator('.post-card-title')).toHaveCount(15);await expect(page.getByText('暂无公开记录。',{exact:true})).toHaveCount(0);
+ const intro=page.locator('main details.collection-intro[data-pagefind-ignore]');
+ await expect(intro).toHaveCount(1);
+ await intro.locator('summary').click();
+ await expect(intro.getByRole('link',{name:'课程网站'})).toHaveAttribute('href','https://cs231n.stanford.edu/');
  await page.goto('/projects/');await expect(page.getByText('暂未发布项目。')).toBeVisible();
  await page.goto('/notes/');await expect(page.locator('.post-card-title')).toHaveCount(25);await page.getByRole('navigation',{name:'分页',exact:true}).getByRole('link',{name:/下一页/}).click();await expect(page.locator('.post-card-title')).toHaveCount(25);await page.reload();await expect(page.locator('.post-card-title')).toHaveCount(25);
 });

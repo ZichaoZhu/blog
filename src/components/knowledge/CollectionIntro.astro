@@ -1,17 +1,13 @@
 ---
-import { getCollection, render } from "astro:content";
-import { asNoteRecord } from "../../utils/content-utils";
-import { isPublicCollection } from "../../utils/note-model";
+import { type CollectionEntry, render } from "astro:content";
 import Markdown from "../common/Markdown.astro";
 
 interface Props {
-	slug: string;
+	entry: CollectionEntry<"posts">;
 }
-const entry = (await getCollection("posts")).find(
-	(p) =>
-		isPublicCollection(asNoteRecord(p)) && p.data.slug === Astro.props.slug,
-);
-const rendered = entry?.body?.trim() ? await render(entry) : null;
-const Content = rendered?.Content;
+const { Content } = await render(Astro.props.entry);
 ---
-{Content&&<details class="card-base p-5 collection-intro" data-pagefind-ignore><summary>专题介绍</summary><Markdown class="pt-4"><Content/></Markdown></details>}
+<details class="card-base p-5 collection-intro" data-pagefind-ignore>
+ <summary>专题介绍</summary>
+ <Markdown class="pt-4"><Content /></Markdown>
+</details>
