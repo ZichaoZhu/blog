@@ -34,6 +34,8 @@ export default function rehypeFigure() {
 						{
 							href: original,
 							"data-fancybox": "article",
+							// Let Fancybox or the browser open the file without a Swup page visit.
+							"data-no-swup": "",
 							ariaLabel: node.properties.alt ? undefined : "查看原图",
 						},
 						[node],
