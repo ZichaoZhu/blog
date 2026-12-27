@@ -120,26 +120,34 @@ export function auditScaleModel(records: NoteRecord[]): ScaleAudit {
 		contextIsBodyFree,
 	};
 }
+export function assertScalePageLinks(
+	html: string,
+	url: string,
+	expected: readonly string[],
+): void {
+	const itemClass = url.startsWith("/archive/")
+		? "archive-post"
+		: "post-card-title";
+	const links: string[] = [];
+	visit(fromHtml(html), "element", (node) => {
+		if (
+			node.tagName === "a" &&
+			(node.properties.className as string[] | undefined)?.includes(itemClass)
+		)
+			links.push(String(node.properties.href));
+	});
+	assert.deepEqual(links, expected, url);
+}
 async function auditScaleOutput(
 	site: string,
 	index: KnowledgeIndex,
 ): Promise<void> {
 	for (const route of buildCollectionRoutes(index)) {
 		const html = await readFile(join(site, route.url, "index.html"), "utf8");
-		const links: string[] = [];
-		visit(fromHtml(html), "element", (node) => {
-			if (
-				node.tagName === "a" &&
-				(node.properties.className as string[] | undefined)?.includes(
-					"post-card-title",
-				)
-			)
-				links.push(String(node.properties.href));
-		});
-		assert.deepEqual(
-			links,
-			route.items.map((item) => item.url),
+		assertScalePageLinks(
+			html,
 			route.url,
+			route.items.map((item) => item.url),
 		);
 		assert.ok(!html.includes("PrivateScaleSentinel"));
 		assert.ok(
