@@ -108,10 +108,17 @@ export function getFallbackFormat(): "avif" | "webp" {
 /**
  * 检查是否需要为图片添加 referrerpolicy="no-referrer" 以解决防盗链 403 问题
  */
-export function shouldAddNoReferrer(urlStr: string): boolean {
-	if (!urlStr.startsWith("http")) return false;
-	const domains = siteConfig.imageOptimization?.noReferrerDomains || [];
-	if (domains.length === 0) return false;
+export function shouldAddNoReferrer(
+	urlStr: unknown,
+	domains: readonly string[] = siteConfig.imageOptimization
+		?.noReferrerDomains ?? [],
+): boolean {
+	if (
+		!domains.length ||
+		typeof urlStr !== "string" ||
+		!urlStr.startsWith("http")
+	)
+		return false;
 	try {
 		const hostname = new URL(urlStr).hostname;
 		return domains.some((pattern) => {

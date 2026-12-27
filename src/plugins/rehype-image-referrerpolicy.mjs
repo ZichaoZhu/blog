@@ -1,4 +1,5 @@
 import { visit } from "unist-util-visit";
+import { shouldAddNoReferrer } from "../utils/image-utils.ts";
 
 /**
  * 为文章内容中的图片添加 referrerpolicy="no-referrer"
@@ -12,38 +13,14 @@ import { visit } from "unist-util-visit";
  * @param {string[]} [options.domains] - 需要加 no-referrer 的域名模式列表
  * @returns {Function} rehype transformer
  */
-export default function rehypeImageReferrerPolicy(options = {}) {
-	const domains = options.domains || [];
-	if (domains.length === 0) {
-		// 无配置时返回空 transformer
-		return () => {};
-	}
-
-	function matchesDomain(urlStr) {
-		if (typeof urlStr !== "string" || !urlStr.startsWith("http")) return false;
-		try {
-			const hostname = new URL(urlStr).hostname;
-			return domains.some((pattern) => {
-				// 先完整转义正则元字符，再把用户写的 * 通配符还原为 .*
-				const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-				const regexPattern = escaped.replace(/\\\*/g, ".*");
-				return new RegExp(`^${regexPattern}$`).test(hostname);
-			});
-		} catch {
-			return false;
-		}
-	}
-
+export default function rehypeImageReferrerPolicy({ domains = [] } = {}) {
 	return (tree) => {
 		visit(tree, "element", (node) => {
 			if (node.tagName !== "img") return;
-			if (node.properties?.referrerPolicy || node.properties?.referrerpolicy)
-				return;
-
-			const src = node.properties?.src;
-			if (matchesDomain(src)) {
-				node.properties.referrerPolicy = "no-referrer";
-			}
+			const props = node.properties;
+			if ("referrerPolicy" in props || "referrerpolicy" in props) return;
+			if (shouldAddNoReferrer(props.src, domains))
+				props.referrerPolicy = "no-referrer";
 		});
 	};
 }

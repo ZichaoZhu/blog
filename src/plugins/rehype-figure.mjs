@@ -1,7 +1,6 @@
 import { h } from "hastscript";
 import { visit } from "unist-util-visit";
 import { isGeneratedImageCaption } from "../utils/image-caption.ts";
-import { shouldAddNoReferrer } from "../utils/image-utils.ts";
 
 /** Keep image properties intact for Astro's responsive image renderer. */
 export default function rehypeFigure() {
@@ -11,9 +10,6 @@ export default function rehypeFigure() {
 				return;
 			if (String(node.properties?.className ?? "").includes("plantuml-image"))
 				return;
-			if (node.properties.src && shouldAddNoReferrer(node.properties.src)) {
-				node.properties.referrerpolicy = "no-referrer";
-			}
 			if (isGeneratedImageCaption(node.properties.alt ?? ""))
 				node.properties.alt = "";
 			if (parent.tagName === "a") {
