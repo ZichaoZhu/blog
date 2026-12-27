@@ -1,5 +1,7 @@
 <script lang="ts">
 import { onMount, tick } from "svelte";
+import { newEntryId, saveEntry } from "../../features/reading/entry-store";
+import { protectEdits } from "../../features/reading/protect-edits";
 import { downloadText } from "../../utils/download-text";
 import { escapeMarkdown } from "../../utils/reader-archive";
 import {
@@ -7,12 +9,10 @@ import {
 	fields,
 	isQuestion,
 	localQuestions,
-	protectEdits,
 	type Question,
 	questionStages,
 	questionsKey,
 	type Source,
-	saveEntry,
 } from "../../utils/research-workspace";
 import { replaceViewUrl } from "../../utils/view-history";
 import SourcePicker from "./SourcePicker.svelte";
@@ -94,9 +94,7 @@ function save() {
 		error = "请先写下研究问题。";
 		return;
 	}
-	const id =
-		source?.id ??
-		Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-");
+	const id = source?.id ?? newEntryId();
 	commit(source, { ...draft, title: draft.title.trim(), id });
 }
 function exportQuestions() {

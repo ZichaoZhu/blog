@@ -1,7 +1,7 @@
 <script lang="ts">
 import { onMount, tick } from "svelte";
 import "../../styles/research-desk.css";
-import { protectEdits } from "../../utils/research-workspace";
+import { protectEdits } from "../../features/reading/protect-edits";
 import {
 	type CardSource,
 	type ReviewCard,

@@ -1,3 +1,4 @@
+import { newEntryId } from "../features/reading/entry-store";
 import {
 	type ReadingStatus,
 	readingLabels,
@@ -131,9 +132,7 @@ export function prepareEntry(
 	if (!title) throw Error("请填写标题或来源链接。");
 	return {
 		...draft,
-		id:
-			draft.id ||
-			Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-"),
+		id: draft.id || newEntryId(),
 		url,
 		title,
 		note: draft.note.trim(),

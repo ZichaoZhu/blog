@@ -1,5 +1,7 @@
 <script lang="ts">
 import { onMount, tick } from "svelte";
+import { saveEntry } from "../../features/reading/entry-store";
+import { protectEdits } from "../../features/reading/protect-edits";
 import {
 	blankEntry,
 	type InboxEntry,
@@ -13,11 +15,7 @@ import {
 	stageLabels,
 	steps,
 } from "../../utils/research-inbox";
-import {
-	protectEdits,
-	type Source,
-	saveEntry,
-} from "../../utils/research-workspace";
+import type { Source } from "../../utils/research-workspace";
 import { paperIdentifier } from "../../utils/search-utils";
 import SourcePicker from "./SourcePicker.svelte";
 
@@ -78,7 +76,16 @@ async function commit(
 	busy = true;
 	error = message = "";
 	try {
-		rows = await saveEntry(inboxKey, isEntry, previous, next);
+		const matchedTitle = match && titles.get(match.slug);
+		rows = await saveEntry(
+			inboxKey,
+			isEntry,
+			previous,
+			next,
+			form
+				? (item, latest) => prepareEntry(item, latest, matchedTitle)
+				: undefined,
+		);
 		if (form) {
 			reset();
 			query = kind = "";
@@ -97,19 +104,10 @@ async function commit(
 		busy = false;
 	}
 }
-function save(): void {
-	message = "";
-	try {
-		const item = prepareEntry(draft, rows, match && titles.get(match.slug));
-		commit(before, item, true);
-	} catch (e) {
-		error = (e as Error).message;
-	}
-}
 </script>
 
 <svelte:window on:storage={(e)=>{if(!e.key || e.key===inboxKey) refresh();}}/>
-<form class="panel" on:submit|preventDefault={save}>
+<form class="panel" on:submit|preventDefault={() => commit(before, draft, true)}>
  <fieldset class="stack" disabled={!ready || busy}>
   <div class="row">
    <h2>{before ? "编辑记录" : "快速收录"}</h2>

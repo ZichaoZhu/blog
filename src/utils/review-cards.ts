@@ -1,5 +1,10 @@
-import { type ReaderMark, readList, validSlug } from "./reader-store";
-import { saveEntry } from "./research-workspace";
+import { newEntryId, saveEntry } from "../features/reading/entry-store";
+import {
+	isNatural,
+	type ReaderMark,
+	readList,
+	validSlug,
+} from "./reader-store";
 
 export const cardsKey = "goongmly:review-cards:v1";
 export type CardSource = {
@@ -21,11 +26,8 @@ export interface ReviewCard extends CardSource {
 function hasText(value: unknown): boolean {
 	return typeof value === "string" && !!value.trim();
 }
-function natural(value: number): boolean {
-	return Number.isSafeInteger(value) && value >= 0;
-}
 function timestamp(value: number): boolean {
-	return natural(value) && Number.isFinite(new Date(value).getTime());
+	return isNatural(value) && Number.isFinite(new Date(value).getTime());
 }
 
 export function isReviewCard(value: unknown): value is ReviewCard {
@@ -37,7 +39,7 @@ export function isReviewCard(value: unknown): value is ReviewCard {
 		(c.anchor === undefined ||
 			(!!c.slug &&
 				!!c.anchor &&
-				natural(c.anchor.start) &&
+				isNatural(c.anchor.start) &&
 				hasText(c.anchor.quote))) &&
 		hasText(c.front) &&
 		hasText(c.back) &&
@@ -45,8 +47,8 @@ export function isReviewCard(value: unknown): value is ReviewCard {
 		timestamp(c.updatedAt) &&
 		timestamp(c.reviewedAt) &&
 		timestamp(c.dueAt) &&
-		natural(c.reviews) &&
-		natural(c.intervalDays) &&
+		isNatural(c.reviews) &&
+		isNatural(c.intervalDays) &&
 		c.intervalDays <= 365
 	);
 }
@@ -69,7 +71,7 @@ export function writeCard(
 	if (!front.trim() || !back.trim()) throw Error("请填写卡片正面和背面。");
 	return {
 		...(previous ?? {
-			id: Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-"),
+			id: newEntryId(),
 			createdAt: now,
 			dueAt: now,
 			reviewedAt: 0,

@@ -22,7 +22,7 @@ export const marksPrefix = "goongmly:annotations:v1:";
 export const marksKey = (slug: string): string => marksPrefix + slug;
 export const validSlug = (value: unknown): value is string =>
 	typeof value === "string" && noteSlugPattern.test(value);
-const isNatural = (x: unknown): x is number =>
+export const isNatural = (x: unknown): x is number =>
 	typeof x === "number" && Number.isSafeInteger(x) && x >= 0;
 export function isRecord(x: unknown): x is ReadingRecord {
 	if (!x || typeof x !== "object") return false;

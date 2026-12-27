@@ -135,3 +135,64 @@ test("research inbox links papers and handles progress, search, archive and dele
 		{ kind: "idea", stage: "pending", title: "验证另一种对照组" },
 	]);
 });
+
+test("two inbox tabs cannot save equivalent arXiv links while queued for the same lock", async ({
+	page,
+	context,
+}) => {
+	const other = await context.newPage();
+	await page.goto("/research/inbox/");
+	await other.goto("/research/inbox/");
+	await page.getByLabel("来源链接").fill("arXiv:1706.03762v1");
+	const pdf = "https://arxiv.org/pdf/1706.03762v3.pdf";
+	await other.getByLabel("来源链接").fill(pdf);
+
+	// Both forms see an empty inbox. Hold the real writer lock until both saves queue.
+	const lock = "goongmly:annotations";
+	await page.evaluate(
+		(name) =>
+			new Promise<void>((ready) => {
+				void navigator.locks.request(
+					name,
+					() =>
+						new Promise<void>((release) => {
+							window.addEventListener("release-inbox", () => release(), {
+								once: true,
+							});
+							ready();
+						}),
+				);
+			}),
+		lock,
+	);
+	try {
+		for (const [index, tab] of [page, other].entries()) {
+			await tab.getByRole("button", { name: "加入收件箱" }).click();
+			await expect
+				.poll(() =>
+					page.evaluate(
+						async (name) =>
+							(await navigator.locks.query()).pending?.filter(
+								(l) => l.name === name,
+							).length,
+						lock,
+					),
+				)
+				.toBe(index + 1);
+		}
+	} finally {
+		await page.evaluate(() => window.dispatchEvent(new Event("release-inbox")));
+	}
+	await expect(
+		other.locator(".research-desk").getByRole("alert"),
+	).toContainText("已在收件箱中收录");
+	await expect(other.getByLabel("来源链接")).toHaveValue(pdf);
+	await expect(page.locator(".research-desk article")).toHaveCount(1);
+	expect(
+		await page.evaluate(
+			(key) => JSON.parse(localStorage.getItem(key) ?? "[]"),
+			inboxKey,
+		),
+	).toMatchObject([{ url: "https://arxiv.org/abs/1706.03762v1" }]);
+	await other.close();
+});

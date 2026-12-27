@@ -1,6 +1,6 @@
 import type { KnowledgeIndex } from "./knowledge-model";
 import type { NoteData, NoteSummary } from "./note-model";
-import { readList, saveList, validSlug, withReadingLock } from "./reader-store";
+import { readList, validSlug } from "./reader-store";
 import { researchFields, type stages } from "./research";
 
 export type Source = Pick<
@@ -122,63 +122,3 @@ export function isQuestion(value: unknown): value is Question {
 }
 export const localQuestions = (): Question[] | null =>
 	readList(questionsKey, isQuestion);
-export async function saveEntry<T extends { id: string }>(
-	key: string,
-	valid: (x: unknown) => x is T,
-	before: T | undefined,
-	next: T | undefined,
-): Promise<T[]> {
-	return withReadingLock(() => {
-		const rows = readList(key, valid);
-		if (!rows) throw Error("无法读取本机数据，已停止保存。");
-		const id = before?.id ?? next?.id;
-		if (
-			JSON.stringify(rows.find((row) => row.id === id)) !==
-			JSON.stringify(before)
-		)
-			throw Error("这条记录已在另一窗口变更，请先复制当前内容，再刷新核对。");
-		const result = rows.filter((row) => row.id !== id);
-		if (next) result.unshift(next);
-		if (!saveList(key, result))
-			throw Error("保存失败，请检查浏览器存储权限和剩余空间。");
-		return result;
-	});
-}
-
-// The site replaces page content in place, so an internal link may never fire beforeunload.
-export function protectEdits(changed: () => boolean): () => void {
-	function leaving(e: BeforeUnloadEvent) {
-		if (changed()) e.preventDefault();
-	}
-	function follow(e: MouseEvent) {
-		if (
-			e.defaultPrevented ||
-			e.button !== 0 ||
-			e.metaKey ||
-			e.ctrlKey ||
-			e.altKey ||
-			e.shiftKey ||
-			!changed()
-		)
-			return;
-		const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
-		if (
-			!(a instanceof HTMLAnchorElement) ||
-			a.download ||
-			a.target === "_blank" ||
-			a.origin !== location.origin ||
-			a.pathname + a.search === location.pathname + location.search
-		)
-			return;
-		if (!confirm("还有未保存的修改。放弃修改并离开？")) {
-			e.preventDefault();
-			e.stopImmediatePropagation();
-		}
-	}
-	window.addEventListener("beforeunload", leaving);
-	window.addEventListener("click", follow, true);
-	return () => {
-		window.removeEventListener("beforeunload", leaving);
-		window.removeEventListener("click", follow, true);
-	};
-}

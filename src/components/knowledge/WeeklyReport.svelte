@@ -1,13 +1,13 @@
 <script lang="ts">
 import { onMount, tick } from "svelte";
+import { saveEntry } from "../../features/reading/entry-store";
+import { protectEdits } from "../../features/reading/protect-edits";
 import { downloadText } from "../../utils/download-text";
 import { readArchive } from "../../utils/reader-archive";
 import {
 	localQuestions,
-	protectEdits,
 	type Question,
 	type Source,
-	saveEntry,
 } from "../../utils/research-workspace";
 import {
 	activity,
