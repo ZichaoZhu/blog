@@ -1,20 +1,13 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import {
-	cp,
-	mkdir,
-	mkdtemp,
-	readFile,
-	rm,
-	symlink,
-	writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import matter from "gray-matter";
+import { copyTestWorkspace } from "./copy-test-workspace";
 import { readCurrentManifest } from "./verify-site";
 
 // This test owns only its freshly created temporary app, never authored content.
@@ -193,35 +186,8 @@ async function liveChecks(dest: string): Promise<void> {
 	}
 }
 const dest = await mkdtemp(join(tmpdir(), "firefly-authoring-"));
-const exclude = new Set([
-	"node_modules",
-	".git",
-	".worktrees",
-	".superpowers",
-	"dist",
-	".next",
-	".astro",
-	".agents",
-	".codex",
-	".vercel",
-	"test-results",
-]);
 try {
-	await cp(source, dest, {
-		recursive: true,
-		filter: (path) => {
-			const rel = relative(source, path);
-			return (
-				!rel ||
-				(!exclude.has(rel.split("/")[0]) && !/^\.env(?!\.example)/.test(rel))
-			);
-		},
-	});
-	await symlink(resolve("node_modules"), join(dest, "node_modules"), "dir");
-	await cp(".astro", join(dest, ".astro"), {
-		recursive: true,
-		filter: (path) => resolve(path) !== resolve(".astro/cache"),
-	});
+	await copyTestWorkspace(source, dest, "authoring");
 	const manifest = await readCurrentManifest("src/content/posts");
 	const index = manifest.records.find((r) => r.slug === "coure-notebook");
 	const course = manifest.records.find(

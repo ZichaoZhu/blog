@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
-	cp,
 	mkdir,
 	mkdtemp,
 	readdir,
@@ -11,46 +10,21 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import matter from "gray-matter";
 import {
 	type ReleaseManifest,
 	toPublicSnapshot,
 } from "../src/features/paper-trees/model";
 import { createPaperTree } from "../src/features/paper-trees/template";
+import { copyTestWorkspace } from "./copy-test-workspace";
 import { buildPaperCatalog } from "./paper-trees/catalog";
 import { assertPublicArtifacts } from "./paper-trees/verify-output";
 
 const source = process.cwd();
 const dest = await mkdtemp(join(tmpdir(), "firefly-paper-trees-"));
-const excluded = new Set([
-	"node_modules",
-	".git",
-	".worktrees",
-	".superpowers",
-	".paper-trees",
-	".vercel",
-	".astro",
-	".generated",
-	"dist",
-	"test-results",
-	"playwright-report",
-	".agents",
-	".codex",
-	".next",
-]);
 try {
-	await cp(source, dest, {
-		recursive: true,
-		filter: (path) => {
-			const rel = relative(source, path);
-			return (
-				!rel ||
-				(!rel.split("/").some((segment) => excluded.has(segment)) &&
-					!/^\.env(?!\.example)/.test(rel))
-			);
-		},
-	});
+	await copyTestWorkspace(source, dest, "paper-trees");
 	// Physical workspace dependencies let the adapter trace exactly what it deploys.
 	const install = spawnSync(
 		"pnpm",

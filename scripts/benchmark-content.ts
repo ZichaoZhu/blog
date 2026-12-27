@@ -1,15 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import {
-	cp,
-	readdir,
-	readFile,
-	realpath,
-	stat,
-	symlink,
-	writeFile,
-} from "node:fs/promises";
+import { readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, relative, resolve } from "node:path";
@@ -29,6 +21,7 @@ import {
 	type NoteRecord,
 	type NoteType,
 } from "../src/utils/note-model";
+import { copyTestWorkspace } from "./copy-test-workspace";
 import { bodyOf } from "./migration/convert";
 
 import { readCurrentManifest } from "./verify-site";
@@ -400,31 +393,7 @@ export async function benchmarkContent(
 	if (existsSync(dest))
 		throw new Error("Refusing to overwrite an existing benchmark directory");
 	const source = process.cwd();
-	const exclude = new Set([
-		"node_modules",
-		".git",
-		".worktrees",
-		".superpowers",
-		"dist",
-		".next",
-		".astro",
-		".agents",
-		".codex",
-		".vercel",
-	]);
-	await cp(source, dest, {
-		recursive: true,
-		filter: (path) => {
-			const rel = relative(source, path);
-			return (
-				!rel ||
-				(!exclude.has(rel.split("/")[0]) && !/^\.env(?!\.example)/.test(rel))
-			);
-		},
-	});
-	await symlink(resolve("node_modules"), join(dest, "node_modules"), "dir");
-	if (existsSync(".astro"))
-		await cp(".astro", join(dest, ".astro"), { recursive: true });
+	await copyTestWorkspace(source, dest, "benchmark");
 	const manifest = await readCurrentManifest(resolve("src/content/posts"));
 	const originals = manifest.records.map((r) => ({
 		entryId: r.sourcePath,
