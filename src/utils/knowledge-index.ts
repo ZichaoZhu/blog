@@ -1,14 +1,13 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { courses, topics } from "../data/catalog";
 import {
-	assertKnowledgeCatalog,
-	buildKnowledgeIndex,
 	isPublicProject,
 	type KnowledgeIndex,
 	type PostInput,
+	prepareKnowledgeIndex,
 	type ProjectInput,
 } from "./knowledge-model";
-import { assertCatalog, isPublicNote } from "./note-model";
+import { isPublicNote } from "./note-model";
 import { removeFileExtension } from "./url-utils";
 
 async function readingData(
@@ -32,7 +31,6 @@ async function loadIndex(): Promise<KnowledgeIndex> {
 		pinned: p.data.pinned,
 		words: 0,
 	}));
-	assertCatalog(noteInputs, { courses, topics });
 	const projectInputs: ProjectInput[] = projects.map((p) => ({
 		entryId: p.id,
 		url: `/projects/${removeFileExtension(p.id)}/`,
@@ -42,7 +40,7 @@ async function loadIndex(): Promise<KnowledgeIndex> {
 		words: 0,
 	}));
 	// Validate references before rendering any body, including unpublished entries.
-	assertKnowledgeCatalog(
+	const finishIndex = prepareKnowledgeIndex(
 		{ posts: noteInputs, projects: projectInputs },
 		{ courses, topics },
 	);
@@ -54,10 +52,7 @@ async function loadIndex(): Promise<KnowledgeIndex> {
 		if (isPublicProject(project))
 			project.words = (await readingData(projects[i])).words;
 	}
-	return buildKnowledgeIndex(
-		{ posts: noteInputs, projects: projectInputs },
-		{ courses, topics },
-	);
+	return finishIndex();
 }
 let buildIndex: Promise<KnowledgeIndex> | undefined;
 export function getKnowledgeIndex(): Promise<KnowledgeIndex> {

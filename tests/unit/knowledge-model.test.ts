@@ -1,11 +1,29 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { courses, topics } from '../../src/data/catalog';
-import { buildKnowledgeIndex, isPublicProject } from '../../src/utils/knowledge-model';
+import { buildKnowledgeIndex, isPublicProject, prepareKnowledgeIndex } from '../../src/utils/knowledge-model';
 import { isPublicNote } from '../../src/utils/note-model';
 import { readCurrentManifest } from '../../scripts/verify-site';
 import { makePost, makeProject } from '../fixtures/knowledge';
 const catalog = {courses,topics};
+
+test('index preparation rejects invalid hidden references before any reading data is requested',()=>{
+ const badPost=makePost('hidden',{visibility:'unlisted',topics:['missing']});
+ const badProject=makeProject('private',{draft:true,topics:['missing']});
+ assert.throws(()=>prepareKnowledgeIndex({posts:[badPost],projects:[]},catalog),/unknown topic missing: hidden/);
+ assert.throws(()=>prepareKnowledgeIndex({posts:[],projects:[badProject]},catalog),/unknown topic missing: private/);
+});
+test('index includes reading data filled after preparation',()=>{
+ const post=makePost('public'),project=makeProject('project');
+ const finish=prepareKnowledgeIndex({posts:[post],projects:[project]},catalog);
+ post.words=10;
+ post.links=['other'];
+ project.words=20;
+ const index=finish();
+ assert.equal(index.stats.totalWords,30);
+ const item=index.lists['/notes/'].items[0];
+ assert.deepEqual(item.kind==='post' && item.post.links,['other']);
+});
 
 test('multiple topics share one canonical while article and project names cannot collide',()=>{
  const i=buildKnowledgeIndex({posts:[makePost('same',{type:'paper',topics:['robotics','3d-vision','robotics'],tags:[' robot ','robot','']})],projects:[makeProject('same',{topics:['robotics'],tags:['robot']})]},catalog);

@@ -247,10 +247,23 @@ export function itemTopics(item: KnowledgeItem): string[] {
 		? item.post.data.topics
 		: item.project.data.topics;
 }
-export function assertKnowledgeCatalog(
-	input: { posts: readonly PostInput[]; projects: readonly ProjectInput[] },
+type KnowledgeInput = {
+	posts: readonly PostInput[];
+	projects: readonly ProjectInput[];
+};
+
+export function buildKnowledgeIndex(
+	input: KnowledgeInput,
 	catalog: Catalog,
-): void {
+): KnowledgeIndex {
+	return prepareKnowledgeIndex(input, catalog)();
+}
+
+// Validate before rendering. The loader fills in words and links before finishing.
+export function prepareKnowledgeIndex(
+	input: KnowledgeInput,
+	catalog: Catalog,
+): () => KnowledgeIndex {
 	if (catalog.topics.some((t) => t.id === "uncategorized"))
 		throw new Error("reserved topic id: uncategorized");
 	assertCatalog(input.posts, catalog);
@@ -258,12 +271,6 @@ export function assertKnowledgeCatalog(
 		for (const id of project.data.topics)
 			if (!catalog.topics.some((t) => t.id === id))
 				throw new Error(`unknown topic ${id}: ${project.entryId}`);
-}
-export function buildKnowledgeIndex(
-	input: { posts: readonly PostInput[]; projects: readonly ProjectInput[] },
-	catalog: Catalog,
-): KnowledgeIndex {
-	assertKnowledgeCatalog(input, catalog);
 	const posts: Extract<KnowledgeItem, { kind: "post" }>[] = input.posts
 		.filter(isPublicNote)
 		.sort(
@@ -431,6 +438,16 @@ export function buildKnowledgeIndex(
 		);
 	for (const archive of buildArchiveGroups(publicItems))
 		lists[archive.url] = archive;
+	return () => ({
+		courseNeighbors,
+		publicItems,
+		hubs,
+		lists,
+		stats: buildSiteStats(publicItems),
+	});
+}
+
+function buildSiteStats(publicItems: KnowledgeItem[]): SiteStatsData {
 	const topicIds = new Set<string>();
 	const tags = new Set<string>();
 	let totalWords = 0;
@@ -456,18 +473,12 @@ export function buildKnowledgeIndex(
 		}
 	}
 	return {
-		courseNeighbors,
-		publicItems,
-		hubs,
-		lists,
-		stats: {
-			articleCount: publicItems.length,
-			categoryCount: topicIds.size,
-			tagCount: tags.size,
-			totalWords,
-			lastActivityISO: Number.isFinite(latest)
-				? new Date(latest).toISOString()
-				: null,
-		},
+		articleCount: publicItems.length,
+		categoryCount: topicIds.size,
+		tagCount: tags.size,
+		totalWords,
+		lastActivityISO: Number.isFinite(latest)
+			? new Date(latest).toISOString()
+			: null,
 	};
 }
