@@ -1,0 +1,96 @@
+---
+import NoteList from "@components/knowledge/NoteList.astro";
+import KnowledgeLayout from "@layouts/KnowledgeLayout.astro";
+import { asNoteRecord, getSortedPosts } from "@utils/content-utils";
+import { toSummary } from "@utils/note-model";
+import { Icon } from "astro-icon/components";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+interface Props {
+	format: "rss" | "atom";
+}
+const { format } = Astro.props;
+const atom = format === "atom";
+const url = `${Astro.site}${format}.xml`;
+const posts = await getSortedPosts();
+const recentPosts = posts.slice(0, 6).map((p) => toSummary(asNoteRecord(p)));
+---
+
+<KnowledgeLayout title={i18n(atom ? I18nKey.atom : I18nKey.rss)} description={i18n(atom ? I18nKey.atomDescription : I18nKey.rssDescription)}>
+    <div>
+        <div class="card-base rounded-(--radius-large) p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-(--primary) rounded-xl flex items-center justify-center mr-4">
+                        <Icon name="material-symbols:link" class="text-white text-xl" />
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-90 mb-1">{i18n(atom ? I18nKey.atomLink : I18nKey.rssLink)}</h3>
+                        <p class="text-sm text-75">{i18n(atom ? I18nKey.atomCopyToReader : I18nKey.rssCopyToReader)}</p>
+                    </div>
+                </div>
+                <feed-copy class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <code class="bg-(--card-bg) px-3 py-2 rounded-lg text-sm font-mono text-75 border border-(--line-divider) break-all">
+                        {url}
+                    </code>
+                    <button
+                        type="button"
+                        aria-live="polite"
+                        id={`copy-${format}-btn`}
+                        class="btn-regular knowledge-action px-4 py-2 font-medium whitespace-nowrap"
+                        data-url={url}
+                        data-copied-text={i18n(atom ? I18nKey.atomCopied : I18nKey.rssCopied)}
+                        data-failed-text={i18n(I18nKey.rssCopyFailed)}
+                    >
+                        {i18n(I18nKey.rssCopyLink)}
+                    </button>
+                </feed-copy>
+            </div>
+        </div>
+
+        <!-- 最新文章预览 -->
+        <div class="card-base rounded-(--radius-large) p-6 mb-6">
+            <h2 class="text-xl font-bold text-90 mb-4 flex items-center">
+                <Icon name="material-symbols:article" class="mr-2 text-(--primary)" />
+                {i18n(I18nKey.rssLatestPosts)}
+            </h2>
+            <NoteList notes={recentPosts}/>
+        </div>
+
+        <slot />
+    </div>
+</KnowledgeLayout>
+
+<script>
+    import { tryCopyText } from "@utils/copy-text";
+
+    class FeedCopy extends HTMLElement {
+        private timer?: number;
+        private request = 0;
+
+        connectedCallback() {
+            const button = this.querySelector("button")!;
+            const { url, copiedText, failedText } = button.dataset;
+            const label = button.textContent;
+            button.onclick = async () => {
+                const request = ++this.request;
+                window.clearTimeout(this.timer);
+                const copied = await tryCopyText(url!);
+                // A later click or Swup navigation may have superseded this write.
+                if (request !== this.request) return;
+                button.textContent = copied ? copiedText! : failedText!;
+                this.timer = window.setTimeout(() => {
+                    button.textContent = label;
+                }, 2000);
+            };
+        }
+
+        disconnectedCallback() {
+            this.request++;
+            window.clearTimeout(this.timer);
+        }
+    }
+
+    if (!customElements.get("feed-copy")) customElements.define("feed-copy", FeedCopy);
+</script>

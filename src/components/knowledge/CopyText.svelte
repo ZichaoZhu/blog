@@ -1,4 +1,5 @@
 <script lang="ts">
+import { tryCopyText } from "@utils/copy-text";
 import { onMount } from "svelte";
 export let text: string;
 export let label: string;
@@ -14,13 +15,7 @@ onMount(() => {
 
 async function copy() {
 	last = text;
-	try {
-		await navigator.clipboard.writeText(text);
-		state = "done";
-	} catch {
-		// Clipboard permission may be denied. Keep the same text available to select.
-		state = "manual";
-	}
+	state = (await tryCopyText(text)) ? "done" : "manual";
 }
 </script>
 
