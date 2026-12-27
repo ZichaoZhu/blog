@@ -76,6 +76,11 @@ test("500 recent and saved notes stay accessible beyond the home page", async ({
 	await folders.selectOption({ label: "待复习" });
 	await expect(titles).toHaveText(["学习笔记 257"]);
 	await list.getByRole("button", { name: "取消收藏" }).click();
+	// The browser grants the write lock asynchronously. Verify completion before
+	// reloading, then check persistence independently on the new page.
+	await expect(list.getByRole("group", { name: "选择阅读记录" })).toContainText(
+		"收藏499",
+	);
 	await page.reload();
 	await expect(list).toContainText("共 499 条 · 第 1 / 50 页");
 	await search.fill("学习笔记 257");
