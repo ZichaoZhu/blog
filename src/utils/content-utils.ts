@@ -84,28 +84,6 @@ function sortBySeriesOrder(a: PostForList, b: PostForList): number {
 	);
 }
 
-/**
- * 获取当前文章所属系列的全部文章（按系列序号排序）
- * 文章未设置 series 时返回 null（文章页不渲染系列导航盒）
- */
-export async function getSeriesPosts(
-	currentPost: CollectionEntry<"posts">,
-): Promise<{
-	seriesName: string;
-	posts: PostForList[];
-	currentIndex: number;
-} | null> {
-	const seriesName = currentPost.data.series.trim();
-	if (!seriesName) return null;
-
-	const allPosts = await getSortedPostsList();
-	const posts = allPosts.filter((p) => p.data.series.trim() === seriesName);
-	posts.sort(sortBySeriesOrder);
-
-	const currentIndex = posts.findIndex((p) => p.id === currentPost.id);
-	return { seriesName, posts, currentIndex };
-}
-
 export type Series = { name: string; count: number; posts: PostForList[] };
 
 /**
